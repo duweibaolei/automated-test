@@ -1,0 +1,117 @@
+# ============================================================
+# automated-test 项目 Git 忽略规则
+# ============================================================
+
+# ==================== 通用：日志 ====================
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# ==================== Java 后端 ====================
+# Maven 构建产物
+*target/
+
+# 运行时执行产物（截图/录像）
+**/data/execution-artifacts/
+
+# ==================== Vue 前端 ====================
+# 依赖与构建产物
+node_modules/
+dist/
+dist-ssr/
+.vite/
+
+# 本地环境变量
+*.local
+
+# 自动生成的类型声明
+src/components.d.ts
+src/auto-imports.d.ts
+src/api/types.generated.ts
+
+# Playwright 测试产物
+test-results/
+playwright-report/
+
+# ==================== Python AI 服务 ====================
+# 虚拟环境
+.venv/
+venv/
+ENV/
+
+# 字节码与工具缓存
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# 覆盖率报告
+.coverage
+htmlcov/
+
+# 打包元数据
+*.egg-info/
+*.egg
+
+# ==================== C/C++ 计算引擎 ====================
+# CMake 构建目录
+*/build/
+*/out/
+*/cmake-build-debug/
+*/cmake-build-release/
+*/cmake-build-verify/
+
+# CMake 与 Conan 生成/缓存
+generated/
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+.conan2/
+*.cmake
+!CMakeLists.txt
+
+# 编译产物
+*.o
+*.obj
+*.a
+*.lib
+*.dll
+*.exe
+
+# ==================== 编辑器与 IDE ====================
+.vscode/
+.idea/
+.trae/
+*.swp
+*.swo
+*~
+
+# Visual Studio 项目文件
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# ==================== 系统文件 ====================
+.DS_Store
+Thumbs.db
+
+# ==================== 本地敏感配置 ====================
+# AI 服务本地配置（含密钥）
+automated-test-platform-ai/config/llm.local.json
+automated-test-platform-ai/.env
+
+# 后端本地环境变量
+automated-test-platform-server/automated-test-platform-admin/src/.env
+
+# TRAE 工具产物
+/exercise/
+/.screenshots/
