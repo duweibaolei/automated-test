@@ -5,5 +5,6 @@
 -- 与 Database/01 的 1.8 及 08_upgrade_existing_db.sql 的 8.47 保持一致。
 -- 回滚: 先确认无超长密文, 再 ALTER TABLE sys_repository MODIFY credential_key VARCHAR(512)。
 
-ALTER TABLE sys_repository
-    MODIFY COLUMN credential_key VARCHAR (1024) NOT NULL COMMENT '认证密钥(加密存储)';
+ALTER TABLE sys_repository MODIFY COLUMN credential_key VARCHAR (
+    1024
+) NOT NULL COMMENT '认证密钥(加密存储)';
