@@ -1,0 +1,130 @@
+# 持续集成：Java 后端、Vue 前端、执行节点、Python AI 服务与 C 计算引擎
+# 覆盖各技术栈现有构建与测试入口；仅前端页面回归启动 Vite 与无头 Chrome，不启动数据库与消息队列
+
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    name: Java 后端测试
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: automated-test-platform-server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: 执行 Maven 测试
+        run: mvn -B test
+
+  web:
+    name: Vue 前端测试
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: automated-test-platform-web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: automated-test-platform-web/package-lock.json
+      - name: 安装依赖
+        run: npm ci
+      - name: 执行类型检查
+        run: npm run type-check
+      - name: 执行 Vitest
+        run: npm test
+      - name: 安装页面回归浏览器
+        run: npx playwright install --with-deps chrome
+      - name: 执行页面回归
+        run: npm run test:e2e
+
+  engine:
+    name: C 引擎构建与测试
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: automated-test-platform-engine
+    steps:
+      - uses: actions/checkout@v4
+      - name: 配置
+        run: cmake --preset dev-release
+      - name: 构建
+        run: cmake --build --preset dev-release
+      - name: 执行 ctest
+        run: ctest --preset dev-release
+
+  engine-full:
+    name: C 引擎构建与测试（libgit2 + gRPC）
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: automated-test-platform-engine
+    steps:
+      - uses: actions/checkout@v4
+      - name: 安装 libgit2 与 gRPC 依赖
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build pkg-config libgit2-dev \
+            libgrpc++-dev libprotobuf-dev protobuf-compiler protobuf-compiler-grpc
+      - name: 配置
+        run: |
+          cmake -S . -B build/ci-full -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DENABLE_GRPC=ON \
+            -DBUILD_TESTS=ON
+      - name: 构建
+        run: cmake --build build/ci-full
+      - name: 校验 gRPC 服务端已生成
+        run: test -x build/ci-full/automated-test-platform-engine
+      - name: 执行 ctest
+        run: ctest --test-dir build/ci-full --output-on-failure
+
+  executor-node:
+    name: 执行节点测试
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: automated-test-platform-executor-node
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: automated-test-platform-executor-node/package-lock.json
+      - name: 安装依赖
+        run: npm ci
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      - name: 执行 Node 测试
+        run: npm test
+
+  ai:
+    name: Python AI 服务测试
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: automated-test-platform-ai
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
+      - name: 安装依赖
+        run: uv sync --extra dev
+      - name: 执行 pytest
+        run: uv run pytest

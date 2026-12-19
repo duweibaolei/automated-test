@@ -1,0 +1,29 @@
+grpc:
+  client:
+    engine:
+      host: ${GRPC_ENGINE_HOST:localhost}
+      port: ${GRPC_ENGINE_PORT:9090}
+      use-tls: ${GRPC_USE_TLS:false}
+      # 生产环境可能需要配置 trust-cert-path
+      # trust-cert-path: ${GRPC_TRUST_CERT_PATH:}
+      # 关闭后变更分析直接使用本地启发式实现
+      enabled: ${GRPC_ENGINE_ENABLED:true}
+      # 单次调用超时 (毫秒)
+      # 默认 20s: 实测首次建连约 13.7s + 单次 diff 约 2.9s, 3s 冷启动必然超时并全部降级
+      deadline-millis: ${GRPC_ENGINE_DEADLINE_MILLIS:20000}
+      # gRPC 原生重试开关, 关闭后失败直接进入 fallback 判定
+      retry-enabled: ${GRPC_ENGINE_RETRY_ENABLED:true}
+      # 最大尝试次数 (含首次调用), 小于 2 视为关闭重试
+      max-attempts: ${GRPC_ENGINE_RETRY_MAX_ATTEMPTS:3}
+      # 首次重试退避 (毫秒)
+      initial-backoff-millis: ${GRPC_ENGINE_RETRY_INITIAL_BACKOFF_MILLIS:100}
+      # 最大重试退避 (毫秒)
+      max-backoff-millis: ${GRPC_ENGINE_RETRY_MAX_BACKOFF_MILLIS:1000}
+      # 退避倍数
+      backoff-multiplier: ${GRPC_ENGINE_RETRY_BACKOFF_MULTIPLIER:2.0}
+      # 可重试状态码, 逗号分隔; 默认只重试 UNAVAILABLE
+      # 默认不重试 DEADLINE_EXCEEDED: 客户端超时后引擎仍可能继续克隆与解析,
+      # 重试会叠加同一仓库的克隆次数; 需要时显式加回并评估引擎取消与配额状态
+      retryable-status-codes: ${GRPC_ENGINE_RETRY_STATUS_CODES:UNAVAILABLE}
+      # 引擎调用失败时是否回落本地启发式, 关闭则把异常抛给全局异常处理器
+      fallback-enabled: ${GRPC_ENGINE_FALLBACK_ENABLED:true}

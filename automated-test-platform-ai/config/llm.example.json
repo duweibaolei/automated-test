@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "active": {
+    "provider": "modelscope",
+    "model": "Qwen/Qwen3.8-27B"
+  },
+  "providers": [
+    {
+      "name": "modelscope",
+      "base_url": "https://api-inference.modelscope.cn/v1",
+      "models": [
+        {
+          "name": "Qwen/Qwen3.8-27B",
+          "keys": [
+            {
+              "id": "local-default",
+              "key": "<YOUR_MODELSCOPE_API_KEY>",
+              "owner": "占位负责人",
+              "remark": "占位示例；真实密钥只放在 llm.local.json，多密钥结构见 wiki 04"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

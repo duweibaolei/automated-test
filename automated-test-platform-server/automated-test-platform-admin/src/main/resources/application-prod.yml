@@ -1,0 +1,32 @@
+# 生产环境覆盖配置（TD-335）
+# 目的：关闭匿名可读的接口文档、Actuator 明细与指标端点，关闭 MyBatis stdout SQL 日志与 DEBUG 日志；
+# 由 ProdExposureValidator 在 prod profile 下校验，未关闭时启动失败
+springdoc:
+  api-docs:
+    # 生产不暴露接口文档
+    enabled: false
+  swagger-ui:
+    # 生产不暴露 Swagger UI
+    enabled: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # 仅保留健康检查，指标端点需显式放开时才暴露
+        include: health
+  endpoint:
+    health:
+      # 健康明细只对授权用户可见，生产不回显组件详情
+      show-details: never
+
+mybatis-plus:
+  configuration:
+    # 关闭 SQL 与参数打印，避免敏感数据进入 stdout
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
+
+logging:
+  level:
+    root: INFO
+    com.dwl: INFO
+    com.baomidou.mybatisplus: INFO

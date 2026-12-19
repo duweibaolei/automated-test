@@ -1,0 +1,22 @@
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/${MYSQL_DB:self-delta-test}?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:}
+
+  # ====================
+  # Flyway 数据库迁移
+  #
+  # V1-V8 为全量建表与初始化数据（空库从零执行）
+  # V9 为存量库结构对齐（全部语句带存在性判断，可安全重跑）
+  # 已在用的库通过 baseline-version=8 标记为「V1-V8 已应用」，只执行 V9 起的迁移
+  # ====================
+  flyway:
+    enabled: true
+    locations: classpath:migration
+    baseline-on-migrate: true
+    baseline-version: ${FLYWAY_BASELINE_VERSION:8}
+    baseline-description: "legacy schema baseline V1-V8"
+    encoding: UTF-8
+    validate-on-migrate: true

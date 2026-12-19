@@ -1,0 +1,24 @@
+# 只覆盖与生产环境不同的配置
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/${MYSQL_DB:self-delta-test}?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:}
+  data:
+    redis:
+      host: localhost
+      password:
+  rabbitmq:
+    host: localhost
+    username: guest
+    password: guest
+grpc:
+  client:
+    engine:
+      # dev 环境不再硬编码 localhost, 否则会覆盖 config/grpc.yml 的 GRPC_ENGINE_HOST 占位符
+      host: ${GRPC_ENGINE_HOST:localhost}
+      use-tls: false
+ai:
+  service:
+    url: http://localhost:8000

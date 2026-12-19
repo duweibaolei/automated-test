@@ -1,0 +1,208 @@
+syntax = "proto3";
+package delta.engine.v1;
+
+option java_multiple_files = true;
+option java_package = "com.dwl.grpc.engine";
+
+// ============================================================
+// 代码分析服务契约
+// <p>
+// 本文件是 Java 后端与 C 计算引擎之间的唯一共享契约源。
+// Java 侧 automated-test-platform-grpc-client 可直接引用该目录，
+// C 引擎通过 CMake 变量 DELTA_PROTO_DIR 指向该目录，禁止各自维护副本。
+// </p>
+//
+// @Author ByDWL
+// ============================================================
+
+service CodeAnalysisService {
+  // 计算代码差异
+  rpc ComputeDiff(DiffRequest) returns (DiffResponse);
+
+  // 分析影响范围
+  rpc AnalyzeImpact(ImpactRequest) returns (ImpactResponse);
+
+  // 健康检查
+  rpc HealthCheck(HealthCheckRequest) returns (HealthCheckResponse);
+
+  // 枚举仓库远端分支
+  rpc ListBranches(ListBranchesRequest) returns (ListBranchesResponse);
+}
+
+// ============================================================
+// 代码差异请求
+// ============================================================
+message DiffRequest {
+  // 仓库ID
+  int64 repo_id = 1;
+  // 仓库URL
+  string repo_url = 2;
+  // 分支名称
+  string branch = 3;
+  // 起始提交
+  string start_commit = 4;
+  // 结束提交
+  string end_commit = 5;
+  // 凭证类型
+  string credential_type = 6;
+  // 凭证密钥
+  string credential_key = 7;
+  // 链路追踪标识（可选）：Java 侧按调用生成并随请求下发，引擎按请求输出结构化日志时回显
+  string trace_id = 8;
+}
+
+// ============================================================
+// 代码差异响应
+// ============================================================
+message DiffResponse {
+  // 响应码
+  int32 code = 1;
+  // 响应消息
+  string message = 2;
+  // 文件差异列表
+  repeated FileDiff file_diffs = 3;
+  // 是否存在文件补丁被截断（单文件 256KB 或总量 2MB 上限触发）
+  bool patch_truncated = 4;
+}
+
+// ============================================================
+// 文件差异
+// ============================================================
+message FileDiff {
+  // 文件路径
+  string file_path = 1;
+  // 变更类型 (added/modified/deleted/renamed)
+  string change_type = 2;
+  // 新增行数
+  int32 additions = 3;
+  // 删除行数
+  int32 deletions = 4;
+  // 变更行号列表（新增行取新文件行号，删除行取旧文件行号，混装且无标记）
+  repeated int32 changed_lines = 5;
+  // 新增行号列表（新文件行号）
+  repeated int32 added_lines = 6;
+  // 删除行号列表（旧文件行号）
+  repeated int32 removed_lines = 7;
+  // 文件补丁文本（统一 diff 片段：@@ 头 + 保留 3 行上下文的增删行）
+  string patch = 8;
+  // 该文件补丁是否被截断
+  bool patch_truncated = 9;
+}
+
+// ============================================================
+// 变更文件明细
+// ============================================================
+message ChangedFile {
+  // 文件路径
+  string file_path = 1;
+  // 新增行号（新文件行号）
+  repeated int32 added_lines = 2;
+  // 删除行号（旧文件行号）
+  repeated int32 removed_lines = 3;
+}
+
+// ============================================================
+// 影响分析请求
+// ============================================================
+message ImpactRequest {
+  // 仓库ID
+  int64 repo_id = 1;
+  // 仓库URL
+  string repo_url = 2;
+  // 分支名称
+  string branch = 3;
+  // 变更文件列表
+  repeated string changed_files = 4;
+  // 凭证类型
+  string credential_type = 5;
+  // 凭证密钥
+  string credential_key = 6;
+  // 变更文件明细（含新增/删除行号）
+  // 兼容规则：本字段非空时以其为变更种子并忽略 changed_files，为空时回退 changed_files。
+  repeated ChangedFile changed_file_details = 7;
+  // 结束提交（版本锚点，与 DiffRequest.end_commit 对齐）
+  string end_commit = 8;
+  // 链路追踪标识（可选）：与 DiffRequest.trace_id 同口径，Java 侧按调用生成并随请求下发
+  string trace_id = 9;
+}
+
+// ============================================================
+// 影响分析响应
+// ============================================================
+message ImpactResponse {
+  // 响应码
+  int32 code = 1;
+  // 响应消息
+  string message = 2;
+  // 影响范围列表
+  repeated ScopeImpact impacts = 3;
+}
+
+// ============================================================
+// 范围影响
+// ============================================================
+message ScopeImpact {
+  // 范围类型 (frontend_page/frontend_component/backend_api/backend_service/database_table)
+  string scope_type = 1;
+  // 范围名称
+  string scope_name = 2;
+  // 范围路径
+  string scope_path = 3;
+  // 关联文件列表
+  repeated string related_files = 4;
+  // 影响类型 (changed_file/direct_dependent/transitive_dependent/symbol)
+  string impact_kind = 5;
+  // 影响依据（可读证据，如 "UserController.java:3 引用 com.demo.service.UserService"）
+  string evidence = 6;
+}
+
+// ============================================================
+// 分支枚举请求
+// ============================================================
+message ListBranchesRequest {
+  // 仓库ID
+  int64 repo_id = 1;
+  // 仓库URL
+  string repo_url = 2;
+  // 凭证类型
+  string credential_type = 3;
+  // 凭证密钥
+  string credential_key = 4;
+}
+
+// ============================================================
+// 分支信息
+// ============================================================
+message BranchInfo {
+  // 分支名称
+  string name = 1;
+  // 是否为默认分支
+  bool is_default = 2;
+}
+
+// ============================================================
+// 分支枚举响应
+// ============================================================
+message ListBranchesResponse {
+  // 响应码
+  int32 code = 1;
+  // 响应消息
+  string message = 2;
+  // 分支列表, 默认分支置首
+  repeated BranchInfo branches = 3;
+}
+
+// ============================================================
+// 健康检查请求
+// ============================================================
+message HealthCheckRequest {}
+
+// ============================================================
+// 健康检查响应
+// ============================================================
+message HealthCheckResponse {
+  // 是否健康
+  bool healthy = 1;
+  // 版本号
+  string version = 2;
+}

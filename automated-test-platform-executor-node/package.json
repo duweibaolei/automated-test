@@ -1,0 +1,20 @@
+{
+  "name": "automated-test-platform-executor-node",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Playwright 执行节点，仅根据消息载荷执行任务指令",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test",
+    "fixture:check": "node scripts/fixture-link-check.mjs",
+    "smoke:browser": "node scripts/browser-smoke.mjs"
+  },
+  "dependencies": {
+    "amqplib": "^0.10.9",
+    "playwright": "1.65.1"
+  }
+}

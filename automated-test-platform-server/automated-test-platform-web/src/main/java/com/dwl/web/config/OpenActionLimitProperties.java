@@ -1,0 +1,22 @@
+package com.dwl.web.config;
+
+import lombok.Data;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+
+/**
+ * 开放动作入口限制配置
+ * <p>
+ * 仅约束 {@code /api/open-actions} 中以原始报文提交的请求；multipart 与 JSON 由
+ * {@code spring.servlet.multipart} 与业务校验各自约束。
+ *
+ * @Author ByDWL
+ */
+@Data
+@ConfigurationProperties(prefix = "atp.open-action")
+public class OpenActionLimitProperties {
+
+    /**
+     * 原始报文最大字节数，超出按 413 拒绝，默认 1MB
+     */
+    private long maxRawBodyBytes = 1048576L;
+}

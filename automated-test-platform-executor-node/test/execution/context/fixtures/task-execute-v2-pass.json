@@ -1,0 +1,67 @@
+{
+  "taskId": 1,
+  "executionId": 100,
+  "caseId": 11,
+  "caseNo": "TC-0011",
+  "caseName": "登录用例",
+  "envId": 1,
+  "browserType": "chromium",
+  "retryIndex": 0,
+  "schemaVersion": 2,
+  "envCode": "staging",
+  "envName": "预发布",
+  "baseUrl": "https://staging.example.com",
+  "variables": [
+    {
+      "key": "username",
+      "value": "tester",
+      "secret": false
+    },
+    {
+      "key": "password",
+      "value": "s3cret",
+      "secret": true
+    }
+  ],
+  "preCondition": "先清空购物车",
+  "dataSetId": 9,
+  "dataSetName": "登录数据集",
+  "caseData": {
+    "account": "tester",
+    "welcome": "欢迎"
+  },
+  "contextWarnings": [],
+  "steps": [
+    {
+      "stepOrder": 1,
+      "elementId": 5,
+      "actionType": "navigate",
+      "actionValue": "/login",
+      "waitTimeout": 3000,
+      "description": "打开登录页",
+      "locatorType": "css",
+      "locatorValue": "body"
+    },
+    {
+      "stepOrder": 2,
+      "elementId": 6,
+      "actionType": "fill",
+      "actionValue": "${username}",
+      "waitTimeout": 3000,
+      "description": "输入用户名",
+      "locatorType": "css",
+      "locatorValue": "#username"
+    },
+    {
+      "stepOrder": 3,
+      "elementId": 7,
+      "actionType": "assertText",
+      "assertType": "text",
+      "assertValue": "${welcome}",
+      "waitTimeout": 3000,
+      "description": "断言欢迎语",
+      "locatorType": "css",
+      "locatorValue": "#welcome"
+    }
+  ]
+}

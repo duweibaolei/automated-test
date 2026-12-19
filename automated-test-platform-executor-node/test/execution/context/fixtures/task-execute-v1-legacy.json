@@ -1,0 +1,33 @@
+{
+  "taskId": 1,
+  "executionId": 103,
+  "caseId": 11,
+  "caseNo": "TC-0011",
+  "caseName": "登录用例",
+  "envId": 1,
+  "browserType": "chromium",
+  "retryIndex": 0,
+  "schemaVersion": 1,
+  "steps": [
+    {
+      "stepOrder": 1,
+      "elementId": 5,
+      "actionType": "navigate",
+      "actionValue": "/login",
+      "waitTimeout": 3000,
+      "description": "打开登录页",
+      "locatorType": "css",
+      "locatorValue": "body"
+    },
+    {
+      "stepOrder": 2,
+      "elementId": 6,
+      "actionType": "fill",
+      "actionValue": "${username}",
+      "waitTimeout": 3000,
+      "description": "输入用户名",
+      "locatorType": "css",
+      "locatorValue": "#username"
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+         automated-test-platform-service 业务逻辑模块
+         包含：Service接口 Service实现类
+    -->
+
+    <parent>
+        <groupId>com.dwl</groupId>
+        <artifactId>automated-test-platform-server</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>automated-test-platform-service</artifactId>
+    <packaging>jar</packaging>
+    <name>Automated Test Platform Service</name>
+    <description>业务逻辑模块 - Service接口 Service实现类</description>
+
+    <properties>
+        <java.version>21</java.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+    </properties>
+
+
+    <dependencies>
+        <!-- 内部模块：security 的 compile-scope 依赖（spring-security-core / jjwt / redis / jackson / security-crypto）
+             会自动传递到本模块，无需在此重复声明；DAO/grpc-client/ai-client 同理 -->
+        <dependency>
+            <groupId>com.dwl</groupId>
+            <artifactId>automated-test-platform-dao</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.dwl</groupId>
+            <artifactId>automated-test-platform-security</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.dwl</groupId>
+            <artifactId>automated-test-platform-grpc-client</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.dwl</groupId>
+            <artifactId>automated-test-platform-ai-client</artifactId>
+        </dependency>
+
+        <!--
+            JGit：本地轮询远端仓库提交变更
+            service 是仓库轮询的唯一消费者，无其他模块引入
+        -->
+        <dependency>
+            <groupId>org.eclipse.jgit</groupId>
+            <artifactId>org.eclipse.jgit</artifactId>
+        </dependency>
+
+        <!-- Lombok -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- Test -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!--
+            H2 内存库
+            仅用于事务边界测试：验证参与型事务的唯一键冲突会把外层标记 rollback-only，
+            以及独立事务执行器能把冲突隔离在内层事务
+        -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <skipTests>true</skipTests>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+
+</project>

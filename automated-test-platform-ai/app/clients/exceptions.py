@@ -1,0 +1,37 @@
+"""
+LLM 客户端异常
+把"未启用"与"调用失败"区分开：未启用由客户端返回 None，调用失败一律抛出本异常。
+
+@Author ByDWL
+"""
+
+from app.models.enums.llm_status import LLMStatus
+
+
+class LLMCallError(Exception):
+    """
+    LLM 调用失败
+    """
+
+    def __init__(
+        self,
+        status: LLMStatus,
+        message: str,
+        *,
+        http_status: int | None = None,
+        provider_code: str | None = None,
+    ) -> None:
+        """
+        初始化异常
+
+        参数：
+            status: 失败类型
+            message: 错误描述
+            http_status: HTTP 状态码
+            provider_code: 业务错误码
+        """
+        super().__init__(message)
+        self.status = status
+        self.message = message
+        self.http_status = http_status
+        self.provider_code = provider_code
