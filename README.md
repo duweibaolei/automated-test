@@ -42,9 +42,7 @@
 
 - **`Vue`**: 专职页面展示即可
 
-
-
-![项目大纲](F:\work-space\idea\BeingDeveloped\automated-test\项目文档\picture\项目大纲.png)
+![项目大纲](项目文档/picture/项目大纲.png)
 
 ## 数据库设计
 
@@ -59,7 +57,7 @@
 - **质量报表**: 生成报告/追踪缺陷, 用数据证明质量趋势, 而不在是凭感觉
 - **智能体**:  集成 `LLM` 能力, 提供对话/记忆和根源分析
 
-![数据库表全景大纲](F:\work-space\idea\BeingDeveloped\automated-test\项目文档\picture\数据库表全景大纲.png)
+![数据库表全景大纲](项目文档/picture/数据库表全景大纲.png)
 
 ### 详细模块设计
 
@@ -190,7 +188,7 @@
 
 
 
-![Java业务中台内部架构](F:\work-space\idea\BeingDeveloped\automated-test\项目文档\picture\Java业务中台内部架构.png)
+![Java业务中台内部架构](项目文档/picture/Java业务中台内部架构.png)
 
 ### 整体架构: 10 模块分层
 
@@ -508,7 +506,7 @@ public class UserDomainEventListener {
 
 ## 前端相关业务构思与设计
 
-![Vue前端内部架构](F:\work-space\idea\BeingDeveloped\automated-test\项目文档\picture\Vue前端内部架构.png)
+![Vue前端内部架构](项目文档/picture/Vue前端内部架构.png)
 
 
 
@@ -516,7 +514,7 @@ public class UserDomainEventListener {
 
 ## **AI 相关业务构思与设计**
 
-![PythonAI服务内部架构](F:\work-space\idea\BeingDeveloped\automated-test\项目文档\picture\PythonAI服务内部架构.png)
+![PythonAI服务内部架构](项目文档/picture/PythonAI服务内部架构.png)
 
 
 
@@ -524,7 +522,7 @@ public class UserDomainEventListener {
 
 ## 计算引擎相关业务构思与设计
 
-![C代码计算引擎](F:\work-space\idea\BeingDeveloped\automated-test\项目文档\picture\C代码计算引擎.png)
+![C代码计算引擎](项目文档/picture/C代码计算引擎.png)
 
 ---
 
