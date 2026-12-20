@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Objects;
 
 import static com.dwl.common.constant.CommonConstant.EMPTY_JSON_ARRAY;
+import static com.dwl.common.constant.code_analysis.CodeAnalysisConstant.*;
 
 /**
  * 风险评估值对象
@@ -38,33 +39,6 @@ public record RiskAssessment(
 
     @Serial
     private static final long serialVersionUID = 1L;
-
-    /**
-     * 风险分数上限
-     */
-    private static final int MAX_SCORE = 100;
-
-    /**
-     * 风险等级基础分
-     */
-    private static final int HIGH_BASE_SCORE = 50;
-    private static final int MEDIUM_BASE_SCORE = 30;
-    private static final int LOW_BASE_SCORE = 10;
-
-    /**
-     * 各分项上限
-     */
-    private static final int MAX_SCALE_SCORE = 20;
-    private static final int MAX_CHURN_SCORE = 10;
-    private static final int MAX_SCOPE_SCORE = 10;
-    private static final int MAX_CASE_SCORE = 10;
-
-    /**
-     * 分项换算系数
-     */
-    private static final int SCORE_PER_CHANGED_FILE = 2;
-    private static final int CHURN_PER_SCORE = 100;
-    private static final int SCORE_PER_SCOPE = 2;
 
     /**
      * 紧凑构造：风险因素列表不可变且不为 null
@@ -107,19 +81,19 @@ public record RiskAssessment(
         // 变更规模未知时不计规模分与改动量分，避免把「未知」当「零风险」
         boolean scaleKnown = scale.isKnown();
         int scaleScore = scaleKnown
-                ? Math.min(MAX_SCALE_SCORE, scale.changedFiles() * SCORE_PER_CHANGED_FILE) : 0;
+                ? Math.min(RISK_MAX_SCALE_SCORE, scale.changedFiles() * RISK_SCORE_PER_CHANGED_FILE) : 0;
         int churnScore = scaleKnown
-                ? Math.min(MAX_CHURN_SCORE, scale.changedLines() / CHURN_PER_SCORE) : 0;
-        int scopeScore = Math.min(MAX_SCOPE_SCORE, Math.max(0, affectedScopeCount) * SCORE_PER_SCOPE);
-        int caseScore = Math.min(MAX_CASE_SCORE, Math.max(0, affectedCaseCount));
+                ? Math.min(RISK_MAX_CHURN_SCORE, scale.changedLines() / RISK_CHURN_PER_SCORE) : 0;
+        int scopeScore = Math.min(RISK_MAX_SCOPE_SCORE, Math.max(0, affectedScopeCount) * RISK_SCORE_PER_SCOPE);
+        int caseScore = Math.clamp(affectedCaseCount, 0, RISK_MAX_CASE_SCORE);
 
-        int riskScore = Math.min(MAX_SCORE, levelScore + scaleScore + churnScore + scopeScore + caseScore);
+        int riskScore = Math.min(RISK_MAX_SCORE, levelScore + scaleScore + churnScore + scopeScore + caseScore);
         List<Factor> riskFactors = new ArrayList<>();
         appendBaseFactors(riskFactors, analysis, effectiveRiskLevel, levelScore, scale, scaleScore, churnScore);
         appendImpactFactors(riskFactors, affectedScopeCount, scopeScore, affectedCaseCount, caseScore);
         if (StringUtils.isNotNull(riskSource)) {
-            riskFactors.add(factor("RISK_SOURCE", "风险等级来源", 0,
-                    "风险等级来源：" + riskSource));
+            riskFactors.add(factor(RISK_FACTOR_CODE_RISK_SOURCE, RISK_FACTOR_NAME_RISK_SOURCE, 0,
+                    RISK_FACTOR_DESC_RISK_SOURCE_PREFIX + riskSource));
         }
         if (Objects.nonNull(aiFactors)) {
             riskFactors.addAll(aiFactors);
@@ -146,12 +120,12 @@ public record RiskAssessment(
      */
     private static int baseScore(String riskLevel) {
         if (RiskLevel.HIGH.getCode().equals(riskLevel)) {
-            return HIGH_BASE_SCORE;
+            return RISK_HIGH_BASE_SCORE;
         }
         if (RiskLevel.MEDIUM.getCode().equals(riskLevel)) {
-            return MEDIUM_BASE_SCORE;
+            return RISK_MEDIUM_BASE_SCORE;
         }
-        return LOW_BASE_SCORE;
+        return RISK_LOW_BASE_SCORE;
     }
 
     /**
@@ -168,28 +142,32 @@ public record RiskAssessment(
     private static void appendBaseFactors(List<Factor> factors, ChangeAnalysis analysis,
                                           String effectiveRiskLevel, int levelScore,
                                           ChangeScale scale, int scaleScore, int churnScore) {
-        factors.add(factor("RISK_LEVEL", "风险等级", levelScore, "生效风险等级：" + effectiveRiskLevel));
+        factors.add(factor(RISK_FACTOR_CODE_RISK_LEVEL, RISK_FACTOR_NAME_RISK_LEVEL, levelScore,
+                RISK_FACTOR_DESC_RISK_LEVEL_PREFIX + effectiveRiskLevel));
 
         if (StringUtils.isNotNull(analysis.getRiskLevelManual())
                 && !Objects.equals(analysis.getRiskLevelManual(), analysis.getRiskLevel())) {
-            String detail = "人工调整为：" + analysis.getRiskLevelManual();
+            String detail = RISK_FACTOR_DESC_MANUAL_ADJUSTED_PREFIX + analysis.getRiskLevelManual();
             if (StringUtils.isNotNull(analysis.getRiskAdjustReason())) {
-                detail = detail + "; 原因：" + analysis.getRiskAdjustReason();
+                detail = detail + RISK_FACTOR_DESC_MANUAL_ADJUST_REASON_PREFIX
+                        + analysis.getRiskAdjustReason();
             }
-            factors.add(factor("MANUAL_ADJUSTED", "人工调整风险等级", 0, detail));
+            factors.add(factor(RISK_FACTOR_CODE_MANUAL_ADJUSTED, RISK_FACTOR_NAME_MANUAL_ADJUSTED, 0, detail));
         }
         if (!scale.isKnown()) {
-            factors.add(factor("CHANGE_SCALE_UNKNOWN", "变更规模未知", 0,
-                    "未能获取真实 diff 统计，规模分按 0 计"));
+            factors.add(factor(RISK_FACTOR_CODE_CHANGE_SCALE_UNKNOWN, RISK_FACTOR_NAME_CHANGE_SCALE_UNKNOWN, 0,
+                    RISK_FACTOR_DESC_CHANGE_SCALE_UNKNOWN));
             return;
         }
         if (scaleScore > 0) {
-            factors.add(factor("CHANGE_SCALE", "变更规模", scaleScore,
-                    scale.changedFiles() + " 个文件"));
+            factors.add(factor(RISK_FACTOR_CODE_CHANGE_SCALE, RISK_FACTOR_NAME_CHANGE_SCALE, scaleScore,
+                    scale.changedFiles() + RISK_FACTOR_DESC_CHANGE_SCALE_SUFFIX));
         }
         if (churnScore > 0) {
-            factors.add(factor("CODE_CHURN", "代码改动量", churnScore,
-                    "+" + scale.additions() + "/-" + scale.deletions() + " 行"));
+            factors.add(factor(RISK_FACTOR_CODE_CODE_CHURN, RISK_FACTOR_NAME_CODE_CHURN, churnScore,
+                    RISK_FACTOR_DESC_CODE_CHURN_ADDED_PREFIX + scale.additions()
+                            + RISK_FACTOR_DESC_CODE_CHURN_DELETED_PREFIX + scale.deletions()
+                            + RISK_FACTOR_DESC_CODE_CHURN_SUFFIX));
         }
     }
 
@@ -205,12 +183,12 @@ public record RiskAssessment(
     private static void appendImpactFactors(List<Factor> factors, int affectedScopeCount,
                                             int scopeScore, int affectedCaseCount, int caseScore) {
         if (scopeScore > 0) {
-            factors.add(factor("AFFECTED_SCOPE", "影响范围", scopeScore,
-                    affectedScopeCount + " 个影响范围"));
+            factors.add(factor(RISK_FACTOR_CODE_AFFECTED_SCOPE, RISK_FACTOR_NAME_AFFECTED_SCOPE, scopeScore,
+                    affectedScopeCount + RISK_FACTOR_DESC_AFFECTED_SCOPE_SUFFIX));
         }
         if (caseScore > 0) {
-            factors.add(factor("AFFECTED_CASE", "受影响用例", caseScore,
-                    affectedCaseCount + " 条用例"));
+            factors.add(factor(RISK_FACTOR_CODE_AFFECTED_CASE, RISK_FACTOR_NAME_AFFECTED_CASE, caseScore,
+                    affectedCaseCount + RISK_FACTOR_DESC_AFFECTED_CASE_SUFFIX));
         }
     }
 
