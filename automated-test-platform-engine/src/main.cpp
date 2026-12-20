@@ -14,12 +14,20 @@
 
 #include <iostream>
 
+#if defined(_WIN32)
+#include <windows.h>
+#endif
+
 /**
  * 程序入口
  *
  * @return 0 正常退出
  */
 int main() {
+#if defined(_WIN32)
+  // Windows 控制台默认使用本地代码页，切换为 UTF-8 避免中文启动信息乱码
+  SetConsoleOutputCP(CP_UTF8);
+#endif
   const auto [port, use_tls] = load_engine_config();
 
   std::cout << "========================================" << std::endl;
