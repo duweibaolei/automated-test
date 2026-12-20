@@ -109,9 +109,7 @@ DEALLOCATE PREPARE stmt;
 -- ================================================================
 DROP TEMPORARY TABLE IF EXISTS tmp_agent_memory_dup;
 
-CREATE TEMPORARY TABLE tmp_agent_memory_dup AS SELECT source_type , pattern_key , MIN (
-    id
-) AS keep_id,SUM(hit_count) AS total_hits FROM agent_memory WHERE is_delete=0 AND pattern_key IS NOT NULL GROUP BY source_type,pattern_key HAVING COUNT(*) > 1;
+CREATE TEMPORARY TABLE tmp_agent_memory_dup AS SELECT source_type , pattern_key , MIN(id) AS keep_id,SUM(hit_count) AS total_hits FROM agent_memory WHERE is_delete=0 AND pattern_key IS NOT NULL GROUP BY source_type,pattern_key HAVING COUNT(*) > 1;
 
 UPDATE agent_memory m JOIN tmp_agent_memory_dup d ON m . id=d . keep_id SET m . hit_count=d . total_hits;
 
