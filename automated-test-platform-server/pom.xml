@@ -224,6 +224,12 @@
                 <artifactId>org.eclipse.jgit</artifactId>
                 <version>${jgit.version}</version>
             </dependency>
+            <!-- JGit 默认 SSH 实现：通过 SPI 注册 SshSessionFactory，缺失时 SSH 仓库会因工厂为空抛 NPE -->
+            <dependency>
+                <groupId>org.eclipse.jgit</groupId>
+                <artifactId>org.eclipse.jgit.ssh.apache</artifactId>
+                <version>${jgit.version}</version>
+            </dependency>
 
             <!-- gRPC Stub 生成代码依赖 javax.annotation.Generated -->
             <dependency>

@@ -4,6 +4,7 @@ import com.dwl.common.enums.system.CredentialType;
 import com.dwl.service.code_analysis.application.dto.GitWebhookDTO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.extern.slf4j.Slf4j;
+import org.eclipse.jgit.api.FetchCommand;
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.api.LsRemoteCommand;
 import org.eclipse.jgit.api.errors.GitAPIException;
@@ -15,6 +16,7 @@ import org.eclipse.jgit.revwalk.RevWalk;
 import org.eclipse.jgit.storage.file.FileRepositoryBuilder;
 import org.eclipse.jgit.transport.CredentialsProvider;
 import org.eclipse.jgit.transport.UsernamePasswordCredentialsProvider;
+import org.eclipse.jgit.transport.sshd.SshdSessionFactory;
 
 import java.io.File;
 import java.io.IOException;
@@ -37,7 +39,7 @@ import static com.dwl.common.constant.code_analysis.CodeAnalysisConstant.UNKNOWN
  * 为本地轮询场景提供 ls-remote 与浅克隆 + log 能力，
  * 避免依赖外部 Git 平台 API，兼容 GitLab/GitHub/Gitee/Gitea 等。
  * 凭证按仓库配置透传，支持访问令牌与用户名密码两种 HTTP 鉴权方式；
- * SSH 场景暂以本机已配置密钥为准，不额外注入私钥。
+ * SSH 场景优先使用平台配置的 SSH 私钥，未配置或非私钥格式时回退本机 ~/.ssh。
  *
  * @Author ByDWL
  */
@@ -45,7 +47,7 @@ import static com.dwl.common.constant.code_analysis.CodeAnalysisConstant.UNKNOWN
 @Schema(description = """
         Git 远端查询客户端（JGit 实现）
         
-        为本地轮询场景提供 ls-remote 与浅克隆 + log 能力，避免依赖外部 Git 平台 API，兼容 GitLab/GitHub/Gitee/Gitea 等。凭证按仓库配置透传，支持访问令牌与用户名密码两种 HTTP 鉴权方式；SSH 场景暂以本机已配置密钥为准，不额外注入私钥。
+        为本地轮询场景提供 ls-remote 与浅克隆 + log 能力，避免依赖外部 Git 平台 API，兼容 GitLab/GitHub/Gitee/Gitea 等。凭证按仓库配置透传，支持访问令牌与用户名密码两种 HTTP 鉴权方式；SSH 场景优先使用平台配置的 SSH 私钥，未配置或非私钥格式时回退本机 ~/.ssh。
         """)
 public class GitRemoteClient {
 
@@ -95,19 +97,25 @@ public class GitRemoteClient {
     public Map<String, String> fetchBranchHeads(String repoUrl, String credentialType, String credentialKey)
             throws GitAPIException {
         Map<String, String> heads = new LinkedHashMap<>();
-        LsRemoteCommand ls = Git.lsRemoteRepository()
-                .setHeads(true)
-                .setTags(false)
-                .setRemote(repoUrl)
-                .setCredentialsProvider(buildCredentialsProvider(repoUrl, credentialType, credentialKey))
-                .setTimeout(fetchTimeoutSeconds);
-        for (Ref ref : ls.call()) {
-            String name = ref.getName();
-            // refs/heads/main -> main
-            String branch = name.startsWith("refs/heads/") ? name.substring(11) : name;
-            heads.put(branch, ref.getObjectId().getName());
+        SshdSessionFactory sshFactory = GitSshSessionSupport.create(repoUrl, credentialType, credentialKey);
+        try {
+            LsRemoteCommand ls = Git.lsRemoteRepository()
+                    .setHeads(true)
+                    .setTags(false)
+                    .setRemote(repoUrl)
+                    .setCredentialsProvider(buildCredentialsProvider(repoUrl, credentialType, credentialKey))
+                    .setTimeout(fetchTimeoutSeconds);
+            GitSshSessionSupport.apply(ls, sshFactory);
+            for (Ref ref : ls.call()) {
+                String name = ref.getName();
+                // refs/heads/main -> main
+                String branch = name.startsWith("refs/heads/") ? name.substring(11) : name;
+                heads.put(branch, ref.getObjectId().getName());
+            }
+            return heads;
+        } finally {
+            GitSshSessionSupport.close(sshFactory);
         }
-        return heads;
     }
 
     /**
@@ -129,45 +137,51 @@ public class GitRemoteClient {
                                               String credentialKey, String branch,
                                               String sinceHash, int maxCount)
             throws IOException, GitAPIException {
-        Path bareDir = ensureBareDir(repoUrl);
-        try (Git git = openOrInitBareRepo(bareDir, repoUrl, credentialType, credentialKey)) {
-            // 先 fetch 最新代码
-            git.fetch()
-                    .setCredentialsProvider(buildCredentialsProvider(repoUrl, credentialType, credentialKey))
-                    .setTimeout(fetchTimeoutSeconds)
-                    .call();
+        SshdSessionFactory sshFactory = GitSshSessionSupport.create(repoUrl, credentialType, credentialKey);
+        try {
+            Path bareDir = ensureBareDir(repoUrl);
+            try (Git git = openOrInitBareRepo(bareDir, repoUrl, credentialType, credentialKey, sshFactory)) {
+                // 先 fetch 最新代码
+                FetchCommand fetch = git.fetch()
+                        .setCredentialsProvider(buildCredentialsProvider(repoUrl, credentialType, credentialKey))
+                        .setTimeout(fetchTimeoutSeconds);
+                GitSshSessionSupport.apply(fetch, sshFactory);
+                fetch.call();
 
-            // 确定日志范围
-            String remoteBranch = "refs/remotes/origin/" + branch;
-            ObjectId branchHead = git.getRepository().resolve(remoteBranch);
-            if (Objects.isNull(branchHead)) {
-                log.warn("远端分支不存在或尚未 fetch：repoUrl={}，branch={}", repoUrl, branch);
-                return List.of();
-            }
-
-            List<GitWebhookDTO> results = new ArrayList<>();
-            try (RevWalk revWalk = new RevWalk(git.getRepository())) {
-                revWalk.markStart(revWalk.parseCommit(branchHead));
-                revWalk.sort(org.eclipse.jgit.revwalk.RevSort.REVERSE); // 从旧到新
-
-                // 如果 sinceHash 不为空，标记为排除边界
-                if (Objects.nonNull(sinceHash) && !sinceHash.isBlank()) {
-                    ObjectId since = git.getRepository().resolve(sinceHash);
-                    if (Objects.nonNull(since)) {
-                        revWalk.markUninteresting(revWalk.parseCommit(since));
-                    }
+                // 确定日志范围
+                String remoteBranch = "refs/remotes/origin/" + branch;
+                ObjectId branchHead = git.getRepository().resolve(remoteBranch);
+                if (Objects.isNull(branchHead)) {
+                    log.warn("远端分支不存在或尚未 fetch：repoUrl={}，branch={}", repoUrl, branch);
+                    return List.of();
                 }
 
-                int count = 0;
-                for (RevCommit commit : revWalk) {
-                    if (count >= maxCount) {
-                        break;
+                List<GitWebhookDTO> results = new ArrayList<>();
+                try (RevWalk revWalk = new RevWalk(git.getRepository())) {
+                    revWalk.markStart(revWalk.parseCommit(branchHead));
+                    revWalk.sort(org.eclipse.jgit.revwalk.RevSort.REVERSE); // 从旧到新
+
+                    // 如果 sinceHash 不为空，标记为排除边界
+                    if (Objects.nonNull(sinceHash) && !sinceHash.isBlank()) {
+                        ObjectId since = git.getRepository().resolve(sinceHash);
+                        if (Objects.nonNull(since)) {
+                            revWalk.markUninteresting(revWalk.parseCommit(since));
+                        }
                     }
-                    results.add(toWebhookDTO(commit, branch));
-                    count++;
+
+                    int count = 0;
+                    for (RevCommit commit : revWalk) {
+                        if (count >= maxCount) {
+                            break;
+                        }
+                        results.add(toWebhookDTO(commit, branch));
+                        count++;
+                    }
                 }
+                return results;
             }
-            return results;
+        } finally {
+            GitSshSessionSupport.close(sshFactory);
         }
     }
 
@@ -192,11 +206,13 @@ public class GitRemoteClient {
      * @param repoUrl        远端 URL
      * @param credentialType 凭证类型
      * @param credentialKey  凭证内容
+     * @param sshFactory     SSH 会话工厂，为 null 时走 JGit 默认实现
      * @return Git 实例
      * @throws IOException     读写失败
      * @throws GitAPIException Git 初始化失败
      */
-    private Git openOrInitBareRepo(Path bareDir, String repoUrl, String credentialType, String credentialKey)
+    private Git openOrInitBareRepo(Path bareDir, String repoUrl, String credentialType, String credentialKey,
+                                   SshdSessionFactory sshFactory)
             throws IOException, GitAPIException {
         File dir = bareDir.toFile();
         if (Files.exists(bareDir.resolve("HEAD"))) {
@@ -217,10 +233,11 @@ public class GitRemoteClient {
             };
         }
         // 首次 fetch 建立远端追踪分支
-        git.fetch()
+        FetchCommand fetch = git.fetch()
                 .setCredentialsProvider(buildCredentialsProvider(repoUrl, credentialType, credentialKey))
-                .setTimeout(fetchTimeoutSeconds)
-                .call();
+                .setTimeout(fetchTimeoutSeconds);
+        GitSshSessionSupport.apply(fetch, sshFactory);
+        fetch.call();
         return git;
     }
 
@@ -250,7 +267,7 @@ public class GitRemoteClient {
             }
             return null;
         }
-        // SSH 与其他类型：JSch 走本机 ~/.ssh，不显式注入；返回 null 让 JGit 走默认 SSH 配置
+        // SSH 与其他类型：私钥由 SshdSessionFactory 注入，此处不提供 HTTP 凭证
         return null;
     }
 

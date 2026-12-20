@@ -55,6 +55,11 @@
             <groupId>org.eclipse.jgit</groupId>
             <artifactId>org.eclipse.jgit</artifactId>
         </dependency>
+        <!-- JGit 默认 SSH 实现，支持 ssh 协议仓库地址 -->
+        <dependency>
+            <groupId>org.eclipse.jgit</groupId>
+            <artifactId>org.eclipse.jgit.ssh.apache</artifactId>
+        </dependency>
 
         <!-- Lombok -->
         <dependency>
