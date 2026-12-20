@@ -1,0 +1,4 @@
+atp:
+  crypto:
+    # 环境变量加密密钥，继续由原环境变量 ATP_ENV_VAR_KEY 注入，未配置时关闭加密
+    env-var-key: ${ATP_ENV_VAR_KEY:}

@@ -1,0 +1,35 @@
+spring:
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 100MB
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+    default-property-inclusion: non_null
+
+atp:
+  open-action:
+    # 开放动作原始报文最大字节数，超出按 413 拒绝
+    max-raw-body-bytes: ${OPEN_ACTION_MAX_RAW_BODY_BYTES:1048576}
+
+springdoc:
+  api-docs:
+    # 是否暴露接口文档，生产环境应在对应 .env 中设为 false
+    enabled: ${SPRINGDOC_API_DOCS_ENABLED:true}
+    path: /v3/api-docs
+  swagger-ui:
+    # 是否暴露 Swagger UI，生产环境应在对应 .env 中设为 false
+    enabled: ${SPRINGDOC_SWAGGER_UI_ENABLED:true}
+    path: /swagger-ui.html
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # 暴露的 Actuator 端点，生产环境应在对应 .env 中仅保留 health
+        include: ${MANAGEMENT_ENDPOINTS_INCLUDE:health,info,metrics,prometheus}
+  endpoint:
+    health:
+      # 健康明细可见范围，生产环境应在对应 .env 中设为 never
+      show-details: ${MANAGEMENT_HEALTH_SHOW_DETAILS:always}

@@ -1,0 +1,26 @@
+atp:
+  mq:
+    # 执行结果受理重试配置：首投 1 次，最多再重试 max-retries 次
+    execution-result:
+      # 重试总开关，关闭后受理失败直接进入死信
+      retry-enabled: ${ATP_MQ_EXECUTION_RESULT_RETRY_ENABLED:true}
+      # 重试次数上限（不含首投）
+      max-retries: ${ATP_MQ_EXECUTION_RESULT_MAX_RETRIES:3}
+      # 各次重试的退避时长（毫秒），默认 10 秒、60 秒、300 秒，超出长度取最后一档
+      retry-delays-ms: ${ATP_MQ_EXECUTION_RESULT_RETRY_DELAYS_MS:10000,60000,300000}
+      # 是否写入受理失败记录
+      persist-failure-record: ${ATP_MQ_EXECUTION_RESULT_PERSIST_FAILURE_RECORD:true}
+    # 领域事件发布配置
+    domain-event:
+      # 本地补发队列最大事件数，超出后新失败事件不再入队并记录错误
+      max-pending: ${ATP_MQ_DOMAIN_EVENT_MAX_PENDING:1000}
+      # 本地补发间隔（毫秒），由定时任务直接读取
+      retry-interval-ms: ${ATP_MQ_DOMAIN_EVENT_RETRY_INTERVAL_MS:30000}
+      # 死信重投配置
+      dead-letter:
+        # 是否启用死信自动重投；关闭后死信仅保留队列内容等待人工处置
+        replay-enabled: ${ATP_MQ_DOMAIN_EVENT_DEAD_LETTER_REPLAY_ENABLED:true}
+        # 单条事件最大自动重投次数，达到上限后放弃并记录错误日志
+        max-replay: ${ATP_MQ_DOMAIN_EVENT_DEAD_LETTER_MAX_REPLAY:2}
+        # 重投间隔基数（毫秒），实际间隔按重投次数线性递增
+        replay-interval-ms: ${ATP_MQ_DOMAIN_EVENT_DEAD_LETTER_REPLAY_INTERVAL_MS:30000}

@@ -1,0 +1,12 @@
+atp:
+  git-polling:
+    # 是否启用 Git 仓库轮询兜底；默认关闭，本地演示或内网无法接收 Webhook 时开启
+    enabled: ${ATP_GIT_POLLING_ENABLED:false}
+    # 轮询间隔（毫秒）
+    interval-ms: ${ATP_GIT_POLLING_INTERVAL_MS:60000}
+    # JGit 临时仓库工作目录，每个仓库在该目录下创建独立的裸仓库做 fetch + log
+    work-dir: ${ATP_GIT_POLLING_WORK_DIR:./data/git-polling}
+    # 单轮扫描每个仓库最多处理的新提交数
+    max-commits-per-repo: ${ATP_GIT_POLLING_MAX_COMMITS_PER_REPO:50}
+    # fetch 超时时间（秒）
+    fetch-timeout-seconds: ${ATP_GIT_POLLING_FETCH_TIMEOUT_SECONDS:30}

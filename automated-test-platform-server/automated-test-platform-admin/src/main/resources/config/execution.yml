@@ -1,0 +1,50 @@
+atp:
+  execution:
+    # 无心跳判定离线的秒数
+    node-offline-seconds: ${EXEC_NODE_OFFLINE_SECONDS:90}
+    # 节点运行态缓存过期秒数
+    node-runtime-ttl-seconds: ${EXEC_NODE_RUNTIME_TTL_SECONDS:90}
+    # 选点时认可的心跳有效期秒数
+    node-heartbeat-timeout-seconds: ${EXEC_NODE_HEARTBEAT_TIMEOUT_SECONDS:90}
+    # 离线扫描间隔(毫秒)
+    node-scan-interval-ms: ${EXEC_NODE_SCAN_INTERVAL_MS:30000}
+    # pending 执行记录补派发巡检间隔(毫秒)
+    redispatch-scan-interval-ms: ${EXEC_REDISPATCH_SCAN_INTERVAL_MS:30000}
+    # pending 记录超过该秒数仍未被派发才纳入补派发
+    redispatch-pending-seconds: ${EXEC_REDISPATCH_PENDING_SECONDS:60}
+    # 单轮补派发扫描的任务数上限
+    redispatch-batch-size: ${EXEC_REDISPATCH_BATCH_SIZE:50}
+    # 定时任务扫描间隔(毫秒)
+    schedule-scan-interval-ms: ${EXEC_SCHEDULE_SCAN_INTERVAL_MS:30000}
+    # running 执行记录纳入超时回收的秒数，必须大于执行指令与结果消息的最长存活时间
+    running-timeout-seconds: ${EXEC_RUNNING_TIMEOUT_SECONDS:1800}
+    # 单轮超时回收扫描的执行记录数上限
+    running-recovery-batch-size: ${EXEC_RUNNING_RECOVERY_BATCH_SIZE:100}
+    # 超时回收扫描间隔(毫秒)
+    running-recovery-interval-ms: ${EXEC_RUNNING_RECOVERY_INTERVAL_MS:60000}
+    # 结果重试退避基础毫秒数
+    retry-backoff-base-ms: ${EXEC_RETRY_BACKOFF_BASE_MS:30000}
+    # 结果重试退避上限毫秒数
+    retry-backoff-max-ms: ${EXEC_RETRY_BACKOFF_MAX_MS:600000}
+    # 执行记录超时回收配置
+    recovery:
+      # 节点仍有在飞任务时的硬超时秒数，必须大于 running-timeout-seconds
+      hard-timeout-seconds: ${EXEC_RECOVERY_HARD_TIMEOUT_SECONDS:7200}
+    # 执行过程日志保留策略
+    log:
+      # 日志保留天数(Redis 过期时间)
+      retention-days: ${EXEC_LOG_RETENTION_DAYS:7}
+      # 单个执行记录最大日志条数
+      max-entries: ${EXEC_LOG_MAX_ENTRIES:5000}
+    # 截图与录像产物
+    artifact:
+      # 本地存储根目录
+      root: ${EXEC_ARTIFACT_ROOT:./data/execution-artifacts}
+      # 产物公共访问前缀
+      public-base-url: ${EXEC_ARTIFACT_PUBLIC_BASE_URL:/api/open-actions?action=executionArtifact.download&storageKey=}
+      # 节点上传共享令牌(必填，执行节点 EXEC_NODE_TOKEN 需一致；未注入时启动失败)
+      node-token: ${EXEC_NODE_TOKEN:}
+      # 产物保留天数(<=0 关闭清理)
+      retention-days: ${EXEC_ARTIFACT_RETENTION_DAYS:30}
+      # 每日产物清理任务(默认 03:30)
+      cleanup-cron: "${EXEC_ARTIFACT_CLEANUP_CRON:0 30 3 * * ?}"

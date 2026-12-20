@@ -1,0 +1,4 @@
+atp:
+  quality:
+    # 每日质量统计重算(默认 01:30)
+    daily-refresh-cron: "${QUALITY_DAILY_REFRESH_CRON:0 30 1 * * ?}"

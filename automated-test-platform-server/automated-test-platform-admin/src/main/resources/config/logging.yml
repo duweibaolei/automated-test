@@ -1,0 +1,6 @@
+logging:
+  level:
+    # 日志级别统一由对应环境 .env 注入，未配置时使用默认值
+    root: ${LOG_LEVEL_ROOT:INFO}
+    com.dwl: ${LOG_LEVEL_APP:DEBUG}
+    com.baomidou.mybatisplus: ${LOG_LEVEL_MYBATIS:DEBUG}

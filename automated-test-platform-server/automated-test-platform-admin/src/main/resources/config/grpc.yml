@@ -4,8 +4,8 @@ grpc:
       host: ${GRPC_ENGINE_HOST:localhost}
       port: ${GRPC_ENGINE_PORT:9090}
       use-tls: ${GRPC_USE_TLS:false}
-      # 生产环境可能需要配置 trust-cert-path
-      # trust-cert-path: ${GRPC_TRUST_CERT_PATH:}
+      # CA 证书路径，use-tls=true 时可选，为空时使用系统默认信任库
+      trust-cert-path: ${GRPC_TRUST_CERT_PATH:}
       # 关闭后变更分析直接使用本地启发式实现
       enabled: ${GRPC_ENGINE_ENABLED:true}
       # 单次调用超时 (毫秒)

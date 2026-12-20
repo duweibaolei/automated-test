@@ -196,58 +196,61 @@ Started AutomatedTestPlatformApplication in 8.007 seconds
 **注意事项**：
 - 本机 I/O 较慢时，启动可能从 8 秒拉长到 50 秒以上
 - 以 `Tomcat started on port 8080` 为准，不要过早判定失败
-- 开发环境 `mybatis-plus.configuration.log-impl` 为 `StdOutImpl`，会打印 SQL 与参数
-- 生产 profile 由 `application-prod.yml` 关闭并由校验器强制。
+- `mybatis-plus.configuration.log-impl` 由 `MYBATIS_LOG_IMPL` 控制，dev 的 `.env` 默认 `StdOutImpl` 会打印 SQL 与参数
+- 生产环境在对应 `.env` 中设为 `NoLoggingImpl` 关闭，并由 `ProdExposureValidator` 强制校验。
 
 ---
 
 ## 4. Profile 与配置加载
 
-### Profile 说明
+### 环境差异管理
 
-- **`dev`（默认）**：加载 `application.yml` + `config/*.yml` + `application-dev.yml`，用于本机联调。
-- **`prod`**：加载 `application.yml` + `config/*.yml` + `application-prod.yml`，用于生产
-  - 主机名为 `*-svc.deltatest-prod`，本机不可用。
+- `application.yml` 与 `config/*.yml` 只保留全局固定默认值和环境变量占位符。
+- 不同环境的差异全部由各自独立的 `.env` 文件提供：本机 `dev` 使用 `automated-test-platform-server/automated-test-platform-admin/src/.env`；`prod` 使用对应环境的 `.env`，其中 `SPRING_PROFILES_ACTIVE=prod` 仅用于启用 `ProdExposureValidator` 等按 profile 装配的组件。
+- `prod` 主机名为 `*-svc.deltatest-prod`，本机不可用。
 
 ### 配置加载顺序
 
 ```text
 .env（启动类 dotenv-java 注入系统属性；application.yml 另声明 optional:file:.env）
   ↓
-application.yml（server.port=8080、profile、config.import、multipart、atp.*、Actuator）
+application.yml（server.port=8080、application、profile、config.import）
   ↓ spring.config.import
-config/datasource.yml、redis.yml、rabbitmq.yml、grpc.yml、ai.yml、jwt.yml、cors.yml
-  ↓
-application-{profile}.yml（覆盖差异）
+config/datasource.yml、redis.yml、rabbitmq.yml、mq.yml、grpc.yml、ai.yml、jwt.yml、cors.yml、crypto.yml、
+execution.yml、git-polling.yml、quality.yml、web.yml、mybatis.yml、logging.yml
 ```
 
 ### 全局配置
 
 - `server.port=8080`
 - `server.servlet.context-path=/`
-- `spring.servlet.multipart.max-file-size=50MB`
-- `max-request-size=100MB`
-- Jackson 日期格式 `yyyy-MM-dd HH:mm:ss`
-- 时区 `Asia/Shanghai`
-- 序列化包含策略 `non_null`
 - `spring.config.import` 中 `.env` 为 `optional:file:.env`，实际键值注入由启动类 dotenv 加载完成。
+- 其余基础配置按领域拆分在 `config/*.yml`：
+  - `config/web.yml`：multipart、Jackson 日期格式 `yyyy-MM-dd HH:mm:ss`、时区 `Asia/Shanghai`、序列化 `non_null`、开放动作报文上限、springdoc 与 Actuator
+  - `config/mybatis.yml`：MyBatis-Plus 逻辑删除与 `assign_id`、SQL 日志实现
+  - `config/logging.yml`：日志级别
+  - `config/execution.yml`：执行管控、超时回收、执行日志与产物
+  - `config/mq.yml`：执行结果受理重试、领域事件补发与死信重投
+  - `config/git-polling.yml`：Git 仓库轮询兜底
+  - `config/quality.yml`：质量日统计重算
+  - `config/crypto.yml`：环境变量加密密钥
+  - `config/jwt.yml`：`security.jwt.*` 与 `security.login-token.*`
 
-### dev 覆盖差异
+### 环境差异变量
 
-- `application-dev.yml` 中：
-  - MySQL 保留 `MYSQL_*` 环境变量占位符
-  - Redis、RabbitMQ 的 `host` 与账号覆盖见 [02-中间件](02-中间件.md) 第 2 节
-  - AI 服务 `url` 写死为 `http://localhost:8000`
-  - gRPC `host` 保留 `GRPC_ENGINE_HOST` 占位符，`use-tls` 写死为 `false`
-  - 需要连接非本机中间件时，修改 `application-dev.yml` 或改用对应 profile。
+以下配置在 `.env` 中按环境填写，未配置时取 `config/*.yml` 中的默认值：
+
+- 中间件与外部服务：`MYSQL_*`、`REDIS_*`、`RABBITMQ_*`、`GRPC_ENGINE_*`、`GRPC_USE_TLS`、`GRPC_TRUST_CERT_PATH`、`AI_SERVICE_*`
+- 日志与 SQL 打印：`LOG_LEVEL_ROOT`、`LOG_LEVEL_APP`、`LOG_LEVEL_MYBATIS`、`MYBATIS_LOG_IMPL`
+- 接口文档与 Actuator：`SPRINGDOC_API_DOCS_ENABLED`、`SPRINGDOC_SWAGGER_UI_ENABLED`、`MANAGEMENT_ENDPOINTS_INCLUDE`、`MANAGEMENT_HEALTH_SHOW_DETAILS`
 
 ### prod 暴露面校验
 
-- `ProdExposureValidator` 要求以下各项全部关闭，任一未关闭则启动失败：
-  - `springdoc.api-docs.enabled=false` 且 `springdoc.swagger-ui.enabled=false`
-  - `management.endpoints.web.exposure.include` 不得包含 `metrics` 或 `prometheus`，仅保留 `health`
-  - `management.endpoint.health.show-details` 不得为 `always`（配置为 `never`）
-  - `mybatis-plus.configuration.log-impl` 不得包含 `stdout`。
+- `ProdExposureValidator` 在 `SPRING_PROFILES_ACTIVE=prod` 时要求以下各项全部关闭，任一未关闭则启动失败，对应值应在生产 `.env` 中设置：
+  - `SPRINGDOC_API_DOCS_ENABLED=false` 且 `SPRINGDOC_SWAGGER_UI_ENABLED=false`
+  - `MANAGEMENT_ENDPOINTS_INCLUDE` 不得包含 `metrics` 或 `prometheus`，仅保留 `health`
+  - `MANAGEMENT_HEALTH_SHOW_DETAILS` 不得为 `always`（设为 `never`）
+  - `MYBATIS_LOG_IMPL` 不得包含 `stdout`（设为 `org.apache.ibatis.logging.nologging.NoLoggingImpl`）
 
 ---
 
@@ -266,7 +269,7 @@ application-{profile}.yml（覆盖差异）
 
 - **`SECURITY_JWT_SECRET`**（必填，无默认值）：JWT 签名密钥，至少 32 字节；留空或不足时启动失败。
 - **`JWT_TTL_HOURS`**（默认 `24`）：JWT 令牌有效期（小时）。
-- **`security.login-token.ttl-hours`**（默认 `8`）：登录令牌 Redis 有效期（小时），是配置键而非 yml 占位符。
+- **`LOGIN_TOKEN_TTL_HOURS`**（默认 `8`）：登录令牌 Redis 有效期（小时），对应 `config/jwt.yml` 的 `security.login-token.ttl-hours`。
 
 #### 报文上限与环境变量加密
 
@@ -294,6 +297,8 @@ application-{profile}.yml（覆盖差异）
   - 引擎地址。
 - **`GRPC_USE_TLS`**（默认 `false`）：
   - 是否启用 TLS（注意变量名不是 `GRPC_ENGINE_USE_TLS`）。
+- **`GRPC_TRUST_CERT_PATH`**（默认 空）：
+  - CA 证书路径，`GRPC_USE_TLS=true` 时可选，为空时使用系统默认信任库。
 - **`GRPC_ENGINE_DEADLINE_MILLIS`**（默认 `20000`）：
   - 单次调用超时（含首次建连），不要调回 3 秒。
 
@@ -317,8 +322,6 @@ application-{profile}.yml（覆盖差异）
 - **`GRPC_ENGINE_FALLBACK_ENABLED`**（默认 `true`）：
   - 引擎失败时回落本地启发式
   - 关闭则异常交给全局异常处理器。
-
-> TLS 证书路径通过配置键 `grpc.client.engine.trust-cert-path` 设置（`config/grpc.yml` 中已注释占位），未绑定环境变量。
 
 ### 5.3 Python AI 服务
 
@@ -415,11 +418,21 @@ application-{profile}.yml（覆盖差异）
 
 **`QUALITY_DAILY_REFRESH_CRON`**（默认 `0 30 1 * * ?`）：每日质量统计重算 cron。
 
+### 5.5 日志与暴露面
+
+- **`LOG_LEVEL_ROOT`**（默认 `INFO`）：根日志级别。
+- **`LOG_LEVEL_APP`**（默认 `DEBUG`）：`com.dwl` 业务日志级别。
+- **`LOG_LEVEL_MYBATIS`**（默认 `DEBUG`）：`com.baomidou.mybatisplus` 日志级别。
+- **`MYBATIS_LOG_IMPL`**（默认 `org.apache.ibatis.logging.stdout.StdOutImpl`）：MyBatis SQL 日志实现，生产设为 `org.apache.ibatis.logging.nologging.NoLoggingImpl`。
+- **`SPRINGDOC_API_DOCS_ENABLED` / `SPRINGDOC_SWAGGER_UI_ENABLED`**（默认 `true` / `true`）：是否暴露接口文档与 Swagger UI，生产设为 `false`。
+- **`MANAGEMENT_ENDPOINTS_INCLUDE`**（默认 `health,info,metrics,prometheus`）：Actuator 暴露端点，生产仅保留 `health`。
+- **`MANAGEMENT_HEALTH_SHOW_DETAILS`**（默认 `always`）：健康明细可见范围，生产设为 `never`。
+
 ---
 
 ## 6. 执行管控与 MQ 配置
 
-以下配置键未在 `application.yml` 中提供环境变量占位符，可直接写入配置文件，或通过 Spring Boot 宽松绑定使用对应环境变量覆盖。
+以下配置键已在 `config/execution.yml`、`config/mq.yml`、`config/git-polling.yml` 中声明环境变量占位符，未设置时取括号内默认值，也可直接修改配置文件；各键对应的环境变量名以配置文件中的占位符为准。
 
 ### 6.1 `atp.execution.*`
 
@@ -502,6 +515,21 @@ application-{profile}.yml（覆盖差异）
   - 每日质量统计重算 cron。
 
 另有调试会话超时扫描，固定 `15000` 毫秒（`fixedDelay` 硬编码，不可配置）。
+
+### 6.4 `atp.git-polling.*`
+
+Git 仓库轮询兜底配置位于 `config/git-polling.yml`，`GitPollingScheduler` 仅在 `enabled=true` 时装配。
+
+- **`atp.git-polling.enabled`**（默认 `false`，环境变量 `ATP_GIT_POLLING_ENABLED`）：
+  - 是否启用 Git 仓库轮询兜底；本地演示或内网无法接收 Webhook 时开启。
+- **`atp.git-polling.interval-ms`**（默认 `60000`，环境变量 `ATP_GIT_POLLING_INTERVAL_MS`）：
+  - 轮询间隔（毫秒）。
+- **`atp.git-polling.work-dir`**（默认 `./data/git-polling`，环境变量 `ATP_GIT_POLLING_WORK_DIR`）：
+  - JGit 临时仓库工作目录，每个仓库在该目录下创建独立裸仓库做 fetch + log。
+- **`atp.git-polling.max-commits-per-repo`**（默认 `50`，环境变量 `ATP_GIT_POLLING_MAX_COMMITS_PER_REPO`）：
+  - 单轮扫描每个仓库最多处理的新提交数。
+- **`atp.git-polling.fetch-timeout-seconds`**（默认 `30`，环境变量 `ATP_GIT_POLLING_FETCH_TIMEOUT_SECONDS`）：
+  - fetch 超时时间（秒）。
 
 ---
 

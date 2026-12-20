@@ -4,3 +4,6 @@ security:
     secret: ${SECURITY_JWT_SECRET:}
     # 令牌有效期（小时），默认 24 小时
     ttl-hours: ${JWT_TTL_HOURS:24}
+  login-token:
+    # 登录令牌 Redis 有效期（小时），默认 8 小时
+    ttl-hours: ${LOGIN_TOKEN_TTL_HOURS:8}
