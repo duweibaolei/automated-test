@@ -112,6 +112,9 @@ automated-test-platform-ai/.env
 # 后端本地环境变量
 automated-test-platform-server/automated-test-platform-admin/src/.env
 
+# 执行节点本地环境变量
+automated-test-platform-executor-node/.env
+
 # TRAE 工具产物
 /exercise/
 /.screenshots/
