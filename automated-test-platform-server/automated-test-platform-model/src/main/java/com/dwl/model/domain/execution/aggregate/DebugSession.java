@@ -14,7 +14,9 @@ import lombok.experimental.SuperBuilder;
 import java.io.Serial;
 import java.time.LocalDateTime;
 import java.util.Objects;
-import java.util.Set;
+
+import static com.dwl.common.constant.execution.ExecutionConstant.DEBUG_MAX_SCREENSHOT_LENGTH;
+import static com.dwl.common.constant.execution.ExecutionConstant.DEBUG_SESSION_TERMINAL_STATUSES;
 
 /**
  * 单步调试会话聚合根
@@ -40,20 +42,6 @@ import java.util.Set;
 public class DebugSession extends AggregateRoot<Long> {
     @Serial
     private static final long serialVersionUID = 1L;
-
-    /**
-     * 当前步骤截图最大长度（字符，Base64 为 ASCII 故与字节数一致）
-     */
-    private static final int MAX_SCREENSHOT_LENGTH = 2 * 1024 * 1024;
-
-    /**
-     * 终态集合
-     */
-    private static final Set<String> TERMINAL_STATUSES = Set.of(
-            DebugSessionStatus.COMPLETED.getCode(),
-            DebugSessionStatus.STOPPED.getCode(),
-            DebugSessionStatus.FAILED.getCode(),
-            DebugSessionStatus.EXPIRED.getCode());
 
     /**
      * 调试会话 ID
@@ -138,9 +126,6 @@ public class DebugSession extends AggregateRoot<Long> {
     @Schema(description = "创建人")
     private Long createdBy;
 
-    /**
-     * 更新时间
-     */
 
     /* ================================================================
      * 业务方法
@@ -197,7 +182,7 @@ public class DebugSession extends AggregateRoot<Long> {
      * @return 未超限的截图或 null
      */
     private static String truncateScreenshot(String screenshotBase64) {
-        if (Objects.isNull(screenshotBase64) || screenshotBase64.length() <= MAX_SCREENSHOT_LENGTH) {
+        if (Objects.isNull(screenshotBase64) || screenshotBase64.length() <= DEBUG_MAX_SCREENSHOT_LENGTH) {
             return screenshotBase64;
         }
         return null;
@@ -303,7 +288,7 @@ public class DebugSession extends AggregateRoot<Long> {
      * @return 终态返回 true
      */
     public boolean isTerminal() {
-        return TERMINAL_STATUSES.contains(this.status);
+        return DEBUG_SESSION_TERMINAL_STATUSES.contains(this.status);
     }
 
     /**

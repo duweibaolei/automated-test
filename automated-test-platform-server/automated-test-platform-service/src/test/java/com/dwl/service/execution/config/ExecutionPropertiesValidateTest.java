@@ -3,6 +3,7 @@ package com.dwl.service.execution.config;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import static com.dwl.common.constant.execution.ExecutionConstant.LEGACY_PUBLIC_NODE_TOKEN;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
@@ -45,7 +46,7 @@ class ExecutionPropertiesValidateTest {
     @Test
     @DisplayName("产物令牌沿用公开默认值时启动失败")
     void failWhenTokenIsPublicDefault() {
-        ExecutionProperties properties = properties(ExecutionProperties.PUBLIC_DEFAULT_NODE_TOKEN);
+        ExecutionProperties properties = properties(LEGACY_PUBLIC_NODE_TOKEN);
 
         IllegalStateException error = assertThrows(IllegalStateException.class,
                 properties::validateArtifactNodeToken);

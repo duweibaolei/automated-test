@@ -8,7 +8,6 @@ import com.dwl.dao.test_management.mapper.link.LinkNodeMapper;
 import com.dwl.model.domain.test_management.aggregate.BusinessLink;
 import com.dwl.model.domain.test_management.entity.LinkNode;
 import com.dwl.model.domain.test_management.repository.BusinessLinkRepository;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
@@ -27,11 +26,6 @@ import static com.dwl.common.constant.testmanagement.TestManagementConstant.LINK
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        业务链路仓储实现
-        
-        基础设施层，实现领域层的 BusinessLinkRepository；保存聚合根时同步插入新增的链路节点，查询时按 node_order 升序回填节点列表。
-        """)
 @Slf4j
 @Repository
 @RequiredArgsConstructor

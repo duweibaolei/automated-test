@@ -9,7 +9,6 @@ import com.dwl.model.domain.quality.port.TaskCompletionSnapshot;
 import com.dwl.model.domain.quality.port.TaskExecutionSnapshot;
 import com.dwl.model.domain.quality.port.TaskReportGenerationPort;
 import com.dwl.model.domain.quality.repository.TestReportRepository;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DuplicateKeyException;
@@ -20,6 +19,7 @@ import java.util.List;
 import java.util.Objects;
 
 import static com.dwl.common.constant.execution.ExecutionConstant.TERMINAL_TASK_STATUSES;
+import static com.dwl.common.constant.quality.QualityConstant.MAX_GENERATION_ATTEMPTS;
 
 /**
  * 报告生成命令处理器
@@ -33,17 +33,7 @@ import static com.dwl.common.constant.execution.ExecutionConstant.TERMINAL_TASK_
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        报告生成命令处理器
-        
-        消费任务完成快照：仅 completed/failed 生成；同一执行次数已生成报告时直接返回既有 ID。落库冲突时先按代表执行记录回查，未命中则重新取号重试，保证重复触发不产生重复报告；同一任务的多次重跑会按执行次数分别生成报告，历史报告保留
-        """)
 public class ReportGenerationHandler implements TaskReportGenerationPort {
-
-    /**
-     * 报告生成最大尝试次数
-     */
-    private static final int MAX_GENERATION_ATTEMPTS = 3;
 
     private final TestReportRepository testReportRepository;
     private final ReportSourcePort reportSourcePort;

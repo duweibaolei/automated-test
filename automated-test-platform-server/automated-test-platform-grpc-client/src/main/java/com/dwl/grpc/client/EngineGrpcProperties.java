@@ -1,5 +1,6 @@
 package com.dwl.grpc.client;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
@@ -15,6 +16,12 @@ import java.util.List;
  */
 @Data
 @ConfigurationProperties(prefix = "grpc.client.engine")
+@Schema(description = """
+        C 引擎 gRPC 客户端配置
+        
+        绑定 grpc.client.engine 前缀，地址/超时/重试/失败策略全部由配置驱动，不在代码中硬编码。
+        配置来源：classpath:config/grpc.yml 与环境变量。
+        """)
 public class EngineGrpcProperties {
 
     /**

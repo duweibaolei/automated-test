@@ -6,7 +6,6 @@ import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.execution.aggregate.TestTask;
 import com.dwl.model.domain.execution.repository.TestTaskRepository;
 import com.dwl.service.execution.application.command.lifecycle.PauseTestTaskCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -27,11 +26,6 @@ import static com.dwl.common.constant.execution.ExecutionConstant.TASK_STATUS_CO
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        暂停测试任务命令处理器
-        
-        仅 running 可暂停；暂停只阻止后续派发，不中断已在执行中的用例记录
-        """)
 public class PauseTestTaskCommandHandler {
 
     private final TestTaskRepository testTaskRepository;

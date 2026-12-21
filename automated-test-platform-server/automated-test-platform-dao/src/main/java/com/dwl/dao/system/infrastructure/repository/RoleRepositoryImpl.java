@@ -1,13 +1,11 @@
 package com.dwl.dao.system.infrastructure.repository;
 
-
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.dwl.dao.system.mapper.role.RoleMapper;
 import com.dwl.dao.system.mapper.role.RolePermissionMapper;
 import com.dwl.model.domain.system.aggregate.Role;
 import com.dwl.model.domain.system.entity.RolePermission;
 import com.dwl.model.domain.system.repository.RoleRepository;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,13 +25,7 @@ import java.util.Optional;
  */
 @Repository
 @RequiredArgsConstructor
-@Schema(description = """
-        角色仓储实现
-        
-        基础设施层，实现领域层定义的 RoleRepository 接口。
-        """)
 public class RoleRepositoryImpl implements RoleRepository {
-
 
     private final RoleMapper roleMapper;
     private final RolePermissionMapper rolePermissionMapper;

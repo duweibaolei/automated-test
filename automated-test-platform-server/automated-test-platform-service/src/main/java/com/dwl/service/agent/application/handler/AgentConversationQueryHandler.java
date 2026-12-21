@@ -16,7 +16,6 @@ import com.dwl.service.agent.application.query.AgentConversationPageQuery;
 import com.dwl.service.agent.application.vo.AgentConversationMessageVO;
 import com.dwl.service.agent.application.vo.AgentConversationSessionVO;
 import com.dwl.service.agent.application.vo.AgentToolCallVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -35,11 +34,6 @@ import java.util.Objects;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        Agent 会话查询处理器
-        
-        CQRS 读操作：会话列表按 sessionId 聚合，会话详情读取消息，另按 runId 读取工具调用；读路径直接使用本域 Mapper 组装 VO，不跨聚合校验，也不写库
-        """)
 public class AgentConversationQueryHandler {
 
     private final AgentConversationMapper agentConversationMapper;

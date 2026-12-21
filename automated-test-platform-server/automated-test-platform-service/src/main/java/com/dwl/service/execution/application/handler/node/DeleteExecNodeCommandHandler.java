@@ -6,7 +6,6 @@ import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.execution.aggregate.ExecNode;
 import com.dwl.model.domain.execution.repository.ExecNodeRepository;
 import com.dwl.service.execution.application.command.node.DeleteExecNodeCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -24,11 +23,6 @@ import java.util.Objects;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        删除执行节点命令处理器
-        
-        节点不存在返回 3007；忙碌节点仍有执行中的任务，拒绝删除并返回 400
-        """)
 public class DeleteExecNodeCommandHandler {
 
     private final ExecNodeRepository execNodeRepository;

@@ -2,7 +2,6 @@ package com.dwl.grpc.client;
 
 import com.dwl.grpc.client.engine.*;
 import com.dwl.grpc.engine.*;
-import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,13 +18,6 @@ import static com.dwl.common.util.text.TextUtils.nullToEmpty;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        引擎 proto 映射
-        
-        集中承担传输无关类型与 protobuf 类型之间的双向映射，
-        让客户端类只保留调用、校验与生命周期职责，
-        上层模块也不会因为映射逻辑而接触 protobuf
-        """)
 final class EngineProtoMapper {
 
     private EngineProtoMapper() {

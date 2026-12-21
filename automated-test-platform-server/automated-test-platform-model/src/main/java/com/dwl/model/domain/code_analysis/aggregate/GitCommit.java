@@ -114,9 +114,6 @@ public class GitCommit extends AggregateRoot<Long> {
             implementation = SourceType.class)
     private String triggerSource;
 
-    /**
-     * 更新时间
-     */
 
     /* ================================================================
      * 业务方法

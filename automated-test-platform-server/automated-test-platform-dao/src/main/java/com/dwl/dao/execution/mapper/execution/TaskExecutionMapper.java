@@ -2,7 +2,6 @@ package com.dwl.dao.execution.mapper.execution;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.dwl.model.domain.execution.aggregate.TaskExecution;
-import io.swagger.v3.oas.annotations.media.Schema;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
@@ -18,7 +17,6 @@ import java.util.Map;
  *
  * @Author ByDWL
  */
-@Schema(description = "任务执行记录 Mapper 接口")
 @Mapper
 public interface TaskExecutionMapper extends BaseMapper<TaskExecution> {
 

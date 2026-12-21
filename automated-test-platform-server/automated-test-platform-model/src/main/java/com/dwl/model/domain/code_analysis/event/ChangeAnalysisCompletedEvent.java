@@ -35,61 +35,73 @@ public class ChangeAnalysisCompletedEvent extends DomainEvent {
     /**
      * 分析 ID
      */
+    @Schema(description = "分析 ID")
     private final Long analysisId;
 
     /**
      * 分析编号
      */
+    @Schema(description = "分析编号")
     private final String analysisNo;
 
     /**
      * 仓库 ID
      */
+    @Schema(description = "仓库 ID")
     private final Long repoId;
 
     /**
      * 分支名
      */
+    @Schema(description = "分支名")
     private final String branch;
 
     /**
      * 起始 Commit Hash
      */
+    @Schema(description = "起始 Commit Hash")
     private final String startCommitHash;
 
     /**
      * 截止 Commit Hash
      */
+    @Schema(description = "截止 Commit Hash")
     private final String endCommitHash;
 
     /**
      * 触发来源
      */
+    @Schema(description = "触发来源")
     private final String triggerSource;
 
     /**
      * 手动触发用户 ID
      */
+    @Schema(description = "手动触发用户 ID")
     private final Long triggerUserId;
 
     /**
      * AI 风险等级
      */
+    @Schema(description = "AI 风险等级")
     private final String riskLevel;
 
     /**
      * AI 变更摘要
      */
+    @Schema(description = "AI 变更摘要")
     private final String aiSummary;
 
     /**
      * AI 测试建议
      */
+    @Schema(description = "AI 测试建议")
     private final String aiTestSuggestion;
 
     /**
      * 分析完成时间
      */
+    @Schema(description = "分析完成时间")
     private final LocalDateTime completedAt;
 
     /**

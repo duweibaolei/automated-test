@@ -1,6 +1,5 @@
 package com.dwl.model.domain.system.repository;
 
-
 import com.dwl.common.ddd.Repository;
 import com.dwl.model.domain.system.aggregate.AuditLog;
 import io.swagger.v3.oas.annotations.media.Schema;

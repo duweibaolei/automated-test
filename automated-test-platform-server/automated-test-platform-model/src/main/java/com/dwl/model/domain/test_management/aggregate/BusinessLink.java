@@ -93,6 +93,7 @@ public class BusinessLink extends StatusAggregateRoot<Long> {
     /**
      * 链路节点列表
      */
+    @Schema(description = "链路节点列表")
     @Builder.Default
     private transient List<LinkNode> nodes = new ArrayList<>();
 

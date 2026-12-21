@@ -1,6 +1,7 @@
 package com.dwl.model.domain.code_analysis.valueobject;
 
 import com.dwl.common.enums.code_analysis.RiskLevel;
+import com.dwl.common.enums.code_analysis.risk.RiskFactor;
 import com.dwl.common.util.StringUtils;
 import com.dwl.common.util.json.JsonUtils;
 import com.dwl.model.domain.code_analysis.aggregate.ChangeAnalysis;
@@ -92,7 +93,7 @@ public record RiskAssessment(
         appendBaseFactors(riskFactors, analysis, effectiveRiskLevel, levelScore, scale, scaleScore, churnScore);
         appendImpactFactors(riskFactors, affectedScopeCount, scopeScore, affectedCaseCount, caseScore);
         if (StringUtils.isNotNull(riskSource)) {
-            riskFactors.add(factor(RISK_FACTOR_CODE_RISK_SOURCE, RISK_FACTOR_NAME_RISK_SOURCE, 0,
+            riskFactors.add(factor(RiskFactor.RISK_SOURCE.getCode(), RiskFactor.RISK_SOURCE.getName(), 0,
                     RISK_FACTOR_DESC_RISK_SOURCE_PREFIX + riskSource));
         }
         if (Objects.nonNull(aiFactors)) {
@@ -142,7 +143,7 @@ public record RiskAssessment(
     private static void appendBaseFactors(List<Factor> factors, ChangeAnalysis analysis,
                                           String effectiveRiskLevel, int levelScore,
                                           ChangeScale scale, int scaleScore, int churnScore) {
-        factors.add(factor(RISK_FACTOR_CODE_RISK_LEVEL, RISK_FACTOR_NAME_RISK_LEVEL, levelScore,
+        factors.add(factor(RiskFactor.RISK_LEVEL.getCode(), RiskFactor.RISK_LEVEL.getName(), levelScore,
                 RISK_FACTOR_DESC_RISK_LEVEL_PREFIX + effectiveRiskLevel));
 
         if (StringUtils.isNotNull(analysis.getRiskLevelManual())
@@ -152,22 +153,22 @@ public record RiskAssessment(
                 detail = detail + RISK_FACTOR_DESC_MANUAL_ADJUST_REASON_PREFIX
                         + analysis.getRiskAdjustReason();
             }
-            factors.add(factor(RISK_FACTOR_CODE_MANUAL_ADJUSTED, RISK_FACTOR_NAME_MANUAL_ADJUSTED, 0, detail));
+            factors.add(factor(RiskFactor.MANUAL_ADJUSTED.getCode(), RiskFactor.MANUAL_ADJUSTED.getName(), 0, detail));
         }
         if (!scale.isKnown()) {
-            factors.add(factor(RISK_FACTOR_CODE_CHANGE_SCALE_UNKNOWN, RISK_FACTOR_NAME_CHANGE_SCALE_UNKNOWN, 0,
+            factors.add(factor(RiskFactor.CHANGE_SCALE_UNKNOWN.getCode(), RiskFactor.CHANGE_SCALE_UNKNOWN.getName(), 0,
                     RISK_FACTOR_DESC_CHANGE_SCALE_UNKNOWN));
             return;
         }
         if (scaleScore > 0) {
-            factors.add(factor(RISK_FACTOR_CODE_CHANGE_SCALE, RISK_FACTOR_NAME_CHANGE_SCALE, scaleScore,
+            factors.add(factor(RiskFactor.CHANGE_SCALE.getCode(), RiskFactor.CHANGE_SCALE.getName(), scaleScore,
                     scale.changedFiles() + RISK_FACTOR_DESC_CHANGE_SCALE_SUFFIX));
         }
         if (churnScore > 0) {
-            factors.add(factor(RISK_FACTOR_CODE_CODE_CHURN, RISK_FACTOR_NAME_CODE_CHURN, churnScore,
-                    RISK_FACTOR_DESC_CODE_CHURN_ADDED_PREFIX + scale.additions()
-                            + RISK_FACTOR_DESC_CODE_CHURN_DELETED_PREFIX + scale.deletions()
-                            + RISK_FACTOR_DESC_CODE_CHURN_SUFFIX));
+            factors.add(factor(RiskFactor.CHURN.getCode(), RiskFactor.CHURN.getName(), churnScore,
+                    RISK_FACTOR_DESC_CHURN_ADDED_PREFIX + scale.additions()
+                            + RISK_FACTOR_DESC_CHURN_DELETED_PREFIX + scale.deletions()
+                            + RISK_FACTOR_DESC_CHURN_SUFFIX));
         }
     }
 
@@ -183,11 +184,11 @@ public record RiskAssessment(
     private static void appendImpactFactors(List<Factor> factors, int affectedScopeCount,
                                             int scopeScore, int affectedCaseCount, int caseScore) {
         if (scopeScore > 0) {
-            factors.add(factor(RISK_FACTOR_CODE_AFFECTED_SCOPE, RISK_FACTOR_NAME_AFFECTED_SCOPE, scopeScore,
+            factors.add(factor(RiskFactor.AFFECTED_SCOPE.getCode(), RiskFactor.AFFECTED_SCOPE.getName(), scopeScore,
                     affectedScopeCount + RISK_FACTOR_DESC_AFFECTED_SCOPE_SUFFIX));
         }
         if (caseScore > 0) {
-            factors.add(factor(RISK_FACTOR_CODE_AFFECTED_CASE, RISK_FACTOR_NAME_AFFECTED_CASE, caseScore,
+            factors.add(factor(RiskFactor.AFFECTED_CASE.getCode(), RiskFactor.AFFECTED_CASE.getName(), caseScore,
                     affectedCaseCount + RISK_FACTOR_DESC_AFFECTED_CASE_SUFFIX));
         }
     }

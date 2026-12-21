@@ -21,7 +21,6 @@ import com.dwl.model.domain.test_management.entity.CaseTagRelation;
 import com.dwl.service.test_management.application.assembler.TestCaseVoAssembler;
 import com.dwl.service.test_management.application.query.TestCasePageQuery;
 import com.dwl.service.test_management.application.vo.testcase.TestCaseVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -43,11 +42,6 @@ import java.util.stream.Collectors;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        测试用例分页查询处理器
-        
-        CQRS 读操作，直接使用本域 Mapper 组装 VO，不经过领域模型；标签与链路按当页用例 ID 批量读取，避免逐行查询
-        """)
 public class TestCasePageQueryHandler {
 
     private final TestCaseMapper testCaseMapper;

@@ -1,5 +1,6 @@
 package com.dwl.mq.execution.publisher;
 
+import com.dwl.common.enums.execution.runtime.ExecNodeRuntimeField;
 import com.dwl.model.domain.execution.port.task.TaskExecutionCommand;
 import com.dwl.model.domain.execution.port.task.TaskExecutionDispatchPort;
 import com.dwl.mq.config.RabbitMqConfig;
@@ -16,7 +17,6 @@ import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import static com.dwl.common.constant.execution.ExecutionConstant.RUNTIME_FIELD_REPORTED_AT;
 import static com.dwl.common.constant.mq.MqConstant.*;
 
 /**
@@ -122,7 +122,7 @@ public class RabbitTaskExecutionDispatchPort implements TaskExecutionDispatchPor
         notice.put("taskId", taskId);
         notice.put("executionId", executionId);
         notice.put("retryIndex", retryIndex);
-        notice.put(RUNTIME_FIELD_REPORTED_AT, LocalDateTime.now().toString());
+        notice.put(ExecNodeRuntimeField.REPORTED_AT.getCode(), LocalDateTime.now().toString());
         rabbitTemplate.convertAndSend(EXECUTION_DLX_EXCHANGE,
                 EXECUTION_RETRY_EXHAUSTED_ROUTING_KEY, notice);
         log.warn("任务执行重试次数已耗尽：taskId={}，executionId={}，retryIndex={}",

@@ -106,7 +106,6 @@ public class KnowledgeDocument extends AggregateRoot<Long> {
     @Schema(description = "失败原因")
     private String errorMessage;
 
-
     /**
      * 工厂方法：创建已就绪的文档
      *

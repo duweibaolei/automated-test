@@ -1,11 +1,9 @@
 package com.dwl.dao.system.infrastructure.repository;
 
-
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.dwl.dao.system.mapper.gitrepository.RepositoryBranchMapper;
 import com.dwl.model.domain.system.aggregate.RepositoryBranch;
 import com.dwl.model.domain.system.repository.RepositoryBranchRepository;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
@@ -26,11 +24,6 @@ import java.util.Optional;
 @Slf4j
 @Repository
 @RequiredArgsConstructor
-@Schema(description = """
-        Git 仓库分支缓存仓储实现
-        
-        基础设施层，实现领域层定义的 RepositoryBranchRepository 接口。
-        """)
 public class RepositoryBranchRepositoryImpl implements RepositoryBranchRepository {
 
     private final RepositoryBranchMapper repositoryBranchMapper;

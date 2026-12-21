@@ -1,6 +1,5 @@
 package com.dwl.dao.system.infrastructure.repository;
 
-
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.dwl.common.enums.ErrorCode;
 import com.dwl.common.exception.BusinessException;
@@ -8,7 +7,6 @@ import com.dwl.dao.common.crypto.EnvVariableCipher;
 import com.dwl.dao.system.mapper.envvariable.EnvVariableMapper;
 import com.dwl.model.domain.system.aggregate.EnvVariable;
 import com.dwl.model.domain.system.repository.EnvVariableRepository;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,11 +23,6 @@ import java.util.Objects;
  */
 @Repository
 @RequiredArgsConstructor
-@Schema(description = """
-        环境变量仓储实现
-        
-        基础设施层，实现领域层的 EnvVariableRepository。
-        """)
 public class EnvVariableRepositoryImpl implements EnvVariableRepository {
 
     private final EnvVariableMapper envVariableMapper;

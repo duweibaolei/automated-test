@@ -3,6 +3,8 @@ package com.dwl.service.code_analysis.infrastructure.engine;
 import com.dwl.common.enums.code_analysis.CodeAnalysisScopeType;
 import com.dwl.common.enums.code_analysis.FileChangeType;
 import com.dwl.common.enums.code_analysis.RiskLevel;
+import com.dwl.common.enums.code_analysis.engine.EngineRpcMethod;
+import com.dwl.common.enums.code_analysis.impact.ImpactKind;
 import com.dwl.common.util.BeanCopyUtils;
 import com.dwl.grpc.client.EngineGrpcClient;
 import com.dwl.grpc.client.engine.*;
@@ -21,9 +23,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.util.*;
 
-import static com.dwl.common.constant.code_analysis.CodeAnalysisConstant.IMPACT_KIND_CHANGED_FILE;
-import static com.dwl.common.constant.code_analysis.CodeAnalysisConstant.IMPACT_KIND_UNKNOWN;
-import static com.dwl.common.constant.code_analysis.EngineRpcConstant.COMPUTE_DIFF;
+import static com.dwl.common.constant.code_analysis.CodeAnalysisConstant.*;
 import static com.dwl.common.util.text.TextUtils.nullToEmpty;
 
 /**
@@ -52,32 +52,6 @@ import static com.dwl.common.util.text.TextUtils.nullToEmpty;
         通过 C 引擎 gRPC 客户端获取真实差异与影响范围：ComputeDiff 取文件级差异，AnalyzeImpact 取影响范围客户端只暴露与传输无关的查询/结果类型，本实现不感知 protobuf，应用层也不会因引擎接入而编译期耦合传输协议仓库地址与认证方式/密钥从 Git 仓库配置透传给引擎，凭证只在调用参数中传递，不记录日志风险等级/摘要/测试建议由 RiskAssessmentPolicy 按变更规模推导，影响范围优先取引擎结果，为空时由 ScopeKeywordResolver 按提交信息推导引擎调用失败且允许回落时，整体降级为本地启发式分析并记录告警日志引擎未实现影响分析（业务码 501）与调用失败（传输失败或其它非 200 业务码）分开处理：两者都不作为空影响范围继续落库；fallback-enabled 开启时降级为本地启发式并写入对应降级摘要，关闭时把原始异常显式抛出ComputeDiff 返回非 200 业务码时一律判定分析失败并抛出 EngineAnalysisFailedException，不受 fallback-enabled 影响；只有传输不可达与 501 才允许降级
         """)
 public class GrpcEngineAnalysisAdapter implements EngineAnalysisPort {
-
-    /**
-     * 引擎调用失败的降级摘要后缀
-     *
-     */
-    private static final String DEGRADED_SUMMARY_SUFFIX =
-            " [引擎调用失败，已降级为本地启发式分析]";
-
-    /**
-     * 引擎未实现影响分析的降级摘要后缀
-     *
-     */
-    private static final String UNIMPLEMENTED_SUMMARY_SUFFIX =
-            " [引擎未实现影响分析，已降级为本地启发式分析]";
-
-    /**
-     * 引擎未实现影响分析的日志原因
-     *
-     */
-    private static final String UNIMPLEMENTED_REASON = "引擎未实现影响分析";
-
-    /**
-     * 引擎调用失败的日志原因
-     *
-     */
-    private static final String CALL_FAILED_REASON = "引擎调用失败";
 
     /**
      * C 引擎 gRPC 客户端
@@ -146,17 +120,17 @@ public class GrpcEngineAnalysisAdapter implements EngineAnalysisPort {
                     nullToEmpty(request.getBranch()), nullToEmpty(request.getStartCommitHash()),
                     nullToEmpty(request.getEndCommitHash()), credentialType, credentialKey));
         } catch (EngineNotImplementedException exception) {
-            return degradeToHeuristic(request, exception, UNIMPLEMENTED_REASON,
-                    UNIMPLEMENTED_SUMMARY_SUFFIX);
+            return degradeToHeuristic(request, exception, ENGINE_UNIMPLEMENTED_REASON,
+                    ENGINE_UNIMPLEMENTED_SUMMARY_SUFFIX);
         } catch (EngineCallFailedException exception) {
             // 业务码失败必须终止分析，不因 fallback-enabled 降级为空 diff 假成功
             log.error("引擎差异计算失败，终止分析：repoId={}，code={}，message={}",
                     request.getRepoId(), exception.getCode(), exception.getMessage());
-            throw new EngineAnalysisFailedException(COMPUTE_DIFF, exception.getCode(),
+            throw new EngineAnalysisFailedException(EngineRpcMethod.COMPUTE_DIFF.getCode(), exception.getCode(),
                     exception.getMessage());
         } catch (EngineUnavailableException exception) {
-            return degradeToHeuristic(request, exception, CALL_FAILED_REASON,
-                    DEGRADED_SUMMARY_SUFFIX);
+            return degradeToHeuristic(request, exception, ENGINE_CALL_FAILED_REASON,
+                    ENGINE_DEGRADED_SUMMARY_SUFFIX);
         }
 
         List<EngineFileDiff> fileDiffs = diffResult.files();
@@ -180,13 +154,13 @@ public class GrpcEngineAnalysisAdapter implements EngineAnalysisPort {
             return withDiffPatch(result, diffPatch, diffPatchTruncated);
         } catch (EngineNotImplementedException exception) {
             return withDiffPatch(
-                    degradeToHeuristic(mergedRequest, exception, UNIMPLEMENTED_REASON,
-                            UNIMPLEMENTED_SUMMARY_SUFFIX, changedFilePaths),
+                    degradeToHeuristic(mergedRequest, exception, ENGINE_UNIMPLEMENTED_REASON,
+                            ENGINE_UNIMPLEMENTED_SUMMARY_SUFFIX, changedFilePaths),
                     diffPatch, diffPatchTruncated);
         } catch (EngineCallFailedException | EngineUnavailableException exception) {
             return withDiffPatch(
-                    degradeToHeuristic(mergedRequest, exception, CALL_FAILED_REASON,
-                            DEGRADED_SUMMARY_SUFFIX, changedFilePaths),
+                    degradeToHeuristic(mergedRequest, exception, ENGINE_CALL_FAILED_REASON,
+                            ENGINE_DEGRADED_SUMMARY_SUFFIX, changedFilePaths),
                     diffPatch, diffPatchTruncated);
         }
     }
@@ -381,7 +355,7 @@ public class GrpcEngineAnalysisAdapter implements EngineAnalysisPort {
                 continue;
             }
             String impactKind = impact.impactKind().isBlank()
-                    ? IMPACT_KIND_UNKNOWN : impact.impactKind();
+                    ? ImpactKind.UNKNOWN.getCode() : impact.impactKind();
             scopes.add(EngineAnalysisResult.AffectedScopeDraft.builder()
                     .scopeType(scopeType)
                     .scopeName(impact.scopeName().isBlank()
@@ -392,7 +366,7 @@ public class GrpcEngineAnalysisAdapter implements EngineAnalysisPort {
                     .impactKind(impactKind)
                     .evidence(impact.evidence().isBlank() ? null : impact.evidence())
                     // 只有变更文件能拿到文件级变更类型，依赖方一律 unknown
-                    .changeType(IMPACT_KIND_CHANGED_FILE.equals(impactKind)
+                    .changeType(ImpactKind.CHANGED_FILE.getCode().equals(impactKind)
                             ? changeTypeByPath.getOrDefault(impact.scopePath(),
                             FileChangeType.UNKNOWN.getCode())
                             : FileChangeType.UNKNOWN.getCode())

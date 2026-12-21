@@ -5,7 +5,6 @@ import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.test_management.aggregate.BusinessLink;
 import com.dwl.model.domain.test_management.repository.BusinessLinkRepository;
 import com.dwl.service.test_management.application.command.link.BusinessLinkUpdateCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -23,11 +22,6 @@ import java.util.Objects;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        更新业务链路命令处理器
-        
-        流程：加载聚合根 -> 更新基本信息 -> 可选状态变更 -> 仓储保存
-        """)
 public class UpdateBusinessLinkCommandHandler {
 
     private final BusinessLinkRepository businessLinkRepository;

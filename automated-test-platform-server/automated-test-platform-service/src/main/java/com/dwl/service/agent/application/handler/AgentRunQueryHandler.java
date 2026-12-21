@@ -10,7 +10,6 @@ import com.dwl.common.exception.BusinessException;
 import com.dwl.common.util.BeanCopyUtils;
 import com.dwl.common.util.StringUtils;
 import com.dwl.service.agent.application.vo.AgentRunResultVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -19,7 +18,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.regex.Pattern;
 
-import static com.dwl.common.constant.agent.AgentConstant.RUN_ID_PREFIX;
+import static com.dwl.common.constant.agent.AgentConstant.RUN_ID_REGEX;
 
 /**
  * Agent 运行结果查询处理器
@@ -32,18 +31,12 @@ import static com.dwl.common.constant.agent.AgentConstant.RUN_ID_PREFIX;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        Agent 运行结果查询处理器
-        
-        CQRS 读操作：只轮询 AI 运行结果并转换为视图对象，不写库；终态回写由
-        {@link AgentRunCommandHandler#writeBackIfTerminal(String, AgentRunResult)} 承担
-        """)
 public class AgentRunQueryHandler {
 
     /**
      * runId 格式：run_ + 32 位小写十六进制
      */
-    private static final Pattern RUN_ID_PATTERN = Pattern.compile("^" + RUN_ID_PREFIX + "[0-9a-f]{32}$");
+    private static final Pattern RUN_ID_PATTERN = Pattern.compile(RUN_ID_REGEX);
 
     private final AiServiceClient aiServiceClient;
 

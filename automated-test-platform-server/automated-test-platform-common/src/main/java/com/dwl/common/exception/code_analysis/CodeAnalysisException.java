@@ -2,6 +2,7 @@ package com.dwl.common.exception.code_analysis;
 
 import com.dwl.common.enums.ErrorCode;
 import com.dwl.common.exception.BusinessException;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
  * 代码分析域业务异常
@@ -11,6 +12,12 @@ import com.dwl.common.exception.BusinessException;
  *
  * @Author ByDWL
  */
+@Schema(description = """
+        代码分析域业务异常
+        
+        代码分析域特有的业务异常类，继承自 BusinessException，
+        用于在变更分析、Git 提交处理、影响范围分析等业务逻辑中抛出具体错误。
+        """)
 public class CodeAnalysisException extends BusinessException {
 
     /**

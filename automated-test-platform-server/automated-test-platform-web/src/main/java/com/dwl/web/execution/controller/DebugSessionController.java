@@ -52,6 +52,7 @@ public class DebugSessionController implements ApiActionProvider {
      * @param command 创建命令
      * @return 调试会话 ID
      */
+    // 待迁移：注解值因编译期常量限制暂保持 ActionConstant.CREATE
     @ApiAction(CREATE)
     @PreAuthorize(PermissionConstant.HAS_TASK_WRITE)
     @AuditLog(module = "execution", action = "debug_start", targetType = "debug_session")
@@ -89,6 +90,7 @@ public class DebugSessionController implements ApiActionProvider {
      * @param operation 流转操作：next、continue、stop
      * @return 空响应
      */
+    // 待迁移：注解值因编译期常量限制暂保持 ActionConstant.TRANSITION
     @ApiAction(TRANSITION)
     @PreAuthorize(PermissionConstant.HAS_TASK_WRITE)
     @AuditLog(module = "execution", action = "debug_transition", targetType = "debug_session")

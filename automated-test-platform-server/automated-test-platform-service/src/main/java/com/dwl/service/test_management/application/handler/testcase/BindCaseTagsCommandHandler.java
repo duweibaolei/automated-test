@@ -5,7 +5,6 @@ import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.test_management.repository.CaseTagRepository;
 import com.dwl.model.domain.test_management.repository.TestCaseRepository;
 import com.dwl.service.test_management.application.command.testcase.tag.BindCaseTagsCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -27,11 +26,6 @@ import static com.dwl.common.constant.testmanagement.TestManagementConstant.TAG_
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        绑定用例标签命令处理器
-        
-        流程：校验用例存在 -> 校验每个标签存在 -> 仓储追加绑定 (幂等)
-        """)
 public class BindCaseTagsCommandHandler {
 
     private final TestCaseRepository testCaseRepository;

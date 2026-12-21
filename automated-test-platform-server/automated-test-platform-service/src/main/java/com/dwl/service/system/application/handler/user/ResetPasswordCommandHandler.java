@@ -7,7 +7,6 @@ import com.dwl.model.domain.system.aggregate.User;
 import com.dwl.model.domain.system.event.UserPasswordResetEvent;
 import com.dwl.model.domain.system.repository.UserRepository;
 import com.dwl.service.system.application.command.user.ResetPasswordCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -25,13 +24,6 @@ import java.util.Objects;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        重置密码命令处理器
-        
-        应用层写操作处理器，负责编排领域对象完成重置密码用例
-        流程：加载聚合根 -> 新密码 BCrypt 加密 -> 调用聚合根 resetPassword() -> 仓储保存 -> 发布领域事件
-        注意：业务规则在聚合根内，加密与编排由 Handler 负责，不写业务逻辑
-        """)
 @Slf4j
 @Component
 @RequiredArgsConstructor

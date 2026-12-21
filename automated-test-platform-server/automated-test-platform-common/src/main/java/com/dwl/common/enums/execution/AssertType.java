@@ -160,7 +160,6 @@ public enum AssertType implements CodedEnum {
      */
     private final String description;
 
-
     /**
      * 根据编码获取枚举
      *

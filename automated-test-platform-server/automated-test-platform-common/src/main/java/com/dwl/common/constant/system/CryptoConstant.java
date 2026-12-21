@@ -1,21 +1,14 @@
 package com.dwl.common.constant.system;
 
-import io.swagger.v3.oas.annotations.media.Schema;
-
 import static com.dwl.common.constant.CommonConstant.CONSTANT_CLASS_INSTANTIATION_MESSAGE;
 
 /**
- * 环境变量加密常量
+ * 加密与摘要常量
  * <p>
- * 统一维护密文前缀、密钥配置名和 AES-GCM 算法参数。
+ * 统一维护密文前缀、密钥配置名、AES-GCM 算法参数与摘要算法名称。
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        环境变量加密常量
-        
-        统一维护密文前缀、密钥配置名和 AES-GCM 算法参数。
-        """)
 public final class CryptoConstant {
 
     /**
@@ -54,6 +47,10 @@ public final class CryptoConstant {
      * AES-256 密钥长度（字节）
      */
     public static final int AES_KEY_BYTES_256 = 32;
+    /**
+     * SHA-256 摘要算法名称
+     */
+    public static final String SHA_256_ALGORITHM = "SHA-256";
 
     private CryptoConstant() {
         throw new UnsupportedOperationException(CONSTANT_CLASS_INSTANTIATION_MESSAGE);

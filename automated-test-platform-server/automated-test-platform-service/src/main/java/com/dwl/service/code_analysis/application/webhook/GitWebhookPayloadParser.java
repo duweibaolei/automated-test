@@ -4,7 +4,6 @@ import com.dwl.common.enums.ErrorCode;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.common.util.StringUtils;
 import com.dwl.service.code_analysis.application.dto.GitWebhookDTO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -28,11 +27,6 @@ import static com.dwl.common.constant.code_analysis.CodeAnalysisConstant.COMMIT_
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        Git Webhook 载荷解析器
-        
-        负责请求体反序列化、必填字段校验与提交时间解析，不含编排与持久化逻辑
-        """)
 public class GitWebhookPayloadParser {
 
     /**

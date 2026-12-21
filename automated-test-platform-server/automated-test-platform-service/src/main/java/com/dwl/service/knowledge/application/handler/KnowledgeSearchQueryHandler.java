@@ -6,7 +6,6 @@ import com.dwl.model.domain.knowledge.port.KnowledgeSnippet;
 import com.dwl.service.knowledge.application.query.KnowledgeSearchQuery;
 import com.dwl.service.knowledge.application.vo.KnowledgeSearchHitVO;
 import com.dwl.service.knowledge.application.vo.KnowledgeSearchVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -24,11 +23,6 @@ import java.util.Objects;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        知识检索查询处理器
-        
-        跨域检索统一走端口，本处理器只做 VO 组装
-        """)
 public class KnowledgeSearchQueryHandler {
 
     private final KnowledgeSearchPort knowledgeSearchPort;

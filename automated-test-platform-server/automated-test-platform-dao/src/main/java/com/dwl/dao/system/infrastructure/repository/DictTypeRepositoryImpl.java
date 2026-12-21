@@ -1,13 +1,11 @@
 package com.dwl.dao.system.infrastructure.repository;
 
-
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.dwl.dao.system.mapper.dict.DictDataMapper;
 import com.dwl.dao.system.mapper.dict.DictTypeMapper;
 import com.dwl.model.domain.system.aggregate.DictType;
 import com.dwl.model.domain.system.entity.DictData;
 import com.dwl.model.domain.system.repository.DictTypeRepository;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,11 +22,6 @@ import java.util.Optional;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        字典类型仓储实现
-        
-        基础设施层，实现领域层定义的 DictTypeRepository 接口，保存时同时同步聚合内的 DictData 实体。
-        """)
 @RequiredArgsConstructor
 @Repository
 public class DictTypeRepositoryImpl implements DictTypeRepository {
@@ -144,7 +137,6 @@ public class DictTypeRepositoryImpl implements DictTypeRepository {
     /* ================================================================
      * 私有方法
      * ================================================================ */
-
 
     /**
      * 加载聚合内的数据项

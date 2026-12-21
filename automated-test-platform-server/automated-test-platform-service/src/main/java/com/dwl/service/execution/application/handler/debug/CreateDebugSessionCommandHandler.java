@@ -22,7 +22,6 @@ import com.dwl.model.domain.execution.repository.TestTaskRepository;
 import com.dwl.security.util.SecurityUtil;
 import com.dwl.service.execution.application.command.debug.CreateDebugSessionCommand;
 import com.dwl.service.execution.application.service.node.ExecNodeSelector;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -31,7 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.*;
 
-import static com.dwl.common.constant.execution.ExecutionConstant.CURRENT_SCHEMA_VERSION;
+import static com.dwl.common.constant.execution.ExecutionConstant.*;
 
 /**
  * 创建单步调试会话命令处理器
@@ -45,22 +44,7 @@ import static com.dwl.common.constant.execution.ExecutionConstant.CURRENT_SCHEMA
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        创建单步调试会话命令处理器
-        
-        由执行记录推导任务、用例、环境、节点与步骤，先落库 CREATED 会话再投递调试执行指令；投递成功后会话转为 RUNNING，投递失败则置为 FAILED 后原样抛出。调试数据独立存储，绝不写入任务执行记录与执行步骤结果
-        """)
 public class CreateDebugSessionCommandHandler {
-
-    /**
-     * 调试会话硬上限分钟数
-     */
-    private static final int HARD_TIMEOUT_MINUTES = 30;
-
-    /**
-     * 调试指令的重试序号固定为首次
-     */
-    private static final int DEBUG_RETRY_INDEX = 0;
 
     private final DebugSessionRepository debugSessionRepository;
     private final TaskExecutionRepository taskExecutionRepository;
@@ -111,7 +95,7 @@ public class CreateDebugSessionCommandHandler {
                 ? List.of() : executableCase.steps();
         DebugSession session = DebugSession.create(execution.getId(), execution.getTaskId(),
                 execution.getCaseId(), executableCase.caseName(), candidate.nodeId(), steps.size(),
-                LocalDateTime.now().plusMinutes(HARD_TIMEOUT_MINUTES), SecurityUtil.getCurrentUserId());
+                LocalDateTime.now().plusMinutes(DEBUG_HARD_TIMEOUT_MINUTES), SecurityUtil.getCurrentUserId());
         debugSessionRepository.save(session);
 
         TaskExecutionCommand executionCommand = buildCommand(execution, executableCase, steps,

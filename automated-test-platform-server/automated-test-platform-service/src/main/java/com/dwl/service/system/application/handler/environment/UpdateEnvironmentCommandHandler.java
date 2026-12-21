@@ -6,7 +6,6 @@ import com.dwl.common.util.StringUtils;
 import com.dwl.model.domain.system.aggregate.Environment;
 import com.dwl.model.domain.system.repository.EnvironmentRepository;
 import com.dwl.service.system.application.command.environment.UpdateEnvironmentCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -24,14 +23,6 @@ import java.util.Objects;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        更新环境命令处理器
-        
-        应用层写操作处理器，负责编排领域对象完成更新环境用例 (信息 + 编码 + 状态)
-        流程：加载聚合根 -> 编码变更时校验唯一并调用 updateEnvCode() ->
-        调用 update() -> enable()/disable() -> 仓储保存
-        注意：业务规则在聚合根内，Handler 只做编排，不写业务逻辑
-        """)
 @Slf4j
 @Component
 @RequiredArgsConstructor

@@ -5,7 +5,6 @@ import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.test_management.aggregate.CaseTag;
 import com.dwl.model.domain.test_management.repository.CaseTagRepository;
 import com.dwl.service.test_management.application.command.tag.CaseTagUpdateCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -23,11 +22,6 @@ import java.util.Objects;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        更新用例标签命令处理器
-        
-        流程：加载聚合根 -> 聚合根内重命名 -> 仓储保存
-        """)
 public class UpdateCaseTagCommandHandler {
 
     private final CaseTagRepository caseTagRepository;

@@ -11,6 +11,7 @@
 
 #include "impact_extract.h"
 #include "impact_grammars.h"
+#include "impact_constants.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -77,7 +78,7 @@ static int python_from_import(ImpactExtractContext* context, TSNode statement) {
     uint32_t count;
     uint32_t index;
     const int line = impact_node_line(&statement, context->line_offset);
-    char module_buffer[512];
+    char module_buffer[ATP_BUFFER_SIZE_SMALL];
     size_t module_length = 0U;
 
     if (ts_node_is_null(module)) {
@@ -122,7 +123,7 @@ static int python_from_import(ImpactExtractContext* context, TSNode statement) {
     for (index = 0U; index < count; ++index) {
         const TSNode child = ts_node_named_child(statement, index);
         const char* type = ts_node_type(child);
-        char member_buffer[512];
+        char member_buffer[ATP_BUFFER_SIZE_SMALL];
         TSNode name = child;
 
         if (ts_node_eq(child, module)) {

@@ -6,7 +6,6 @@ import com.dwl.model.domain.code_analysis.port.AffectedCaseSelectionPort;
 import com.dwl.model.domain.code_analysis.repository.ChangeAnalysisRepository;
 import com.dwl.model.domain.execution.port.task.AutoTaskCreationPort;
 import com.dwl.service.code_analysis.application.command.CreateRegressionTaskCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -28,11 +27,6 @@ import java.util.Set;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        生成变更分析回归任务命令处理器
-        
-        校验分析存在 -> 解析用例范围（显式传入优先，否则取已圈选用例） -> 经执行域端口创建待执行任务。跨域只依赖 model 层端口，不直接引用执行域仓储或 Mapper
-        """)
 public class CreateRegressionTaskCommandHandler {
 
     private final ChangeAnalysisRepository changeAnalysisRepository;

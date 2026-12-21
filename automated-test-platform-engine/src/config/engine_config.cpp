@@ -10,9 +10,16 @@
 #include <cstdlib>
 #include <cstring>
 
+#include "../common/engine_constants.h"
+
 namespace {
 
 constexpr int kDefaultPort = 9090;
+
+/** 引擎端口环境变量名 */
+constexpr const char* kEnvPort = "ENGINE_PORT";
+/** TLS 开关环境变量名 */
+constexpr const char* kEnvUseTls = "ENGINE_USE_TLS";
 
 /**
  * 解析端口，非法值回落默认
@@ -42,10 +49,10 @@ int parse_port(const char *raw) {
  */
 EngineConfig load_engine_config() {
   EngineConfig config{};
-  config.port = parse_port(std::getenv("ENGINE_PORT"));
+  config.port = parse_port(std::getenv(kEnvPort));
 
-  const char *tls = std::getenv("ENGINE_USE_TLS");
-  config.use_tls = tls != nullptr && std::strcmp(tls, "true") == 0;
+  const char *tls = std::getenv(kEnvUseTls);
+  config.use_tls = tls != nullptr && std::strcmp(tls, ATP_BOOL_TRUE_STR) == 0;
 
   return config;
 }

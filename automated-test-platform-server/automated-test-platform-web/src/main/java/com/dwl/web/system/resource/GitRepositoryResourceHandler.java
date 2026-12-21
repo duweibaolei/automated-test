@@ -1,5 +1,7 @@
 package com.dwl.web.system.resource;
 
+import com.dwl.common.enums.action.ActionOperation;
+import com.dwl.common.enums.system.resource.SystemResourceType;
 import com.dwl.service.system.application.command.gitrepository.CreateGitRepositoryCommand;
 import com.dwl.service.system.application.command.gitrepository.DeleteGitRepositoryCommand;
 import com.dwl.service.system.application.command.gitrepository.SyncRepositoryBranchesCommand;
@@ -13,10 +15,8 @@ import com.dwl.web.system.action.SystemActionRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
-import static com.dwl.common.constant.common.ActionConstant.*;
 import static com.dwl.common.constant.system.PermissionConstant.SYSTEM_REPO_READ;
 import static com.dwl.common.constant.system.PermissionConstant.SYSTEM_REPO_WRITE;
-import static com.dwl.common.constant.system.SystemResourceConstant.GIT_REPOSITORY;
 
 /**
  * Git 仓库资源处理器
@@ -37,7 +37,7 @@ public class GitRepositoryResourceHandler implements SystemResourceHandler {
      */
     @Override
     public String resource() {
-        return GIT_REPOSITORY;
+        return SystemResourceType.GIT_REPOSITORY.getCode();
     }
 
     /**
@@ -68,14 +68,15 @@ public class GitRepositoryResourceHandler implements SystemResourceHandler {
      */
     @Override
     public Object query(SystemActionRequest request) {
-        return switch (request.operation()) {
+        ActionOperation op = ActionOperation.fromCode(request.operation());
+        return switch (op) {
             case PAGE -> gitRepositoryApplicationService.page(
                     binder.bindPage(request, GitRepositoryPageQuery.class));
             case DETAIL -> gitRepositoryApplicationService.getDetail(
                     GitRepositoryDetailQuery.builder().repoId(binder.requireId(request)).build());
             case LIST -> gitRepositoryApplicationService.listBranches(
                     RepositoryBranchListQuery.builder().repoId(binder.requireId(request)).build());
-            default -> throw binder.unsupported("Git 仓库查询", request.operation());
+            case null, default -> throw binder.unsupported("Git 仓库查询", request.operation());
         };
     }
 
@@ -87,7 +88,8 @@ public class GitRepositoryResourceHandler implements SystemResourceHandler {
      */
     @Override
     public Object command(SystemActionRequest request) {
-        return switch (request.operation()) {
+        ActionOperation op = ActionOperation.fromCode(request.operation());
+        return switch (op) {
             case CREATE -> String.valueOf(gitRepositoryApplicationService.create(
                     binder.bind(request, CreateGitRepositoryCommand.class)));
             case UPDATE -> {
@@ -103,7 +105,7 @@ public class GitRepositoryResourceHandler implements SystemResourceHandler {
             }
             case SYNC_BRANCHES -> gitRepositoryApplicationService.syncBranches(
                     SyncRepositoryBranchesCommand.builder().repoId(binder.requireId(request)).build());
-            default -> throw binder.unsupported("Git 仓库操作", request.operation());
+            case null, default -> throw binder.unsupported("Git 仓库操作", request.operation());
         };
     }
 }

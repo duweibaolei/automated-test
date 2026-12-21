@@ -1,6 +1,5 @@
 package com.dwl.common.util;
 
-import io.swagger.v3.oas.annotations.media.Schema;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -10,7 +9,6 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * @Author ByDWL
  */
-@Schema(description = "字符串工具测试")
 class StringUtilsTest {
 
     /**

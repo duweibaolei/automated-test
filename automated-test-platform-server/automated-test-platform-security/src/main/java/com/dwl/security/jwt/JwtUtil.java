@@ -1,6 +1,5 @@
 package com.dwl.security.jwt;
 
-
 import com.dwl.common.config.SecurityProperties;
 import com.dwl.common.util.StringUtils;
 import io.jsonwebtoken.Claims;

@@ -5,7 +5,6 @@ import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.test_management.repository.BusinessLinkRepository;
 import com.dwl.model.domain.test_management.repository.TestCaseRepository;
 import com.dwl.service.test_management.application.command.testcase.link.BindCaseLinksCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -25,11 +24,6 @@ import java.util.Set;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        绑定用例链路命令处理器
-        
-        流程：校验用例存在 -> 校验每条链路存在 -> 仓储追加绑定 (幂等)
-        """)
 public class BindCaseLinksCommandHandler {
 
     private final TestCaseRepository testCaseRepository;

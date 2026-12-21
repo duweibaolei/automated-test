@@ -6,7 +6,6 @@ import com.dwl.model.domain.execution.port.testcase.TestCaseInfo;
 import com.dwl.service.execution.application.vo.task.TaskCaseVO;
 import com.dwl.service.execution.application.vo.task.TestTaskDetailVO;
 import com.dwl.service.execution.application.vo.task.TestTaskVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.util.List;
 import java.util.Map;
@@ -22,11 +21,6 @@ import static com.dwl.common.constant.CommonConstant.UTILITY_CLASS_INSTANTIATION
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        测试任务视图对象装配器
-        
-        集中任务实体到 VO 的映射，避免分页与详情两处重复
-        """)
 public final class TestTaskVoAssembler {
 
     /**

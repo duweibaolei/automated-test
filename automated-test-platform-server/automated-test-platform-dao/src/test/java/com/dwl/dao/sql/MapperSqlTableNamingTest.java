@@ -3,6 +3,7 @@ package com.dwl.dao.sql;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.regex.Matcher;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -43,7 +44,7 @@ class MapperSqlTableNamingTest {
                     Matcher matcher = MapperSqlTextBlocks.UPPERCASE_TABLE.matcher(block.text());
                     return matcher.find() ? block.file() + "：" + matcher.group(1) : null;
                 })
-                .filter(description -> description != null)
+                .filter(Objects::nonNull)
                 .toList();
     }
 }

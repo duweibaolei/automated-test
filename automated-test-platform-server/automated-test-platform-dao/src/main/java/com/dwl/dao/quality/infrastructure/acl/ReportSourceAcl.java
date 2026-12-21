@@ -5,7 +5,6 @@ import com.dwl.dao.quality.infrastructure.acl.source.ExecutionSourceReader;
 import com.dwl.dao.quality.infrastructure.acl.source.LinkSourceReader;
 import com.dwl.dao.quality.infrastructure.acl.source.QualitySourceReader;
 import com.dwl.model.domain.quality.port.*;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
@@ -22,12 +21,6 @@ import java.util.Map;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        报告数据源 ACL
-        
-        实现质量报表域定义的 ReportSourcePort，按执行、链路、缺陷与日统计四类读取器组装报告所需快照；
-        跨域只读集中在 ACL 层，质量域不直接引用其他域 Mapper。
-        """)
 @Repository
 @RequiredArgsConstructor
 public class ReportSourceAcl implements ReportSourcePort {

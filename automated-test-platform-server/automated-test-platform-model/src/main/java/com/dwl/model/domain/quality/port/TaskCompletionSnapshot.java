@@ -1,6 +1,5 @@
 package com.dwl.model.domain.quality.port;
 
-
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serial;

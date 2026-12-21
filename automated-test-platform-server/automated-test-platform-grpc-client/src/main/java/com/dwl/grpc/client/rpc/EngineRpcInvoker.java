@@ -1,5 +1,6 @@
 package com.dwl.grpc.client.rpc;
 
+import com.dwl.common.enums.code_analysis.engine.EngineResponseCode;
 import com.dwl.grpc.client.exception.EngineCallFailedException;
 import com.dwl.grpc.client.exception.EngineNotImplementedException;
 import com.dwl.grpc.client.exception.EngineUnavailableException;
@@ -11,7 +12,6 @@ import java.util.Objects;
 import java.util.function.Function;
 
 import static com.dwl.common.constant.CommonConstant.UTILITY_CLASS_INSTANTIATION_MESSAGE;
-import static com.dwl.common.constant.code_analysis.EngineRpcConstant.*;
 
 /**
  * 引擎 RPC 调用模板
@@ -47,16 +47,16 @@ public final class EngineRpcInvoker {
                                Function<T, String> messageExtractor) {
         T response = invokeTransport(rpcName, traceId, call);
         int code = codeExtractor.apply(response);
-        if (code == CODE_OK) {
+        if (code == EngineResponseCode.OK.getValue()) {
             return response;
         }
         String message = messageExtractor.apply(response);
-        if (code == CODE_UNIMPLEMENTED) {
+        if (code == EngineResponseCode.UNIMPLEMENTED.getValue()) {
             log.warn("引擎能力未实现：rpc={}，traceId={}，code={}，message={}",
                     rpcName, nullToEmpty(traceId), code, message);
             throw new EngineNotImplementedException(rpcName, code, message);
         }
-        if (code == CODE_UNPROCESSABLE) {
+        if (code == EngineResponseCode.UNPROCESSABLE.getValue()) {
             log.warn("引擎无法处理请求实体（修订无法解析为目标对象）：rpc={}，traceId={}，"
                             + "code={}，message={}",
                     rpcName, nullToEmpty(traceId), code, message);

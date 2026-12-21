@@ -35,7 +35,6 @@ import java.util.stream.Collectors;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-
     /**
      * 处理业务异常
      *

@@ -1,7 +1,5 @@
 package com.dwl.common.util;
 
-import io.swagger.v3.oas.annotations.media.Schema;
-
 import static com.dwl.common.constant.CommonConstant.UTILITY_CLASS_INSTANTIATION_MESSAGE;
 import static java.util.Objects.isNull;
 
@@ -12,11 +10,6 @@ import static java.util.Objects.isNull;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        字符串处理工具类
-        
-        只提供空值与空白判断，避免与文本截断、编号生成等专用工具重复。
-        """)
 public final class StringUtils {
 
     private StringUtils() {

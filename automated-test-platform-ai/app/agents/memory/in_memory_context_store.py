@@ -1,7 +1,8 @@
 """
 进程内短期上下文存储
 按 sessionId 保存最近 N 轮与上次已解析入参，带 TTL 与 asyncio 锁；
-时钟可注入，便于测试 TTL 与裁剪。部署约束：单 worker、单副本。
+时钟可注入，便于测试 TTL 与裁剪。
+部署约束：单 worker、单副本。
 
 @Author ByDWL
 """

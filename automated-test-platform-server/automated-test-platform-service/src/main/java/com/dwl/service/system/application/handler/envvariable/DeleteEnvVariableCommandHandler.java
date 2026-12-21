@@ -4,7 +4,6 @@ import com.dwl.common.enums.ErrorCode;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.system.repository.EnvVariableRepository;
 import com.dwl.service.system.application.command.envvariable.EnvVariableDeleteCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -19,11 +18,6 @@ import java.util.Objects;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        删除环境变量命令处理器
-        
-        流程：加载聚合根校验存在 -> 仓储删除
-        """)
 @Slf4j
 @Component
 @RequiredArgsConstructor

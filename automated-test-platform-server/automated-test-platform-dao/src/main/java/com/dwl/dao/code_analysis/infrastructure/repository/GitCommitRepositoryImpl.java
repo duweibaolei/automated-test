@@ -4,7 +4,6 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.dwl.dao.code_analysis.mapper.GitCommitMapper;
 import com.dwl.model.domain.code_analysis.aggregate.GitCommit;
 import com.dwl.model.domain.code_analysis.repository.GitCommitRepository;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
@@ -24,12 +23,6 @@ import static com.dwl.common.constant.common.DaoConstant.LIMIT_ONE;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        Git 提交记录仓储实现
-        
-        基础设施层，实现领域层定义的 GitCommitRepository 接口。
-        基于 MyBatis-Plus Mapper 直接操作聚合根。
-        """)
 @Slf4j
 @Repository
 @RequiredArgsConstructor

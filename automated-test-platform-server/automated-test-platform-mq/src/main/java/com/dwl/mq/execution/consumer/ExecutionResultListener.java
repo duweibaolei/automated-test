@@ -38,16 +38,6 @@ import static com.dwl.mq.execution.consumer.result.ExecutionResultFailureClassif
 @Component
 public class ExecutionResultListener {
 
-    /**
-     * 首投的投递序号
-     */
-    private static final int FIRST_ATTEMPT = 1;
-
-    /**
-     * 事件 ID 最大长度，与失败记录字段长度一致
-     */
-    private static final int MAX_EVENT_ID_LENGTH = 64;
-
     private final ExecutionResultPort executionResultPort;
 
     /**
@@ -154,7 +144,7 @@ public class ExecutionResultListener {
         if (value instanceof Number number) {
             return number.intValue() + 1;
         }
-        return FIRST_ATTEMPT;
+        return EXECUTION_RESULT_FIRST_ATTEMPT;
     }
 
     /**
@@ -169,6 +159,6 @@ public class ExecutionResultListener {
         String messageId = message.getMessageProperties().getMessageId();
         String eventId = Objects.isNull(messageId) || messageId.isBlank()
                 ? UUID.randomUUID().toString() : messageId;
-        return trimAndTruncate(eventId, MAX_EVENT_ID_LENGTH);
+        return trimAndTruncate(eventId, EXECUTION_RESULT_MAX_EVENT_ID_LENGTH);
     }
 }

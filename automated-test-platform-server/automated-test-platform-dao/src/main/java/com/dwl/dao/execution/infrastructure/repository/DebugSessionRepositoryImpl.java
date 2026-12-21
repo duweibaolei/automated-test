@@ -5,7 +5,6 @@ import com.dwl.common.enums.execution.DebugSessionStatus;
 import com.dwl.dao.execution.mapper.debug.DebugSessionMapper;
 import com.dwl.model.domain.execution.aggregate.DebugSession;
 import com.dwl.model.domain.execution.repository.DebugSessionRepository;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
@@ -20,11 +19,6 @@ import java.util.List;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        单步调试会话仓储实现
-        
-        基础设施层，实现领域层的 DebugSessionRepository 接口。
-        """)
 @Slf4j
 @Repository
 @RequiredArgsConstructor

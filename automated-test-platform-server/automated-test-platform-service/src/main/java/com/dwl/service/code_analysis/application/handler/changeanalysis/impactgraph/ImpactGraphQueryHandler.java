@@ -10,7 +10,6 @@ import com.dwl.model.domain.code_analysis.entity.AffectedScope;
 import com.dwl.service.code_analysis.application.assembler.impactgraph.ImpactGraphAssembler;
 import com.dwl.service.code_analysis.application.query.impactgraph.ImpactGraphQuery;
 import com.dwl.service.code_analysis.application.vo.impactgraph.ImpactGraphVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -28,11 +27,6 @@ import java.util.Objects;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        影响关系图查询处理器
-        
-        CQRS 读操作处理器，读取分析落库的变更文件与影响范围后组装图数据
-        """)
 public class ImpactGraphQueryHandler {
 
     private final ChangeAnalysisMapper changeAnalysisMapper;

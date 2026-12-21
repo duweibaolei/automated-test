@@ -11,7 +11,6 @@ import com.dwl.model.domain.execution.port.testcase.TestCaseInfoPort;
 import com.dwl.service.execution.application.assembler.ExecutionVoAssembler;
 import com.dwl.service.execution.application.query.TaskExecutionListQuery;
 import com.dwl.service.execution.application.vo.execution.TaskExecutionVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -32,11 +31,6 @@ import java.util.stream.Collectors;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        任务执行记录列表查询处理器
-        
-        CQRS 读操作，执行记录与用例展示信息分别读取；用例信息经执行域 Port 获取
-        """)
 public class TaskExecutionListQueryHandler {
 
     private final TestTaskMapper testTaskMapper;

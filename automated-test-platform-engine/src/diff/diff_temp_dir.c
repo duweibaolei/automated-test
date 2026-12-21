@@ -14,6 +14,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "common/engine_platform.h"
+#include "common/engine_constants.h"
 
 #if defined(_WIN32)
 
@@ -58,7 +59,7 @@ int diff_temp_dir_create(char* buffer, size_t size, long long repo_id) {
     }
     process_id = (long)_getpid();
     sequence = (long)InterlockedIncrement(&g_temp_sequence);
-    written = snprintf(buffer, size, "%satp-diff-%ld-%lld-%ld", base, process_id, repo_id, sequence);
+    written = snprintf(buffer, size, "%s" ATP_TEMP_DIR_DIFF_FMT, base, process_id, repo_id, sequence);
 #else
     const char* base = getenv(ATP_ENGINE_ENV_TMPDIR);
     process_id = (long)getpid();
@@ -67,7 +68,7 @@ int diff_temp_dir_create(char* buffer, size_t size, long long repo_id) {
     if (base == NULL || base[0] == '\0') {
         base = ATP_ENGINE_DEFAULT_TEMP_DIR;
     }
-    written = snprintf(buffer, size, "%s/atp-diff-%ld-%lld-%ld", base, process_id, repo_id, sequence);
+    written = snprintf(buffer, size, "%s/" ATP_TEMP_DIR_DIFF_FMT, base, process_id, repo_id, sequence);
 #endif
 
     // 返回值达到缓冲区容量说明已被截断，截断后的路径与实际目录不一致，必须报错

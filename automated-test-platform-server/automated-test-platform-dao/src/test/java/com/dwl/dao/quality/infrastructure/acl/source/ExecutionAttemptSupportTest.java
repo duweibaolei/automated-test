@@ -30,7 +30,7 @@ class ExecutionAttemptSupportTest {
                 execution -> ExecutionAttemptSupport.retryIndexOf(execution.retryIndex()));
 
         assertThat(result).hasSize(1);
-        assertThat(result.get(0).executionId()).isEqualTo(2L);
+        assertThat(result.getFirst().executionId()).isEqualTo(2L);
     }
 
     /**
@@ -46,7 +46,7 @@ class ExecutionAttemptSupportTest {
                 execution -> ExecutionAttemptSupport.retryIndexOf(execution.retryIndex()));
 
         assertThat(result).hasSize(1);
-        assertThat(result.get(0).executionId()).isEqualTo(3L);
+        assertThat(result.getFirst().executionId()).isEqualTo(3L);
     }
 
     /**

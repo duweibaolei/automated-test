@@ -8,7 +8,6 @@ import com.dwl.model.domain.system.event.UserProfileUpdatedEvent;
 import com.dwl.model.domain.system.event.UserStatusChangedEvent;
 import com.dwl.model.domain.system.repository.UserRepository;
 import com.dwl.service.system.application.command.user.UpdateUserCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -25,13 +24,6 @@ import java.util.Objects;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        更新用户命令处理器
-        
-        应用层写操作处理器，负责编排领域对象完成更新用户用例 (资料 + 状态)
-        流程：加载聚合根 -> 调用聚合根 updateProfile()/enable()/disable() 部分更新 -> 仓储保存 -> 发布领域事件
-        注意：业务规则在聚合根内，Handler 只做编排，不写业务逻辑
-        """)
 @Slf4j
 @Component
 @RequiredArgsConstructor

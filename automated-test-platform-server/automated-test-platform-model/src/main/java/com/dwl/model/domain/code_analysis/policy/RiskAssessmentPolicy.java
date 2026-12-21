@@ -2,6 +2,9 @@ package com.dwl.model.domain.code_analysis.policy;
 
 import com.dwl.common.enums.code_analysis.RiskLevel;
 import com.dwl.model.domain.code_analysis.valueobject.ChangeScale;
+import io.swagger.v3.oas.annotations.media.Schema;
+
+import static com.dwl.common.constant.code_analysis.CodeAnalysisConstant.*;
 
 /**
  * 变更风险评定策略
@@ -11,27 +14,13 @@ import com.dwl.model.domain.code_analysis.valueobject.ChangeScale;
  *
  * @Author ByDWL
  */
+@Schema(description = """
+        变更风险评定策略
+        
+        按变更规模推导风险等级、变更摘要与测试建议，供本地启发式分析与引擎分析共用，
+        避免引擎可用时再回头调用降级实现补算风险。
+        """)
 public final class RiskAssessmentPolicy {
-
-    /**
-     * 高风险变更行数阈值
-     */
-    private static final int HIGH_CHANGED_LINES = 300;
-
-    /**
-     * 高风险变更文件数阈值
-     */
-    private static final int HIGH_CHANGED_FILES = 10;
-
-    /**
-     * 中风险变更行数阈值
-     */
-    private static final int MEDIUM_CHANGED_LINES = 100;
-
-    /**
-     * 中风险变更文件数阈值
-     */
-    private static final int MEDIUM_CHANGED_FILES = 5;
 
     private RiskAssessmentPolicy() {
     }
@@ -55,10 +44,11 @@ public final class RiskAssessmentPolicy {
      * @return 风险等级
      */
     public static RiskLevel assess(ChangeScale scale) {
-        if (scale.changedLines() > HIGH_CHANGED_LINES || scale.changedFiles() > HIGH_CHANGED_FILES) {
+        if (scale.changedLines() > RISK_HIGH_CHANGED_LINES || scale.changedFiles() > RISK_HIGH_CHANGED_FILES) {
             return RiskLevel.HIGH;
         }
-        if (scale.changedLines() > MEDIUM_CHANGED_LINES || scale.changedFiles() > MEDIUM_CHANGED_FILES) {
+        if (scale.changedLines() > RISK_MEDIUM_CHANGED_LINES
+                || scale.changedFiles() > RISK_MEDIUM_CHANGED_FILES) {
             return RiskLevel.MEDIUM;
         }
         return RiskLevel.LOW;

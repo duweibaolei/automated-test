@@ -9,7 +9,6 @@ import com.dwl.model.domain.test_management.aggregate.TestDataSet;
 import com.dwl.model.domain.test_management.repository.TestDataSetRepository;
 import com.dwl.security.util.SecurityUtil;
 import com.dwl.service.test_management.application.command.dataset.TestDataSetCreateCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -30,11 +29,6 @@ import static com.dwl.common.constant.testmanagement.TestManagementConstant.DATA
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        创建测试数据集命令处理器
-        
-        流程：校验数据内容为 JSON 对象 -> 聚合根工厂方法 -> 仓储保存
-        """)
 public class CreateTestDataSetCommandHandler {
 
     private final TestDataSetRepository testDataSetRepository;

@@ -2,6 +2,7 @@ package com.dwl.service.quality.application.handler.report;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.enums.quality.report.LinkAnalysisStatus;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.common.util.BeanCopyUtils;
 import com.dwl.dao.quality.mapper.LinkNodeQualityStatMapper;
@@ -10,7 +11,6 @@ import com.dwl.dao.quality.mapper.TestReportMapper;
 import com.dwl.model.domain.quality.entity.LinkNodeQualityStat;
 import com.dwl.model.domain.quality.entity.LinkQualityStat;
 import com.dwl.service.quality.application.vo.LinkAnalysisResultVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -21,7 +21,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-import static com.dwl.common.constant.quality.QualityConstant.*;
+import static com.dwl.common.constant.quality.QualityConstant.LINK_HEALTHY_THRESHOLD;
+import static com.dwl.common.constant.quality.QualityConstant.LINK_RISK_THRESHOLD;
 
 /**
  * 链路分析查询处理器
@@ -33,24 +34,7 @@ import static com.dwl.common.constant.quality.QualityConstant.*;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        链路分析查询处理器
-        
-        CQRS 读操作；直接读取质量域的链路与节点统计表，不在查询时从执行结果临时计算
-        """)
 public class LinkAnalysisQueryHandler {
-
-    /**
-     * 健康链路阈值
-     *
-     */
-    private static final BigDecimal HEALTHY_THRESHOLD = BigDecimal.valueOf(95);
-
-    /**
-     * 风险链路阈值
-     *
-     */
-    private static final BigDecimal RISK_THRESHOLD = BigDecimal.valueOf(80);
 
     private final TestReportMapper testReportMapper;
     private final LinkQualityStatMapper linkQualityStatMapper;
@@ -75,9 +59,9 @@ public class LinkAnalysisQueryHandler {
         int abnormal = 0;
         for (LinkQualityStat link : links) {
             BigDecimal passRate = link.getPassRate();
-            if (Objects.isNull(passRate) || passRate.compareTo(RISK_THRESHOLD) < 0) {
+            if (Objects.isNull(passRate) || passRate.compareTo(LINK_RISK_THRESHOLD) < 0) {
                 abnormal++;
-            } else if (passRate.compareTo(HEALTHY_THRESHOLD) >= 0) {
+            } else if (passRate.compareTo(LINK_HEALTHY_THRESHOLD) >= 0) {
                 healthy++;
             } else {
                 risk++;
@@ -120,11 +104,11 @@ public class LinkAnalysisQueryHandler {
      */
     private String status(BigDecimal passRate) {
         if (Objects.isNull(passRate)) {
-            return LINK_STATUS_FAILED;
+            return LinkAnalysisStatus.FAILED.getCode();
         }
-        if (passRate.compareTo(HEALTHY_THRESHOLD) >= 0) {
-            return LINK_STATUS_PASSED;
+        if (passRate.compareTo(LINK_HEALTHY_THRESHOLD) >= 0) {
+            return LinkAnalysisStatus.PASSED.getCode();
         }
-        return passRate.compareTo(RISK_THRESHOLD) >= 0 ? LINK_STATUS_WARNING : LINK_STATUS_FAILED;
+        return passRate.compareTo(LINK_RISK_THRESHOLD) >= 0 ? LinkAnalysisStatus.WARNING.getCode() : LinkAnalysisStatus.FAILED.getCode();
     }
 }

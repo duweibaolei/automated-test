@@ -1,21 +1,17 @@
 package com.dwl.common.constant.mq;
 
-import io.swagger.v3.oas.annotations.media.Schema;
+import java.time.Duration;
+import java.util.List;
 
 import static com.dwl.common.constant.CommonConstant.CONSTANT_CLASS_INSTANTIATION_MESSAGE;
 
 /**
  * 消息队列常量
  * <p>
- * 统一维护领域事件、跨语言集成、执行管控与调试通道的交换机、队列、路由键和消息参数。
+ * 统一维护领域事件、跨语言集成、执行管控与调试通道的交换机、队列、路由键、去重与重试参数及消息受信包。
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        消息队列常量
-        
-        统一维护领域事件、跨语言集成、执行管控与调试通道的交换机、队列、路由键和消息参数。
-        """)
 public final class MqConstant {
 
     /**
@@ -264,6 +260,40 @@ public final class MqConstant {
      * Rabbit 监听容器工厂名称
      */
     public static final String LISTENER_CONTAINER_FACTORY = "mq_ListenerContainerFactory";
+    /**
+     * 领域事件消费去重键有效期
+     */
+    public static final Duration DOMAIN_EVENT_DEDUP_TTL = Duration.ofDays(7);
+    /**
+     * 领域事件处理器级去重键分隔符
+     */
+    public static final String DOMAIN_EVENT_HANDLER_DEDUP_SEPARATOR = ":handler:";
+    /**
+     * 领域事件缺失事件类型头时的告警占位名
+     */
+    public static final String DOMAIN_EVENT_UNKNOWN_TYPE = "<未知事件类型>";
+    /**
+     * 执行结果消息首投的投递序号
+     */
+    public static final int EXECUTION_RESULT_FIRST_ATTEMPT = 1;
+    /**
+     * 执行结果事件 ID 最大长度
+     */
+    public static final int EXECUTION_RESULT_MAX_EVENT_ID_LENGTH = 64;
+    /**
+     * 默认交换机（按队列名直接路由）
+     */
+    public static final String DEFAULT_EXCHANGE = "";
+    /**
+     * 消息转换器受信包
+     * <p>
+     * 消费端按消息头 {@code __TypeId__} 还原类型时逐包校验，且是精确包名匹配，
+     * 必须逐个列出领域事件所在包；新增业务域事件包时同步补充
+     */
+    public static final List<String> JSON_TRUSTED_PACKAGES = List.of(
+            "com.dwl.model.domain.code_analysis.event",
+            "com.dwl.model.domain.execution.event",
+            "com.dwl.model.domain.system.event");
 
     private MqConstant() {
         throw new UnsupportedOperationException(CONSTANT_CLASS_INSTANTIATION_MESSAGE);

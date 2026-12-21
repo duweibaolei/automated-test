@@ -8,7 +8,6 @@ import com.dwl.model.domain.code_analysis.port.AffectedCaseStatistics;
 import com.dwl.model.domain.code_analysis.repository.ChangeAnalysisRepository;
 import com.dwl.model.domain.code_analysis.valueobject.RiskAssessment;
 import com.dwl.service.code_analysis.application.command.AdjustRiskLevelCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -34,11 +33,6 @@ import static com.dwl.common.constant.code_analysis.CodeAnalysisConstant.ANALYSI
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        调整风险等级命令处理器
-        
-        应用层写操作处理器，流程：加载聚合根 -> 聚合根校验并调整风险等级 -> 按新等级重算风险分数-> 仓储保存人工调整后重算而非保留原分数：风险分数以生效风险等级为基础分，保留原分数会让「高风险」配上低风险分数，库内字段互相矛盾；重算后分数与等级始终同源风险等级合法性由聚合根保证，Handler 只做编排，不直接操作 Mapper
-        """)
 public class AdjustRiskLevelCommandHandler {
 
     private final ChangeAnalysisRepository changeAnalysisRepository;

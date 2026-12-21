@@ -5,7 +5,6 @@ import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.system.aggregate.Permission;
 import com.dwl.model.domain.system.repository.PermissionRepository;
 import com.dwl.service.system.application.command.permission.DeletePermissionCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -22,13 +21,6 @@ import java.util.Objects;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        删除权限命令处理器
-        
-        应用层写操作处理器，负责编排领域对象完成删除权限用例
-        流程：加载聚合根 -> 校验无子权限 -> 聚合根逻辑删除 -> 仓储保存
-        角色权限关联由仓储级联清理
-        """)
 @Slf4j
 @Component
 @RequiredArgsConstructor

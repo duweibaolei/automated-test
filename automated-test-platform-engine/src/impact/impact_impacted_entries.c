@@ -6,6 +6,7 @@
  */
 
 #include "impact_analysis_internal.h"
+#include "impact_constants.h"
 
 #if defined(ATP_HAVE_LIBGIT2)
 
@@ -14,13 +15,6 @@
 
 #include "impact_language.h"
 #include "impact_resolver.h"
-
-/** 受影响文件条目关联文件上限 */
-#define IMPACT_MAX_DIRECT_PER_IMPACTED 20
-
-/** 影响类型编码 */
-#define IMPACT_KIND_DIRECT_DEPENDENT "direct_dependent"
-#define IMPACT_KIND_TRANSITIVE_DEPENDENT "transitive_dependent"
 
 /**
  * 判断目标是否比当前文件更靠近变更文件

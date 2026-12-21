@@ -1,19 +1,12 @@
 package com.dwl.common.constant;
 
-import io.swagger.v3.oas.annotations.media.Schema;
-
 /**
  * 通用基础常量
  * <p>
- * 统一维护跨领域共享的提示文案、内容类型与公共接口路径。
+ * 统一维护跨领域共享的提示文案、内容类型、公共接口路径与业务标识属性后缀。
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        通用基础常量
-        
-        统一维护跨领域共享的提示文案、内容类型与公共接口路径。
-        """)
 public final class CommonConstant {
 
     /**
@@ -44,6 +37,14 @@ public final class CommonConstant {
      * 健康检查正常状态
      */
     public static final String HEALTH_STATUS_UP = "UP";
+    /**
+     * 业务标识属性名后缀
+     */
+    public static final String ID_PROPERTY_SUFFIX = "Id";
+    /**
+     * 业务标识集合属性名后缀
+     */
+    public static final String IDS_PROPERTY_SUFFIX = "Ids";
 
     private CommonConstant() {
         throw new UnsupportedOperationException(CONSTANT_CLASS_INSTANTIATION_MESSAGE);

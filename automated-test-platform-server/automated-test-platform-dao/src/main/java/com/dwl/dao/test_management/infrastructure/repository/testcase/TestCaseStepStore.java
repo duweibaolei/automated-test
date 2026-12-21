@@ -6,7 +6,6 @@ import com.dwl.common.exception.BusinessException;
 import com.dwl.dao.test_management.mapper.testcase.step.CaseStepMapper;
 import com.dwl.model.domain.test_management.aggregate.TestCase;
 import com.dwl.model.domain.test_management.entity.CaseStep;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
@@ -22,11 +21,6 @@ import java.util.Set;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        用例步骤存储
-        
-        负责步骤的差异同步、整体替换、单步增删改与重排，从用例仓储实现中拆出以控制单类职责
-        """)
 @Repository
 @RequiredArgsConstructor
 public class TestCaseStepStore {

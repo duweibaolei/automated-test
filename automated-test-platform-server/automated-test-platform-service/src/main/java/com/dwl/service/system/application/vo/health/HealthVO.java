@@ -1,6 +1,5 @@
 package com.dwl.service.system.application.vo.health;
 
-
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;
 import lombok.Data;

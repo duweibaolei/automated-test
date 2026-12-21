@@ -10,7 +10,6 @@ import com.dwl.model.domain.test_management.port.AffectedScopeQueryPort;
 import com.dwl.model.domain.test_management.port.AffectedScopeSnapshot;
 import com.dwl.model.domain.test_management.repository.BusinessLinkRepository;
 import com.dwl.service.test_management.application.command.link.RebuildBusinessLinkCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -18,6 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 
+import static com.dwl.common.constant.testmanagement.TestManagementConstant.LINK_FILE_EXTENSIONS;
+import static com.dwl.common.constant.testmanagement.TestManagementConstant.LINK_MAX_IDENTIFIER_LENGTH;
 import static com.dwl.common.util.path.PathUtils.normalizeSeparators;
 import static com.dwl.common.util.text.TextUtils.truncate;
 
@@ -32,24 +33,7 @@ import static com.dwl.common.util.text.TextUtils.truncate;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        重建业务链路命令处理器
-        
-        按变更分析的影响范围重建链路节点：scope_path 归一化为节点标识，节点类型沿用影响范围类型，以「节点类型 + 节点标识」为键同步，未识别的范围类型只告警跳过
-        """)
 public class RebuildBusinessLinkCommandHandler {
-
-    /**
-     * 节点标识最大长度，与 link_node.node_identifier 保持一致
-     */
-    private static final int MAX_IDENTIFIER_LENGTH = 512;
-
-    /**
-     * 归一化时需要去掉的文件扩展名
-     */
-    private static final Set<String> FILE_EXTENSIONS = Set.of(
-            "java", "kt", "ts", "tsx", "js", "jsx", "vue", "sql", "xml", "yml", "yaml",
-            "properties", "py", "go", "c", "h", "cpp", "hpp", "json", "md");
 
     private final BusinessLinkRepository businessLinkRepository;
 
@@ -137,7 +121,7 @@ public class RebuildBusinessLinkCommandHandler {
         }
         value = stripVersionPrefix(value);
         value = stripFileExtension(value);
-        return truncate(value, MAX_IDENTIFIER_LENGTH);
+        return truncate(value, LINK_MAX_IDENTIFIER_LENGTH);
     }
 
     /**
@@ -174,7 +158,7 @@ public class RebuildBusinessLinkCommandHandler {
             return value;
         }
         String extension = value.substring(dot + 1).toLowerCase();
-        if (!FILE_EXTENSIONS.contains(extension)) {
+        if (!LINK_FILE_EXTENSIONS.contains(extension)) {
             return value;
         }
         return value.substring(0, dot);

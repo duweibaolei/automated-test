@@ -6,7 +6,6 @@ import com.dwl.model.domain.execution.aggregate.DebugSession;
 import com.dwl.model.domain.execution.port.debug.DebugStepResultData;
 import com.dwl.model.domain.execution.port.debug.DebugStepResultPort;
 import com.dwl.model.domain.execution.repository.DebugSessionRepository;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -27,11 +26,6 @@ import java.util.Objects;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        单步调试结果受理命令处理器
-        
-        受理节点回传的调试事件并驱动会话状态机：STEP 暂停并保存当前步骤截图，COMPLETED 完成，FAILED 失败，STOPPED 停止，EXPIRED 过期。调试结果只更新调试会话，绝不写入任务执行记录与执行步骤结果；会话不存在或状态不允许时只记录日志，不抛异常，避免阻塞消息确认
-        """)
 public class DebugStepResultCommandHandler implements DebugStepResultPort {
 
     private final DebugSessionRepository debugSessionRepository;

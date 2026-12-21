@@ -5,7 +5,7 @@
   @Author ByDWL
 -->
 <script lang="ts" setup>
-import {ASSERT_RESULT} from '@/constants/status'
+import {ASSERT_RESULT, LOG_FILTER, TASK_LOG_LEVEL} from '@/constants/status'
 import type {LogFilter} from '../config'
 import {assertTypeLabel, LOG_FILTER_OPTIONS, stepResultMeta} from '../config'
 
@@ -36,9 +36,9 @@ const filter = computed<LogFilter>({
 // 日志级别筛选项
 const LEVEL_OPTIONS = [
   {label: '全部', value: FILTER_ALL_VALUE},
-  {label: 'INFO', value: 'info'},
-  {label: 'WARN', value: 'warn'},
-  {label: 'ERROR', value: 'error'},
+  {label: 'INFO', value: TASK_LOG_LEVEL.INFO},
+  {label: 'WARN', value: TASK_LOG_LEVEL.WARN},
+  {label: 'ERROR', value: TASK_LOG_LEVEL.ERROR},
 ]
 
 // 日志级别样式
@@ -80,7 +80,7 @@ const visibleSteps = computed(() => {
   if (props.filter === FILTER_ALL_VALUE) {
     return props.steps
   }
-  const target = props.filter === 'pass' ? ASSERT_RESULT.PASS : ASSERT_RESULT.FAIL
+  const target = props.filter === LOG_FILTER.PASS ? ASSERT_RESULT.PASS : ASSERT_RESULT.FAIL
   return props.steps.filter((step) => step.assertResult === target)
 })
 

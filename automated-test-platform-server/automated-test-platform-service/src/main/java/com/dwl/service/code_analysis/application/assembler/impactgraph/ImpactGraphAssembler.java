@@ -1,5 +1,6 @@
 package com.dwl.service.code_analysis.application.assembler.impactgraph;
 
+import com.dwl.common.enums.code_analysis.impact.ImpactKind;
 import com.dwl.common.util.StringUtils;
 import com.dwl.model.domain.code_analysis.aggregate.ChangeAnalysis;
 import com.dwl.model.domain.code_analysis.entity.AffectedScope;
@@ -8,7 +9,6 @@ import com.dwl.service.code_analysis.application.vo.impactgraph.ImpactGraphEdgeV
 import com.dwl.service.code_analysis.application.vo.impactgraph.ImpactGraphMetaVO;
 import com.dwl.service.code_analysis.application.vo.impactgraph.ImpactGraphNodeVO;
 import com.dwl.service.code_analysis.application.vo.impactgraph.ImpactGraphVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.util.*;
 
@@ -25,30 +25,7 @@ import static com.dwl.common.constant.code_analysis.CodeAnalysisConstant.*;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        影响关系图装配器
-        
-        以变更文件为起点、影响范围为终点组装有向图：
-        优先使用影响范围落库的关联文件，关联文件为空时退化为全部变更文件到该范围的星形边；
-        变更文件列表优先读取分析落库结果，旧分析回退到 changed_file 影响范围；
-        节点与边分别受 IMPACT_GRAPH_MAX_NODES 与 IMPACT_GRAPH_MAX_EDGES 约束，超出后截断并在 meta 中标记 truncated
-        """)
 public final class ImpactGraphAssembler {
-
-    /**
-     * 文件节点类型
-     */
-    private static final String NODE_TYPE_FILE = "file";
-
-    /**
-     * 文件节点 ID 前缀
-     */
-    private static final String FILE_NODE_ID_PREFIX = "file:";
-
-    /**
-     * 范围节点 ID 前缀
-     */
-    private static final String SCOPE_NODE_ID_PREFIX = "scope:";
 
     private ImpactGraphAssembler() {
     }
@@ -129,7 +106,7 @@ public final class ImpactGraphAssembler {
             if (Objects.isNull(scope) || Objects.isNull(scope.getId())) {
                 continue;
             }
-            String scopeNodeId = SCOPE_NODE_ID_PREFIX + scope.getId();
+            String scopeNodeId = IMPACT_GRAPH_SCOPE_NODE_ID_PREFIX + scope.getId();
             if (!nodes.containsKey(scopeNodeId)) {
                 if (nodes.size() >= IMPACT_GRAPH_MAX_NODES) {
                     truncated = true;
@@ -162,7 +139,7 @@ public final class ImpactGraphAssembler {
      */
     private static boolean addScopeEdges(AffectedScope scope, List<String> relatedFiles, Set<String> changedFileSet,
                                          Map<String, ImpactGraphNodeVO> nodes, List<ImpactGraphEdgeVO> edges) {
-        String scopeNodeId = SCOPE_NODE_ID_PREFIX + scope.getId();
+        String scopeNodeId = IMPACT_GRAPH_SCOPE_NODE_ID_PREFIX + scope.getId();
         for (String relatedFile : relatedFiles) {
             if (edges.size() >= IMPACT_GRAPH_MAX_EDGES) {
                 return true;
@@ -200,7 +177,7 @@ public final class ImpactGraphAssembler {
         }
         return scopes.stream()
                 .filter(Objects::nonNull)
-                .filter(scope -> IMPACT_KIND_CHANGED_FILE.equals(scope.getImpactKind()))
+                .filter(scope -> ImpactKind.CHANGED_FILE.getCode().equals(scope.getImpactKind()))
                 .map(AffectedScope::getScopePath)
                 .filter(StringUtils::isNotNull)
                 .map(String::trim)
@@ -218,7 +195,7 @@ public final class ImpactGraphAssembler {
     private static ImpactGraphNodeVO fileNode(String path, boolean changed) {
         return ImpactGraphNodeVO.builder()
                 .id(fileNodeId(path))
-                .type(NODE_TYPE_FILE)
+                .type(IMPACT_GRAPH_NODE_TYPE_FILE)
                 .name(fileName(path))
                 .path(path)
                 .changed(changed)
@@ -233,11 +210,11 @@ public final class ImpactGraphAssembler {
      */
     private static ImpactGraphNodeVO scopeNode(AffectedScope scope) {
         return ImpactGraphNodeVO.builder()
-                .id(SCOPE_NODE_ID_PREFIX + scope.getId())
+                .id(IMPACT_GRAPH_SCOPE_NODE_ID_PREFIX + scope.getId())
                 .type(scope.getScopeType())
                 .name(scope.getScopeName())
                 .path(scope.getScopePath())
-                .changed(IMPACT_KIND_CHANGED_FILE.equals(scope.getImpactKind()))
+                .changed(ImpactKind.CHANGED_FILE.getCode().equals(scope.getImpactKind()))
                 .build();
     }
 
@@ -260,7 +237,7 @@ public final class ImpactGraphAssembler {
      * @return 边类型
      */
     private static String impactKind(String impactKind) {
-        return StringUtils.isNotNull(impactKind) ? impactKind.trim() : IMPACT_KIND_UNKNOWN;
+        return StringUtils.isNotNull(impactKind) ? impactKind.trim() : ImpactKind.UNKNOWN.getCode();
     }
 
     /**
@@ -270,7 +247,7 @@ public final class ImpactGraphAssembler {
      * @return 节点 ID
      */
     private static String fileNodeId(String path) {
-        return FILE_NODE_ID_PREFIX + path;
+        return IMPACT_GRAPH_FILE_NODE_ID_PREFIX + path;
     }
 
     /**

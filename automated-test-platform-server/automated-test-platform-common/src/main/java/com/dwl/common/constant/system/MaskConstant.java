@@ -1,7 +1,5 @@
 package com.dwl.common.constant.system;
 
-import io.swagger.v3.oas.annotations.media.Schema;
-
 import static com.dwl.common.constant.CommonConstant.CONSTANT_CLASS_INSTANTIATION_MESSAGE;
 
 /**
@@ -11,11 +9,6 @@ import static com.dwl.common.constant.CommonConstant.CONSTANT_CLASS_INSTANTIATIO
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        数据脱敏常量
-        
-        统一维护敏感字段展示使用的掩码。
-        """)
 public final class MaskConstant {
 
     /**

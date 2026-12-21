@@ -12,8 +12,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
  */
 @Schema(description = "用例简要快照")
 public record CaseBriefSnapshot(
-        Long caseId,
-        String caseNo,
-        String caseName
+        @Schema(description = "用例 ID") Long caseId,
+        @Schema(description = "用例编号") String caseNo,
+        @Schema(description = "用例名称") String caseName
 ) {
 }

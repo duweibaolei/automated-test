@@ -41,16 +41,6 @@ import static org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE;
 @RequiredArgsConstructor
 public class ApiActionOpenApiCustomizer implements OpenApiCustomizer {
 
-    /**
-     * 文档中动作请求体固定字段：动作编码
-     */
-    private static final String ACTION_FIELD = ActionConstant.ACTION_PARAM;
-
-    /**
-     * 动作提供器未声明 @Tag 时使用的分组名
-     */
-    private static final String DEFAULT_TAG = "统一接口动作";
-
     private final ApiActionRegistry apiActionRegistry;
 
     /**
@@ -157,7 +147,8 @@ public class ApiActionOpenApiCustomizer implements OpenApiCustomizer {
     private String tagOf(ActionDefinition definition) {
         Class<?> targetClass = AopUtils.getTargetClass(definition.target());
         Tag tag = AnnotatedElementUtils.findMergedAnnotation(targetClass, Tag.class);
-        return Objects.isNull(tag) || StringUtils.isNullOrEmpty(tag.name()) ? DEFAULT_TAG : tag.name();
+        return Objects.isNull(tag) || StringUtils.isNullOrEmpty(tag.name())
+                ? ActionConstant.DEFAULT_OPENAPI_TAG : tag.name();
     }
 
     /**
@@ -254,7 +245,7 @@ public class ApiActionOpenApiCustomizer implements OpenApiCustomizer {
         StringSchema actionSchema = new StringSchema();
         actionSchema.setEnum(List.of(action));
         actionSchema.setDescription("动作编码");
-        schema.addProperty(ACTION_FIELD, actionSchema);
+        schema.addProperty(ActionConstant.ACTION_PARAM, actionSchema);
         if (bodyParameters.size() == 1) {
             schema.addProperty(ActionConstant.PAYLOAD_PARAM, bodySchema(components, bodyParameters.getFirst()));
         } else {
@@ -262,7 +253,7 @@ public class ApiActionOpenApiCustomizer implements OpenApiCustomizer {
             bodyParameters.forEach(item -> payload.addProperty(item.name(), bodySchema(components, item)));
             schema.addProperty(ActionConstant.PAYLOAD_PARAM, payload);
         }
-        schema.setRequired(List.of(ACTION_FIELD, ActionConstant.PAYLOAD_PARAM));
+        schema.setRequired(List.of(ActionConstant.ACTION_PARAM, ActionConstant.PAYLOAD_PARAM));
         return schema;
     }
 
@@ -309,6 +300,7 @@ public class ApiActionOpenApiCustomizer implements OpenApiCustomizer {
      * @param name       模型名
      * @param schema     模型定义
      */
+    @SuppressWarnings({"rawtypes"})
     private void addSchema(Components components, String name, Schema<?> schema) {
         Map<String, Schema> schemas = components.getSchemas();
         if (Objects.isNull(schemas) || !schemas.containsKey(name)) {

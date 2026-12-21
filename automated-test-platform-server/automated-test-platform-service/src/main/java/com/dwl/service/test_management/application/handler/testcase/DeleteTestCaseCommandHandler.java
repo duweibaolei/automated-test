@@ -5,7 +5,6 @@ import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.test_management.aggregate.TestCase;
 import com.dwl.model.domain.test_management.repository.TestCaseRepository;
 import com.dwl.service.test_management.application.command.testcase.DeleteTestCaseCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -23,11 +22,6 @@ import java.util.Objects;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        删除测试用例命令处理器
-        
-        逻辑删除：先校验用例存在，再交由仓储执行 MyBatis-Plus 逻辑删除
-        """)
 public class DeleteTestCaseCommandHandler {
 
     private final TestCaseRepository testCaseRepository;

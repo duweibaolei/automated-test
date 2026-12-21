@@ -9,7 +9,6 @@ import com.dwl.service.system.application.vo.auth.TokenVO;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -27,14 +26,6 @@ import static com.dwl.common.constant.system.SecurityConstant.CLAIM_USER_ID;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        刷新令牌命令处理器
-        
-        应用层写操作处理器，负责编排基础设施组件完成令牌刷新用例
-        流程：解析并校验旧令牌 -> 校验旧令牌为用户当前有效令牌
-        -> 生成新令牌（与 Redis TTL 同生命周期） -> 新令牌写入 Redis(覆盖旧令牌) -> 返回新令牌
-        注意：令牌属基础设施关注点，不涉及聚合根业务规则，Handler 直接编排基础设施
-        """)
 @Slf4j
 @Component
 @RequiredArgsConstructor

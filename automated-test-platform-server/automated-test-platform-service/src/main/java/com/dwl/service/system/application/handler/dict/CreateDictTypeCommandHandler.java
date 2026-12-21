@@ -6,7 +6,6 @@ import com.dwl.model.domain.system.aggregate.DictType;
 import com.dwl.model.domain.system.repository.DictTypeRepository;
 import com.dwl.security.util.SecurityUtil;
 import com.dwl.service.system.application.command.dict.CreateDictTypeCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -21,13 +20,6 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        创建字典类型命令处理器
-        
-        应用层写操作处理器，负责编排领域对象完成创建字典类型用例
-        流程：校验字典类型编码唯一 -> 聚合根工厂方法 -> 仓储保存
-        注意：业务规则在聚合根内，Handler 只做编排，不写业务逻辑
-        """)
 @Slf4j
 @Component
 @RequiredArgsConstructor

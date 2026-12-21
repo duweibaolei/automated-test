@@ -1,6 +1,7 @@
 package com.dwl.web.crud;
 
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.enums.action.ActionOperation;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.service.knowledge.application.command.CreateKnowledgeBaseCommand;
 import com.dwl.service.knowledge.application.command.DeleteKnowledgeBaseCommand;
@@ -43,7 +44,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
-import static com.dwl.common.constant.common.ActionConstant.*;
+import static com.dwl.common.constant.common.ActionConstant.RESOURCE_ID_REQUIRED_MESSAGE;
 import static com.dwl.common.constant.system.PermissionConstant.*;
 
 /**
@@ -62,8 +63,6 @@ import static com.dwl.common.constant.system.PermissionConstant.*;
         只接受显式注册的资源，统一承接列表、创建、更新和删除，避免每个资源重复编写四个 Controller 方法。
         """)
 public class CrudActionProvider implements ApiActionProvider {
-
-    private static final Set<String> OPERATIONS = Set.of(LIST, CREATE, UPDATE, DELETE);
 
     private final ObjectMapper objectMapper;
     private final CaseTagApplicationService caseTagService;
@@ -92,11 +91,16 @@ public class CrudActionProvider implements ApiActionProvider {
             throw new BusinessException(ErrorCode.BAD_REQUEST, "不支持的 CRUD 资源：" + command.resource());
         }
         String operation = command.operation();
-        if (!OPERATIONS.contains(operation)) {
+        if (!Set.of(
+                ActionOperation.LIST.getCode(),
+                ActionOperation.CREATE.getCode(),
+                ActionOperation.UPDATE.getCode(),
+                ActionOperation.DELETE.getCode()).contains(operation)) {
             throw new BusinessException(ErrorCode.BAD_REQUEST, "不支持的 CRUD 操作：" + operation);
         }
+        ActionOperation action = ActionOperation.fromCode(operation);
         checkAuthority(resource, operation);
-        return switch (operation) {
+        return switch (Objects.requireNonNull(action)) {
             case LIST -> resource.lister().apply(convertData(command, resource.queryType()));
             case CREATE -> String.valueOf(resource.creator().apply(convertData(command, resource.createType())));
             case UPDATE -> {
@@ -213,7 +217,7 @@ public class CrudActionProvider implements ApiActionProvider {
      * @param operation 操作类型
      */
     private void checkAuthority(CrudResource resource, String operation) {
-        String authority = LIST.equals(operation) ? resource.readAuthority() : resource.writeAuthority();
+        String authority = ActionOperation.LIST.getCode().equals(operation) ? resource.readAuthority() : resource.writeAuthority();
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         boolean allowed = Objects.nonNull(authentication) && authentication.getAuthorities().stream()
                 .anyMatch(granted -> authority.equals(granted.getAuthority()));

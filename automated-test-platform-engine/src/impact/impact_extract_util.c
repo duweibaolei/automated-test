@@ -9,12 +9,10 @@
  */
 
 #include "impact_extract.h"
+#include "impact_constants.h"
 
 #include <stdlib.h>
 #include <string.h>
-
-/** 单次查询最大捕获数 */
-#define IMPACT_QUERY_CAPTURE_LIMIT 64U
 
 /**
  * 初始化名称集合
@@ -75,7 +73,7 @@ int impact_name_set_add(ImpactNameSet* set, const char* value, size_t length) {
     copy[length] = '\0';
 
     if (set->count == set->capacity) {
-        const int next_capacity = set->capacity == 0 ? 16 : set->capacity * 2;
+        const int next_capacity = set->capacity == 0 ? IMPACT_ARRAY_INITIAL_CAPACITY : set->capacity * 2;
         char** grown = (char**)realloc(set->names, (size_t)next_capacity * sizeof(char*));
 
         if (grown == NULL) {

@@ -1,8 +1,6 @@
 package com.dwl.common.config;
 
-
 import com.baomidou.mybatisplus.core.handlers.MetaObjectHandler;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.reflection.MetaObject;
 import org.springframework.stereotype.Component;
@@ -21,11 +19,6 @@ import static com.dwl.common.constant.common.DaoConstant.FIELD_UPDATED_AT;
  */
 @Slf4j
 @Component
-@Schema(description = """
-        Mybatis-Plus 自动填充处理器
-        
-        自动填充数据库实体字段。
-        """)
 public class MyBatisPlusMetaObjectHandler implements MetaObjectHandler {
 
     /**

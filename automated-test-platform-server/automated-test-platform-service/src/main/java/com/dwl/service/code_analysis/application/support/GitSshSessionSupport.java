@@ -1,7 +1,6 @@
 package com.dwl.service.code_analysis.application.support;
 
 import com.dwl.common.enums.system.CredentialType;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.sshd.common.NamedResource;
 import org.apache.sshd.common.config.keys.FilePasswordProvider;
@@ -23,6 +22,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+import static com.dwl.common.constant.code_analysis.CodeAnalysisConstant.GIT_PRIVATE_KEY_MARKER;
+
 /**
  * Git SSH 会话工厂支撑
  * <p>
@@ -31,17 +32,7 @@ import java.util.Objects;
  * @Author ByDWL
  */
 @Slf4j
-@Schema(description = """
-        Git SSH 会话工厂支撑
-        
-        将平台配置的 SSH 私钥注入 JGit 传输命令；未配置凭证或内容不是私钥格式时回退 JGit 默认实现（读取本机 ~/.ssh）。
-        """)
 final class GitSshSessionSupport {
-
-    /**
-     * 私钥 PEM 头部标识
-     */
-    private static final String PRIVATE_KEY_MARKER = "PRIVATE KEY";
 
     /**
      * 工具类禁止实例化
@@ -62,7 +53,7 @@ final class GitSshSessionSupport {
                 || Objects.isNull(credentialKey) || credentialKey.isBlank()) {
             return null;
         }
-        if (!credentialKey.contains(PRIVATE_KEY_MARKER)) {
+        if (!credentialKey.contains(GIT_PRIVATE_KEY_MARKER)) {
             log.warn("SSH 凭证内容不是私钥格式，回退使用本机 ~/.ssh：repoUrl={}", repoUrl);
             return null;
         }

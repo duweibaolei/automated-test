@@ -1,12 +1,10 @@
 package com.dwl.common.dynamic;
 
-
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 
@@ -25,12 +23,6 @@ import java.util.Map;
  */
 @SuperBuilder
 @NoArgsConstructor
-@Schema(description = """
-        动态字段对象基类
-        
-        为对象提供统一的按名读写能力，已声明的普通字段和注解字段组中的字段均可通过
-        {@link #get(String)}、{@link #set(String, Object)} 访问。
-        """)
 public abstract class DynamicFieldSupport implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;

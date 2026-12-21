@@ -11,7 +11,6 @@ import com.dwl.model.domain.quality.entity.ManualFailureMark;
 import com.dwl.model.domain.quality.entity.ReportExecutionRelation;
 import com.dwl.security.util.SecurityUtil;
 import com.dwl.service.quality.application.command.MarkFailureCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -31,11 +30,6 @@ import static com.dwl.common.constant.common.DaoConstant.LIMIT_ONE;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        手动标记失败原因命令处理器
-        
-        流程：校验报告 -> 校验失败原因 -> 校验执行记录属于该报告 -> 按执行记录覆盖写入标记
-        """)
 public class MarkFailureCommandHandler {
 
     private final TestReportMapper testReportMapper;

@@ -8,7 +8,6 @@ import com.dwl.model.domain.execution.repository.TestTaskRepository;
 import com.dwl.service.execution.application.command.lifecycle.TriggerTestTaskCommand;
 import com.dwl.service.execution.application.command.task.CreateTestTaskCommand;
 import com.dwl.service.execution.application.handler.execution.TriggerTestTaskCommandHandler;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.scheduling.support.CronExpression;
@@ -35,17 +34,6 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 @Slf4j
 @Component
-@Schema(description = """
-        定时任务调度器
-        
-        每 30 秒扫描 `trigger_source=scheduled` 且 `schedule_cron` 非空的任务模板，
-        用 Spring CronExpression 判断是否到点；到点则复制模板生成新的任务实例
-        (重新取号、复制用例关系、不携带 CRON) 并立即触发执行，模板本身保持不变。
-        触发状态落在 `test_task.next_fire_time`: 首次只初始化下一次触发时间，
-        到点后用「旧值 + 新值」条件更新原子抢占，多实例同时扫描只有一个实例触发。
-        抢占后触发失败不再静默丢失：已创建实例的保留实例 ID 在下一轮重试同一实例，
-        未创建实例的回退 `next_fire_time` 让下一轮重新触发
-        """)
 public class ScheduledTaskScanner {
 
     private final TestTaskRepository testTaskRepository;
@@ -167,7 +155,7 @@ public class ScheduledTaskScanner {
                     template.getId(), result.retryInstanceId());
             return;
         }
-        if (!testTaskRepository.releaseNextFireTime(template.getId(), following, previous)) {
+        if (!testTaskRepository.claimNextFireTime(template.getId(), following, previous)) {
             log.error("定时任务触发失败且回退触发时间未生效：templateId={}", template.getId());
             return;
         }

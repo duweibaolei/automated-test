@@ -10,7 +10,6 @@ import com.dwl.model.domain.execution.port.testcase.ExecutableCasePort;
 import com.dwl.model.domain.test_management.aggregate.PageElement;
 import com.dwl.model.domain.test_management.aggregate.TestCase;
 import com.dwl.model.domain.test_management.entity.CaseStep;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
@@ -26,11 +25,6 @@ import java.util.stream.Collectors;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        可执行用例 ACL
-        
-        实现执行管控域定义的 ExecutableCasePort，在测试管理域内读取用例、步骤与页面元素，组装为执行域的最小执行定义，不对外暴露测试管理域的聚合根。
-        """)
 @Slf4j
 @Repository
 @RequiredArgsConstructor

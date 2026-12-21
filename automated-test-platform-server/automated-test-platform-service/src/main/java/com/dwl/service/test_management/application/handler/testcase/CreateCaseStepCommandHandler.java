@@ -9,7 +9,6 @@ import com.dwl.model.domain.test_management.repository.TestCaseRepository;
 import com.dwl.security.util.SecurityUtil;
 import com.dwl.service.test_management.application.command.testcase.step.CreateCaseStepCommand;
 import com.dwl.service.test_management.application.service.CaseStepVersionRecorder;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -31,11 +30,6 @@ import static com.dwl.common.constant.testmanagement.TestManagementConstant.STEP
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        新增用例步骤命令处理器
-        
-        流程：校验用例存在 -> 计算末尾顺序 -> 落库单个步骤 -> 推进用例版本并留一版快照
-        """)
 public class CreateCaseStepCommandHandler {
 
     private final TestCaseRepository testCaseRepository;

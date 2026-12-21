@@ -2,7 +2,6 @@ package com.dwl.dao.test_management.mapper.testcase.scope;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.dwl.model.domain.test_management.entity.CaseScopeRelation;
-import io.swagger.v3.oas.annotations.media.Schema;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
@@ -15,7 +14,6 @@ import java.util.List;
  *
  * @Author ByDWL
  */
-@Schema(description = "用例与影响范围匹配规则 Mapper 接口")
 @Mapper
 public interface CaseScopeRelationMapper extends BaseMapper<CaseScopeRelation> {
 
@@ -38,17 +36,15 @@ public interface CaseScopeRelationMapper extends BaseMapper<CaseScopeRelation> {
      * 逻辑删除单条覆盖范围
      *
      * @param id 覆盖范围 ID
-     * @return 影响行数
      */
     @Update("UPDATE case_scope_relation SET is_delete = 1, updated_at = CURRENT_TIMESTAMP WHERE id = #{id}")
-    int logicallyDeleteById(@Param("id") Long id);
+    void logicallyDeleteById(@Param("id") Long id);
 
     /**
      * 复活已逻辑删除的覆盖范围
      *
      * @param id 覆盖范围 ID
-     * @return 影响行数
      */
     @Update("UPDATE case_scope_relation SET is_delete = 0, updated_at = CURRENT_TIMESTAMP WHERE id = #{id}")
-    int reviveById(@Param("id") Long id);
+    void reviveById(@Param("id") Long id);
 }

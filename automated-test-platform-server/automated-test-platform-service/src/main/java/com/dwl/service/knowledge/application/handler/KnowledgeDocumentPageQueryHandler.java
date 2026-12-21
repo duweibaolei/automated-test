@@ -8,7 +8,6 @@ import com.dwl.dao.knowledge.mapper.KnowledgeDocumentMapper;
 import com.dwl.model.domain.knowledge.aggregate.KnowledgeDocument;
 import com.dwl.service.knowledge.application.query.KnowledgeDocumentPageQuery;
 import com.dwl.service.knowledge.application.vo.KnowledgeDocumentVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -23,7 +22,6 @@ import java.util.Objects;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = "知识文档分页查询处理器")
 public class KnowledgeDocumentPageQueryHandler {
 
     private final KnowledgeDocumentMapper knowledgeDocumentMapper;

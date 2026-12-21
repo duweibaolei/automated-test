@@ -1,21 +1,20 @@
 package com.dwl.common.constant.testmanagement;
 
-import io.swagger.v3.oas.annotations.media.Schema;
+import com.dwl.common.enums.CaseStatus;
+import com.dwl.common.enums.ai.client.AiResultSource;
+
+import java.util.List;
+import java.util.Set;
 
 import static com.dwl.common.constant.CommonConstant.CONSTANT_CLASS_INSTANTIATION_MESSAGE;
 
 /**
  * 测试管理常量
  * <p>
- * 统一维护用例与业务链路编号前缀、变更生成用例的路径拼接规则。
+ * 统一维护用例与业务链路编号前缀、变更生成用例规则、用例状态集合、生成上限与导入模板。
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        测试管理常量
-        
-        统一维护用例与业务链路编号前缀、变更生成用例的路径拼接规则。
-        """)
 public final class TestManagementConstant {
 
     /**
@@ -82,6 +81,94 @@ public final class TestManagementConstant {
      * 断言类型不合法提示前缀
      */
     public static final String ASSERT_TYPE_INVALID_MESSAGE_PREFIX = "断言类型不合法：";
+    /**
+     * 更新接口允许设置的用例状态
+     */
+    public static final Set<String> CASE_EDITABLE_STATUSES = Set.of(
+            CaseStatus.ACTIVE.getCode(), CaseStatus.UNSTABLE.getCode(),
+            CaseStatus.DISABLED.getCode(), CaseStatus.DRAFT.getCode());
+    /**
+     * 全部合法用例状态，供历史快照回滚校验（含 published）
+     */
+    public static final Set<String> CASE_KNOWN_STATUSES = Set.of(
+            CaseStatus.ACTIVE.getCode(), CaseStatus.UNSTABLE.getCode(),
+            CaseStatus.DISABLED.getCode(), CaseStatus.PUBLISHED.getCode(),
+            CaseStatus.DRAFT.getCode());
+    /**
+     * 覆盖范围路径模式最大长度
+     */
+    public static final int SCOPE_PATH_PATTERN_MAX_LENGTH = 512;
+    /**
+     * 定位值最大长度
+     */
+    public static final int LOCATOR_MAX_VALUE_LENGTH = 512;
+    /**
+     * 链路节点标识最大长度
+     */
+    public static final int LINK_MAX_IDENTIFIER_LENGTH = 512;
+    /**
+     * 链路节点标识归一化时去掉的文件扩展名
+     */
+    public static final Set<String> LINK_FILE_EXTENSIONS = Set.of(
+            "java", "kt", "ts", "tsx", "js", "jsx", "vue", "sql", "xml", "yml", "yaml",
+            "properties", "py", "go", "c", "h", "cpp", "hpp", "json", "md");
+    /**
+     * 单次变更分析自动生成的页面目标上限
+     */
+    public static final int CHANGE_CASE_MAX_TARGETS_PER_ANALYSIS = 5;
+    /**
+     * 单个页面的自动生成用例数量上限
+     */
+    public static final int CHANGE_CASE_MAX_CASES_PER_TARGET = 5;
+    /**
+     * AI 用例生成默认数量
+     */
+    public static final int GENERATE_CASE_DEFAULT_MAX_CASES = 5;
+    /**
+     * AI 用例生成数量硬上限
+     */
+    public static final int GENERATE_CASE_HARD_MAX_CASES = 10;
+    /**
+     * 允许落库的 AI 生成来源
+     */
+    public static final Set<String> GENERATION_SOURCES = Set.of(
+            AiResultSource.LLM.getCode(), AiResultSource.HEURISTIC.getCode());
+    /**
+     * CSV 导入固定表头
+     */
+    public static final List<String> IMPORT_CSV_HEADER = List.of(
+            "caseName", "moduleName", "priority", "description", "steps", "assertions");
+    /**
+     * CSV 导入模板内容，含 UTF-8 BOM
+     */
+    public static final String IMPORT_CSV_TEMPLATE = UTF8_BOM
+            + "caseName,moduleName,priority,description,steps,assertions\n"
+            + "用户登录-正常流程,用户中心,P1,验证登录主流程,"
+            + "\"[{\"\"action\"\":\"\"navigate\"\",\"\"target\"\":\"\"https://example.com/login\"\"},"
+            + "{\"\"action\"\":\"\"fill\"\",\"\"target\"\":\"\"#username\"\",\"\"value\"\":\"\"admin\"\"}]\","
+            + "登录成功|跳转到首页\n";
+    /**
+     * JSON 导入模板内容
+     */
+    public static final String IMPORT_JSON_TEMPLATE = """
+            [
+              {
+                "caseName": "用户登录-正常流程",
+                "moduleName": "用户中心",
+                "priority": "P1",
+                "description": "验证登录主流程",
+                "steps": [
+                  {"action": "navigate", "target": "https://example.com/login"},
+                  {"action": "fill", "target": "#username", "value": "admin"}
+                ],
+                "assertions": ["登录成功", "跳转到首页"]
+              }
+            ]
+            """;
+    /**
+     * 用例编号冲突最大尝试次数（含首次）
+     */
+    public static final int CASE_NO_MAX_ATTEMPTS = 3;
 
     private TestManagementConstant() {
         throw new UnsupportedOperationException(CONSTANT_CLASS_INSTANTIATION_MESSAGE);

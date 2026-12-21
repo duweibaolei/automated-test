@@ -2,6 +2,7 @@ package com.dwl.service.execution.application.service.dispatch;
 
 import com.dwl.common.enums.ErrorCode;
 import com.dwl.common.enums.execution.ExecutionTaskStatus;
+import com.dwl.common.enums.execution.warning.ExecutionWarningType;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.execution.aggregate.TaskExecution;
 import com.dwl.model.domain.execution.aggregate.TestTask;
@@ -16,7 +17,6 @@ import com.dwl.model.domain.execution.port.testcase.ExecutableCasePort;
 import com.dwl.model.domain.execution.repository.TaskExecutionRepository;
 import com.dwl.model.domain.execution.repository.TestTaskRepository;
 import com.dwl.service.execution.application.service.node.ExecNodeSelector;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -41,11 +41,6 @@ import static com.dwl.common.constant.execution.ExecutionConstant.*;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        任务执行指令派发器
-        
-        按任务剩余并发额度派发尚未派发的待执行记录：派发前把执行记录置为 running 并落库，使「已派发未回传」计入在飞数量，避免超出 `test_task.concurrency`。节点选点、用例与环境上下文读取在任务行锁之外完成，加锁事务内只做任务状态校验与逐条条件认领；指令实际发送延迟到事务提交后。暂停期间不派发，结果回传后由进度聚合器重新给出剩余额度，恢复时补派发
-        """)
 public class TaskExecutionDispatcher {
 
     private final TestTaskRepository testTaskRepository;
@@ -271,7 +266,7 @@ public class TaskExecutionDispatcher {
         List<String> warnings = new ArrayList<>(
                 Objects.isNull(caseContext) ? List.of() : caseContext.warnings());
         if (Objects.isNull(testTask.getEnvId())) {
-            warnings.add(WARNING_CASE_ENV_FALLBACK);
+            warnings.add(ExecutionWarningType.CASE_ENV_FALLBACK.getCode());
         }
         return new TaskExecutionCommand(
                 testTask.getId(), execution.getId(), executableCase.caseId(),

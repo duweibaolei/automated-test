@@ -20,7 +20,6 @@ import com.dwl.model.domain.test_management.entity.*;
 import com.dwl.service.test_management.application.assembler.TestCaseVoAssembler;
 import com.dwl.service.test_management.application.query.TestCaseDetailQuery;
 import com.dwl.service.test_management.application.vo.testcase.TestCaseDetailVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -41,11 +40,6 @@ import java.util.stream.Collectors;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        测试用例详情查询处理器
-        
-        CQRS 读操作，主表、覆盖范围、标签与链路分别读取后组装，不做跨聚合校验
-        """)
 public class TestCaseDetailQueryHandler {
 
     private final TestCaseMapper testCaseMapper;

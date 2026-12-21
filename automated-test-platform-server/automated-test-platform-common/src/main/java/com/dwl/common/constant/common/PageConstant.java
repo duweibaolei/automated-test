@@ -1,7 +1,5 @@
 package com.dwl.common.constant.common;
 
-import io.swagger.v3.oas.annotations.media.Schema;
-
 import static com.dwl.common.constant.CommonConstant.CONSTANT_CLASS_INSTANTIATION_MESSAGE;
 
 /**
@@ -11,11 +9,6 @@ import static com.dwl.common.constant.CommonConstant.CONSTANT_CLASS_INSTANTIATIO
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        分页参数常量
-        
-        统一维护页码和页面大小的默认值及上限。
-        """)
 public final class PageConstant {
 
     /**

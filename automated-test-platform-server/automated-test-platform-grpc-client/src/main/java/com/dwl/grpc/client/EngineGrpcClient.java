@@ -1,5 +1,6 @@
 package com.dwl.grpc.client;
 
+import com.dwl.common.enums.code_analysis.engine.EngineRpcMethod;
 import com.dwl.grpc.client.engine.*;
 import com.dwl.grpc.client.exception.EngineCallFailedException;
 import com.dwl.grpc.client.exception.EngineNotImplementedException;
@@ -7,13 +8,14 @@ import com.dwl.grpc.client.exception.EngineUnavailableException;
 import com.dwl.grpc.client.rpc.EngineRpcInvoker;
 import com.dwl.grpc.engine.*;
 import io.grpc.ManagedChannel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
-import static com.dwl.common.constant.code_analysis.EngineRpcConstant.*;
+import static com.dwl.common.constant.code_analysis.EngineRpcConstant.GRPC_SHUTDOWN_TIMEOUT_SECONDS;
 
 /**
  * C 引擎 gRPC 客户端
@@ -32,12 +34,21 @@ import static com.dwl.common.constant.code_analysis.EngineRpcConstant.*;
  * @Author ByDWL
  */
 @Slf4j
+@Schema(description = """
+        C 引擎 gRPC 客户端
+        
+        封装 C 引擎的 4 个 RPC: ComputeDiff
+        对外只暴露与传输无关的查询/结果类型，protobuf 映射由 {@link EngineProtoMapper} 承担，
+        通道、TLS 与重试策略由 {@link EngineChannelFactory} 承担。
+        连接地址、TLS 开关、调用超时与原生重试策略全部来自 {@link EngineGrpcProperties}。
+        传输层失败统一转换为 {@link EngineUnavailableException}；ComputeDiff 与 AnalyzeImpact 都会校验响应业务码，
+        501 转换为 {@link EngineNotImplementedException}，其它非 200 转换为 {@link EngineCallFailedException}，
+        避免把引擎未实现或业务失败当成空差异/空影响范围继续往下走。
+        所有异常都交由上层决定是否降级，重试耗尽后仍抛出同一异常，不会绕过上层 fallback 路径。
+        ComputeDiff 与 AnalyzeImpact 按调用生成链路追踪标识 traceId 并随请求下发，
+        失败日志输出同一 traceId，便于与引擎侧结构化日志关联；调用方可在查询对象中传入已有 traceId。
+        """)
 public class EngineGrpcClient implements AutoCloseable {
-
-    /**
-     * 关闭通道时等待的秒数
-     */
-    private static final long SHUTDOWN_TIMEOUT_SECONDS = 3L;
 
     /**
      * 客户端配置
@@ -99,7 +110,7 @@ public class EngineGrpcClient implements AutoCloseable {
         String traceId = resolveTraceId(query.traceId());
         DiffRequest request = EngineProtoMapper.toDiffRequest(query, traceId);
         DiffResponse response = EngineRpcInvoker.invoke(
-                COMPUTE_DIFF, traceId,
+                EngineRpcMethod.COMPUTE_DIFF.getCode(), traceId,
                 () -> stubWithDeadline().computeDiff(request),
                 DiffResponse::getCode,
                 DiffResponse::getMessage);
@@ -122,7 +133,7 @@ public class EngineGrpcClient implements AutoCloseable {
         String traceId = resolveTraceId(query.traceId());
         ImpactRequest request = EngineProtoMapper.toImpactRequest(query, traceId);
         ImpactResponse response = EngineRpcInvoker.invoke(
-                ANALYZE_IMPACT, traceId,
+                EngineRpcMethod.ANALYZE_IMPACT.getCode(), traceId,
                 () -> stubWithDeadline().analyzeImpact(request),
                 ImpactResponse::getCode,
                 ImpactResponse::getMessage);
@@ -144,7 +155,7 @@ public class EngineGrpcClient implements AutoCloseable {
     public EngineBranchList listBranches(EngineBranchQuery query) {
         ListBranchesRequest request = EngineProtoMapper.toListBranchesRequest(query);
         ListBranchesResponse response = EngineRpcInvoker.invoke(
-                LIST_BRANCHES, null,
+                EngineRpcMethod.LIST_BRANCHES.getCode(), null,
                 () -> stubWithDeadline().listBranches(request),
                 ListBranchesResponse::getCode,
                 ListBranchesResponse::getMessage);
@@ -158,7 +169,7 @@ public class EngineGrpcClient implements AutoCloseable {
      */
     public HealthCheckResponse healthCheck() {
         return EngineRpcInvoker.invokeTransport(
-                HEALTH_CHECK, null,
+                EngineRpcMethod.HEALTH_CHECK.getCode(), null,
                 () -> stubWithDeadline().healthCheck(HealthCheckRequest.getDefaultInstance()));
     }
 
@@ -169,7 +180,7 @@ public class EngineGrpcClient implements AutoCloseable {
     public void close() {
         channel.shutdown();
         try {
-            if (!channel.awaitTermination(SHUTDOWN_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
+            if (!channel.awaitTermination(GRPC_SHUTDOWN_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
                 channel.shutdownNow();
             }
         } catch (InterruptedException exception) {

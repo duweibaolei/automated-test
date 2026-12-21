@@ -6,7 +6,6 @@ import com.dwl.common.enums.execution.ExecNodeStatus;
 import com.dwl.dao.execution.mapper.node.ExecNodeMapper;
 import com.dwl.model.domain.execution.aggregate.ExecNode;
 import com.dwl.model.domain.execution.repository.ExecNodeRepository;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
@@ -23,11 +22,6 @@ import java.util.Objects;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        执行节点仓储实现
-        
-        基础设施层，实现领域层的 ExecNodeRepository 接口。
-        """)
 @Slf4j
 @Repository
 @RequiredArgsConstructor

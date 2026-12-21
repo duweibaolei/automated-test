@@ -1,6 +1,5 @@
 package com.dwl.model.domain.system.aggregate;
 
-
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.dwl.common.ddd.StatusAggregateRoot;
 import com.dwl.common.enums.EnableStatus;
@@ -64,6 +63,7 @@ public class Role extends StatusAggregateRoot<Long> {
     /**
      * 角色权限关联列表
      */
+    @Schema(description = "角色权限关联列表")
     @Builder.Default
     private transient List<RolePermission> permissions = new ArrayList<>();
 

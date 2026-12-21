@@ -18,6 +18,7 @@ import org.springframework.core.type.filter.AssignableTypeFilter;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import static com.dwl.common.constant.mq.MqConstant.JSON_TRUSTED_PACKAGES;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatObject;
 
@@ -107,7 +108,7 @@ class JacksonMessageConverterTest {
         List<String> eventPackages = scanDomainEventPackages();
 
         assertThat(eventPackages).as("未扫描到任何领域事件类，检查测试类路径").isNotEmpty();
-        assertThat(RabbitMqConfig.TRUSTED_PACKAGES)
+        assertThat(JSON_TRUSTED_PACKAGES)
                 .as("以下领域事件所在包不在受信包内，消费端会拒绝反序列化")
                 .containsAll(eventPackages);
     }

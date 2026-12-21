@@ -13,6 +13,9 @@ import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 
+import static com.dwl.common.constant.code_analysis.CodeAnalysisConstant.GIT_WEBHOOK_HMAC_SHA256;
+import static com.dwl.common.constant.code_analysis.CodeAnalysisConstant.GIT_WEBHOOK_SIGNATURE_PREFIX;
+
 /**
  * Webhook 签名校验器
  * <p>
@@ -30,18 +33,6 @@ import java.security.MessageDigest;
 public class WebhookSignatureVerifier {
 
     /**
-     * HMAC 算法
-     *
-     */
-    private static final String HMAC_SHA256 = "HmacSHA256";
-
-    /**
-     * 签名 sha256= 前缀
-     *
-     */
-    private static final String SIGNATURE_PREFIX = "sha256=";
-
-    /**
      * 校验 HMAC-SHA256 签名
      *
      * @param rawBody   原始请求体
@@ -54,8 +45,8 @@ public class WebhookSignatureVerifier {
             return false;
         }
         String normalized = signature.trim().toLowerCase();
-        if (normalized.startsWith(SIGNATURE_PREFIX)) {
-            normalized = normalized.substring(SIGNATURE_PREFIX.length());
+        if (normalized.startsWith(GIT_WEBHOOK_SIGNATURE_PREFIX)) {
+            normalized = normalized.substring(GIT_WEBHOOK_SIGNATURE_PREFIX.length());
         }
         String expected = hmacSha256Hex(rawBody, secret);
         // 常量时间比较，避免时序侧信道
@@ -73,8 +64,8 @@ public class WebhookSignatureVerifier {
      */
     private String hmacSha256Hex(String rawBody, String secret) {
         try {
-            Mac mac = Mac.getInstance(HMAC_SHA256);
-            mac.init(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), HMAC_SHA256));
+            Mac mac = Mac.getInstance(GIT_WEBHOOK_HMAC_SHA256);
+            mac.init(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), GIT_WEBHOOK_HMAC_SHA256));
             byte[] digest = mac.doFinal(rawBody.getBytes(StandardCharsets.UTF_8));
             StringBuilder builder = new StringBuilder(digest.length * 2);
             for (byte value : digest) {

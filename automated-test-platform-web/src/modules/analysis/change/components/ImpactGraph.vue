@@ -5,6 +5,7 @@
   @Author ByDWL
 -->
 <script lang="ts" setup>
+import {COLOR_ACCENT_BLUE} from '@/constants/theme'
 import {IMPACT_GRAPH_NODE_TYPE} from '@/constants/status'
 
 const props = defineProps<{
@@ -73,7 +74,7 @@ const chartOption = computed<EChartsOption>(() => {
           category: nodeTypes.value.indexOf(node.type),
           value: node.path,
           symbolSize: node.changed ? 42 : 30,
-          itemStyle: node.changed ? {borderColor: '#1d4ed8', borderWidth: 2} : undefined,
+          itemStyle: node.changed ? {borderColor: COLOR_ACCENT_BLUE, borderWidth: 2} : undefined,
         })),
         links: data.edges.map((edge) => ({
           source: edge.from,

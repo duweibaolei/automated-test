@@ -1,5 +1,6 @@
 package com.dwl.service.code_analysis.application.vo;
 
+import com.dwl.common.enums.code_analysis.risk.RiskFactor;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -33,7 +34,8 @@ public class RiskFactorVO implements Serializable {
      * 风险因素编码
      */
     @Schema(description = "风险因素编码",
-            example = "RISK_LEVEL")
+            example = "RISK_LEVEL",
+            implementation = RiskFactor.class)
     private String code;
 
     /**

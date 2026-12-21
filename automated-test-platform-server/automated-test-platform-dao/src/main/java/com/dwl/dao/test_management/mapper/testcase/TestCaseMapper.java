@@ -2,7 +2,6 @@ package com.dwl.dao.test_management.mapper.testcase;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.dwl.model.domain.test_management.aggregate.TestCase;
-import io.swagger.v3.oas.annotations.media.Schema;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
@@ -12,7 +11,6 @@ import org.apache.ibatis.annotations.Select;
  *
  * @Author ByDWL
  */
-@Schema(description = "测试用例 Mapper 接口")
 @Mapper
 public interface TestCaseMapper extends BaseMapper<TestCase> {
 

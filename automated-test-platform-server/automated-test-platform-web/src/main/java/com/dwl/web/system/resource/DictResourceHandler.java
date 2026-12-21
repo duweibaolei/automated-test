@@ -1,5 +1,7 @@
 package com.dwl.web.system.resource;
 
+import com.dwl.common.enums.action.ActionOperation;
+import com.dwl.common.enums.system.resource.SystemResourceType;
 import com.dwl.service.system.application.command.dict.*;
 import com.dwl.service.system.application.query.dict.DictDataListQuery;
 import com.dwl.service.system.application.query.dict.DictTypeDetailQuery;
@@ -10,10 +12,8 @@ import com.dwl.web.system.action.SystemActionRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
-import static com.dwl.common.constant.common.ActionConstant.*;
 import static com.dwl.common.constant.system.PermissionConstant.SYSTEM_DICT_READ;
 import static com.dwl.common.constant.system.PermissionConstant.SYSTEM_DICT_WRITE;
-import static com.dwl.common.constant.system.SystemResourceConstant.DICT;
 
 /**
  * 字典资源处理器
@@ -34,7 +34,7 @@ public class DictResourceHandler implements SystemResourceHandler {
      */
     @Override
     public String resource() {
-        return DICT;
+        return SystemResourceType.DICT.getCode();
     }
 
     /**
@@ -65,12 +65,13 @@ public class DictResourceHandler implements SystemResourceHandler {
      */
     @Override
     public Object query(SystemActionRequest request) {
-        return switch (request.operation()) {
+        ActionOperation op = ActionOperation.fromCode(request.operation());
+        return switch (op) {
             case PAGE -> dictApplicationService.page(binder.bindPage(request, DictTypePageQuery.class));
             case DETAIL -> dictApplicationService.getDetail(
                     DictTypeDetailQuery.builder().dictTypeId(binder.requireId(request)).build());
             case LIST -> dictApplicationService.listData(binder.bind(request, DictDataListQuery.class));
-            default -> throw binder.unsupported("字典查询", request.operation());
+            case null, default -> throw binder.unsupported("字典查询", request.operation());
         };
     }
 
@@ -82,7 +83,8 @@ public class DictResourceHandler implements SystemResourceHandler {
      */
     @Override
     public Object command(SystemActionRequest request) {
-        return switch (request.operation()) {
+        ActionOperation op = ActionOperation.fromCode(request.operation());
+        return switch (op) {
             case CREATE -> String.valueOf(dictApplicationService.createType(
                     binder.bind(request, CreateDictTypeCommand.class)));
             case UPDATE -> {
@@ -109,7 +111,7 @@ public class DictResourceHandler implements SystemResourceHandler {
                         .build());
                 yield null;
             }
-            default -> throw binder.unsupported("字典操作", request.operation());
+            case null, default -> throw binder.unsupported("字典操作", request.operation());
         };
     }
 }

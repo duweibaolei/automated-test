@@ -95,10 +95,6 @@ public class AgentToolCall extends Entity<Long> {
     @Schema(description = "错误信息")
     private String errorMessage;
 
-    /**
-     * 更新时间
-     */
-
     /* ================================================================
      * 业务方法
      * ================================================================ */

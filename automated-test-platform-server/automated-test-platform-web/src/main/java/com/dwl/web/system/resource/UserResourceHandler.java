@@ -1,5 +1,7 @@
 package com.dwl.web.system.resource;
 
+import com.dwl.common.enums.action.ActionOperation;
+import com.dwl.common.enums.system.resource.SystemResourceType;
 import com.dwl.service.system.application.command.user.CreateUserCommand;
 import com.dwl.service.system.application.command.user.DeleteUserCommand;
 import com.dwl.service.system.application.command.user.ResetPasswordCommand;
@@ -12,10 +14,8 @@ import com.dwl.web.system.action.SystemActionRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
-import static com.dwl.common.constant.common.ActionConstant.*;
 import static com.dwl.common.constant.system.PermissionConstant.SYSTEM_USER_READ;
 import static com.dwl.common.constant.system.PermissionConstant.SYSTEM_USER_WRITE;
-import static com.dwl.common.constant.system.SystemResourceConstant.USER;
 
 /**
  * 用户资源处理器
@@ -36,7 +36,7 @@ public class UserResourceHandler implements SystemResourceHandler {
      */
     @Override
     public String resource() {
-        return USER;
+        return SystemResourceType.USER.getCode();
     }
 
     /**
@@ -67,11 +67,12 @@ public class UserResourceHandler implements SystemResourceHandler {
      */
     @Override
     public Object query(SystemActionRequest request) {
-        return switch (request.operation()) {
+        ActionOperation op = ActionOperation.fromCode(request.operation());
+        return switch (op) {
             case PAGE -> userApplicationService.pageUsers(binder.bindPage(request, UserPageQuery.class));
             case DETAIL -> userApplicationService.getUserDetail(
                     UserDetailQuery.builder().userId(binder.requireId(request)).build());
-            default -> throw binder.unsupported("用户查询", request.operation());
+            case null, default -> throw binder.unsupported("用户查询", request.operation());
         };
     }
 
@@ -83,7 +84,8 @@ public class UserResourceHandler implements SystemResourceHandler {
      */
     @Override
     public Object command(SystemActionRequest request) {
-        return switch (request.operation()) {
+        ActionOperation op = ActionOperation.fromCode(request.operation());
+        return switch (op) {
             case CREATE -> String.valueOf(userApplicationService.createUser(
                     binder.bind(request, CreateUserCommand.class)));
             case UPDATE -> {
@@ -101,7 +103,7 @@ public class UserResourceHandler implements SystemResourceHandler {
                 userApplicationService.resetPassword(command);
                 yield null;
             }
-            default -> throw binder.unsupported("用户操作", request.operation());
+            case null, default -> throw binder.unsupported("用户操作", request.operation());
         };
     }
 }

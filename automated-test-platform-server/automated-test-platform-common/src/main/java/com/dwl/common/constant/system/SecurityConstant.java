@@ -1,21 +1,18 @@
 package com.dwl.common.constant.system;
 
-import io.swagger.v3.oas.annotations.media.Schema;
+import java.util.List;
 
 import static com.dwl.common.constant.CommonConstant.CONSTANT_CLASS_INSTANTIATION_MESSAGE;
+import static com.dwl.common.constant.CommonConstant.HEALTH_PATH;
+import static com.dwl.common.constant.common.ActionConstant.OPEN_ACTION_PATH;
 
 /**
  * 安全模块常量
  * <p>
- * 统一维护 JWT、Bearer 令牌和安全上下文相关固定值。
+ * 统一维护 JWT、Bearer 令牌、安全上下文、匿名放行路径与生产环境禁用端点相关固定值。
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        安全模块常量
-        
-        统一维护 JWT、Bearer 令牌和安全上下文相关固定值。
-        """)
 public final class SecurityConstant {
 
     /**
@@ -58,6 +55,29 @@ public final class SecurityConstant {
      * 执行节点共享令牌请求头名称
      */
     public static final String EXEC_NODE_TOKEN_HEADER = "X-Exec-Node-Token";
+    /**
+     * Actuator 健康检查路径
+     */
+    public static final String ACTUATOR_HEALTH_PATH = "/actuator/health";
+    /**
+     * 无需认证的路径
+     */
+    public static final String[] PERMIT_ALL_PATHS = {
+            // 开放动作：仅 @ApiAction(open=true) 的动作可匿名调用，由分发器再次校验
+            OPEN_ACTION_PATH,
+            HEALTH_PATH,
+            // 仅健康检查匿名可读，指标等其余 Actuator 端点必须认证
+            ACTUATOR_HEALTH_PATH,
+            "/v3/api-docs/**",
+            "/swagger-ui/**",
+            "/swagger-ui.html",
+            "/doc.html",
+            "/error"
+    };
+    /**
+     * 生产环境不得暴露的 Actuator 端点
+     */
+    public static final List<String> PROD_FORBIDDEN_ACTUATOR_ENDPOINTS = List.of("metrics", "prometheus");
 
     private SecurityConstant() {
         throw new UnsupportedOperationException(CONSTANT_CLASS_INSTANTIATION_MESSAGE);

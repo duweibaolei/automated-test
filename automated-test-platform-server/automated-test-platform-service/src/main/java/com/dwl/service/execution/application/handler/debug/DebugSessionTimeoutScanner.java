@@ -2,7 +2,6 @@ package com.dwl.service.execution.application.handler.debug;
 
 import com.dwl.model.domain.execution.aggregate.DebugSession;
 import com.dwl.model.domain.execution.repository.DebugSessionRepository;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -12,6 +11,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+
+import static com.dwl.common.constant.execution.ExecutionConstant.*;
 
 /**
  * 单步调试会话超时看门狗
@@ -24,27 +25,7 @@ import java.util.Objects;
  */
 @Slf4j
 @Component
-@Schema(description = """
-        单步调试会话超时看门狗
-        
-        每 15 秒扫描非终态会话，命中以下任一条件即置为 EXPIRED:超过硬过期时间（默认 30 分钟）、暂停超过 120 秒无操作、运行中超过 90 秒无事件（失联）。失联判定只在后端完成，不依赖节点自报；每轮扫描结束后批量保存
-        """)
 public class DebugSessionTimeoutScanner {
-
-    /**
-     * 暂停无操作超时秒数
-     */
-    public static final int PAUSED_TIMEOUT_SECONDS = 120;
-
-    /**
-     * 运行失联超时秒数
-     */
-    public static final int LOST_TIMEOUT_SECONDS = 90;
-
-    /**
-     * 单会话硬上限分钟数
-     */
-    public static final int HARD_TIMEOUT_MINUTES = 30;
 
     private final DebugSessionRepository debugSessionRepository;
 
@@ -70,8 +51,8 @@ public class DebugSessionTimeoutScanner {
      */
     @Autowired
     public DebugSessionTimeoutScanner(DebugSessionRepository debugSessionRepository) {
-        this(debugSessionRepository, PAUSED_TIMEOUT_SECONDS, LOST_TIMEOUT_SECONDS,
-                HARD_TIMEOUT_MINUTES);
+        this(debugSessionRepository, DEBUG_PAUSED_TIMEOUT_SECONDS, DEBUG_LOST_TIMEOUT_SECONDS,
+                DEBUG_HARD_TIMEOUT_MINUTES);
     }
 
     /**

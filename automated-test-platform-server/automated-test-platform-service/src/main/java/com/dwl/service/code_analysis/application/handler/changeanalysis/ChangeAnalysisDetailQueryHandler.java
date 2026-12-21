@@ -16,7 +16,6 @@ import com.dwl.service.code_analysis.application.query.ChangeAnalysisDetailQuery
 import com.dwl.service.code_analysis.application.vo.AffectedScopeVO;
 import com.dwl.service.code_analysis.application.vo.ChangeAnalysisDetailVO;
 import com.dwl.service.code_analysis.application.vo.GitCommitVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -38,11 +37,6 @@ import java.util.stream.Collectors;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        变更分析详情查询处理器
-        
-        CQRS 读操作处理器，一次组装分析主体、影响范围与关联提交
-        """)
 public class ChangeAnalysisDetailQueryHandler {
 
     private final ChangeAnalysisMapper changeAnalysisMapper;
@@ -104,7 +98,7 @@ public class ChangeAnalysisDetailQueryHandler {
 
         return relations.stream()
                 .map(relation -> commitMap.get(relation.getCommitId()))
-                .filter(commit -> Objects.nonNull(commit))
+                .filter(Objects::nonNull)
                 .map(ChangeAnalysisVoAssembler::toCommitVO)
                 .collect(Collectors.toList());
     }

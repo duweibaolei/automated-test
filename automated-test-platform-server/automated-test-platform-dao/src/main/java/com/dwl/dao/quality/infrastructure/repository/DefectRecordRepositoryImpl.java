@@ -4,7 +4,6 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.dwl.dao.quality.mapper.DefectRecordMapper;
 import com.dwl.model.domain.quality.aggregate.DefectRecord;
 import com.dwl.model.domain.quality.repository.DefectRecordRepository;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
@@ -22,11 +21,6 @@ import static com.dwl.common.constant.quality.QualityConstant.DEFECT_NO_PREFIX;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        缺陷记录仓储实现
-        
-        基础设施层，实现领域层的 DefectRecordRepository 接口；负责缺陷聚合根的读写与缺陷编号生成。
-        """)
 @Slf4j
 @Repository
 @RequiredArgsConstructor

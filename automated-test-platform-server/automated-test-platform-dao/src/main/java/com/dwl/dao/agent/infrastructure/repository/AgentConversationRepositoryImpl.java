@@ -5,7 +5,6 @@ import com.dwl.common.enums.agent.ConversationRole;
 import com.dwl.dao.agent.mapper.AgentConversationMapper;
 import com.dwl.model.domain.agent.aggregate.AgentConversation;
 import com.dwl.model.domain.agent.repository.AgentConversationRepository;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
@@ -22,12 +21,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 @Repository
 @RequiredArgsConstructor
-@Schema(description = """
-        Agent 对话记录仓储实现
-        
-        基础设施层，实现领域层定义的 AgentConversationRepository 接口。
-        负责对话聚合根的读写与编排回写判定。
-        """)
 public class AgentConversationRepositoryImpl implements AgentConversationRepository {
 
     private final AgentConversationMapper agentConversationMapper;

@@ -37,7 +37,6 @@ public enum AssertResult implements ValuedEnum {
      */
     private final String description;
 
-
     /**
      * 根据数值获取枚举
      *

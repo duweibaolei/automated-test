@@ -15,10 +15,8 @@
 #include <stdlib.h>
 
 #include "common/engine_status.h"
+#include "common/engine_constants.h"
 #include "result_free.h"
-
-/** 单次 diff 补丁总字节上限 */
-#define DIFF_PATCH_TOTAL_LIMIT (2 * 1024 * 1024)
 
 /**
  * 计算文件的补丁优先级权重
@@ -46,7 +44,7 @@ void diff_collector_apply_total_budget(DiffCollector *collector) {
   int index;
   int cursor;
   int budget_closed = 0;
-  size_t remaining = (size_t)DIFF_PATCH_TOTAL_LIMIT;
+  size_t remaining = (size_t)ATP_DIFF_PATCH_TOTAL_LIMIT;
   size_t retained = 0;
 
   if (collector == NULL || collector->files == NULL ||

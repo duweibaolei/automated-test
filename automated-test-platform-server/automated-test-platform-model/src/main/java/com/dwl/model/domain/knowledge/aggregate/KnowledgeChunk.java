@@ -84,7 +84,6 @@ public class KnowledgeChunk extends Entity<Long> {
     @Schema(description = "向量")
     private byte[] embedding;
 
-
     /**
      * 工厂方法：创建切片
      *

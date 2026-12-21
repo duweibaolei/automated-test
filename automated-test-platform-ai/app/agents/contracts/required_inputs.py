@@ -1,7 +1,8 @@
 """
 必填入参常量
 唯一维护处：planner 计算 missing_inputs 与子 Agent 声明 required_inputs 共用同一张表，
-避免两处漂移。键名与请求/子任务契约的 camelCase 字段保持一致。
+避免两处漂移。
+键名与请求/子任务契约的 camelCase 字段保持一致。
 
 @Author ByDWL
 """

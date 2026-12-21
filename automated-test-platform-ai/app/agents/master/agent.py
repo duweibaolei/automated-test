@@ -30,6 +30,11 @@ from app.agents.ports.context_store import ShortTermContextStorePort
 from app.agents.ports.intent_resolver import IntentResolverPort
 from app.agents.ports.run_store import RunStorePort
 from app.agents.ports.sub_agent import SubAgentPort
+from app.core.constants.agent import (
+    DEFAULT_AGENT_RETRY_INTERVAL_SECONDS,
+    DEFAULT_AGENT_TASK_TIMEOUT_SECONDS,
+    DEFAULT_AGENT_TOTAL_TIMEOUT_SECONDS,
+)
 from app.utils.timing import elapsed_ms
 
 
@@ -49,9 +54,9 @@ class MasterAgent:
         task_planner: TaskPlannerPort | None = None,
         model_version: str | None = None,
         clock: Callable[[], float] = time.monotonic,
-        task_timeout_seconds: float = 50.0,
-        total_timeout_seconds: float = 55.0,
-        retry_interval_seconds: float = 0.2,
+        task_timeout_seconds: float = DEFAULT_AGENT_TASK_TIMEOUT_SECONDS,
+        total_timeout_seconds: float = DEFAULT_AGENT_TOTAL_TIMEOUT_SECONDS,
+        retry_interval_seconds: float = DEFAULT_AGENT_RETRY_INTERVAL_SECONDS,
     ) -> None:
         """
         初始化总 Agent

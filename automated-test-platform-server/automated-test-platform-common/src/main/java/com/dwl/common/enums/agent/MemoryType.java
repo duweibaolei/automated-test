@@ -28,7 +28,17 @@ public enum MemoryType implements CodedEnum {
     /**
      * 反馈
      */
-    FEEDBACK("feedback", "反馈");
+    FEEDBACK("feedback", "反馈"),
+
+    /**
+     * 风险评估
+     */
+    RISK_ASSESSMENT("risk_assessment", "风险评估"),
+
+    /**
+     * 根因分析
+     */
+    ROOT_CAUSE("root_cause", "根因分析");
 
     /**
      * 类型编码

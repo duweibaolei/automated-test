@@ -5,6 +5,7 @@ import com.dwl.common.audit.AuditLog;
 import com.dwl.common.audit.AuditTargetId;
 import com.dwl.common.constant.system.PermissionConstant;
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.enums.action.ActionOperation;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.common.result.PageResult;
 import com.dwl.common.result.R;
@@ -36,7 +37,10 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import static com.dwl.common.constant.common.ActionConstant.*;
+import java.util.Objects;
+
+import static com.dwl.common.constant.common.ActionConstant.TOGGLE_ENABLED;
+import static com.dwl.common.constant.common.ActionConstant.TRANSITION;
 import static com.dwl.common.constant.common.PageConstant.DEFAULT_PAGE_NUM_VALUE;
 import static com.dwl.common.constant.common.PageConstant.DEFAULT_PAGE_SIZE_VALUE;
 
@@ -215,7 +219,8 @@ public class TestTaskController implements ApiActionProvider {
             @AuditTargetId @RequestParam Long id,
             @AuditActionParam
             @RequestParam String operation) {
-        boolean enabled = switch (operation) {
+        ActionOperation action = ActionOperation.fromCode(operation);
+        boolean enabled = switch (Objects.requireNonNull(action)) {
             case ENABLE -> true;
             case DISABLE -> false;
             default -> throw new BusinessException(ErrorCode.BAD_REQUEST, "不支持的任务启停操作：" + operation);
@@ -244,7 +249,8 @@ public class TestTaskController implements ApiActionProvider {
             @AuditTargetId @RequestParam Long id,
             @AuditActionParam
             @RequestParam String operation) {
-        switch (operation) {
+        ActionOperation action = ActionOperation.fromCode(operation);
+        switch (Objects.requireNonNull(action)) {
             case CANCEL -> testTaskApplicationService.cancel(CancelTestTaskCommand.builder().taskId(id).build());
             case PAUSE -> testTaskApplicationService.pause(PauseTestTaskCommand.builder().taskId(id).build());
             case RESUME -> testTaskApplicationService.resume(ResumeTestTaskCommand.builder().taskId(id).build());

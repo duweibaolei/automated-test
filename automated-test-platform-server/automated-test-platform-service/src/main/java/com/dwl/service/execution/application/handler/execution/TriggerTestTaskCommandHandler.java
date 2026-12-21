@@ -18,7 +18,6 @@ import com.dwl.model.domain.execution.repository.TaskExecutionRepository;
 import com.dwl.model.domain.execution.repository.TestTaskRepository;
 import com.dwl.service.execution.application.command.lifecycle.TriggerTestTaskCommand;
 import com.dwl.service.execution.application.service.dispatch.TaskExecutionDispatcher;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -43,11 +42,6 @@ import static com.dwl.common.constant.execution.ExecutionConstant.*;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        触发测试任务命令处理器
-        
-        流程：加载任务与用例 -> 校验 pending -> 校验用例可执行 -> 解析环境上下文-> 生成待执行记录 -> 任务置 running -> 按并发额度派发首批执行指令。仅 pending 可触发，条件更新影响 0 行返回 3003；环境缺失/禁用/baseUrl 为空返回 3008/3009；派发失败抛出异常使整个触发回滚，任务保持 pending；剩余记录在结果回传后由聚合器补派发
-        """)
 public class TriggerTestTaskCommandHandler {
 
     private final TestTaskRepository testTaskRepository;

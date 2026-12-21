@@ -5,6 +5,7 @@
 @Author ByDWL
 """
 
+from app.core.constants.prompts import CHANGE_PREVIEW_FILE_LIMIT
 from app.models.summary.result import ChangeSummaryResult
 from app.utils.file_classifier import classify_changed_files
 
@@ -25,8 +26,8 @@ class SummaryRuleAnalyzer:
             ChangeSummaryResult: 变更摘要结果
         """
         file_count = len(changed_files)
-        preview = ", ".join(changed_files[:5])
-        if file_count > 5:
+        preview = ", ".join(changed_files[:CHANGE_PREVIEW_FILE_LIMIT])
+        if file_count > CHANGE_PREVIEW_FILE_LIMIT:
             preview = f"{preview} 等"
 
         affected_areas = classify_changed_files(changed_files)

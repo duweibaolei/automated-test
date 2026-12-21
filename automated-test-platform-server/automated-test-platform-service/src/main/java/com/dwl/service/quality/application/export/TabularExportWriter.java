@@ -1,14 +1,12 @@
 package com.dwl.service.quality.application.export;
 
-import io.swagger.v3.oas.annotations.media.Schema;
-
 import org.springframework.stereotype.Component;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
-
 import java.util.Objects;
 
+import static com.dwl.common.constant.quality.QualityConstant.MAX_SHEET_NAME_LENGTH;
 import static com.dwl.common.constant.testmanagement.TestManagementConstant.CSV_LINE_SEPARATOR;
 import static com.dwl.common.constant.testmanagement.TestManagementConstant.UTF8_BOM;
 
@@ -21,17 +19,7 @@ import static com.dwl.common.constant.testmanagement.TestManagementConstant.UTF8
  * @Author ByDWL
  */
 @Component
-@Schema(description = """
-        表格导出写入器
-        
-        将二维表格写成 CSV 或 Excel 2003 SpreadsheetML 字节流，不依赖第三方导出库；CSV 输出带 UTF-8 BOM 并做公式注入防护，Excel 输出做 XML 转义
-        """)
 public class TabularExportWriter {
-
-    /**
-     * Excel 工作表名称最大长度
-     */
-    private static final int MAX_SHEET_NAME_LENGTH = 31;
 
     /**
      * 写出 CSV 内容

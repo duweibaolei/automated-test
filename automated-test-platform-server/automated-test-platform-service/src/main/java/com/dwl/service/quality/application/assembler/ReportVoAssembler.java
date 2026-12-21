@@ -9,7 +9,6 @@ import com.dwl.service.quality.application.vo.DefectVO;
 import com.dwl.service.quality.application.vo.FailedCaseVO;
 import com.dwl.service.quality.application.vo.QualityTrendVO;
 import com.dwl.service.quality.application.vo.TestReportVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 
 import static com.dwl.common.constant.CommonConstant.UTILITY_CLASS_INSTANTIATION_MESSAGE;
 
@@ -18,7 +17,6 @@ import static com.dwl.common.constant.CommonConstant.UTILITY_CLASS_INSTANTIATION
  *
  * @Author ByDWL
  */
-@Schema(description = "质量报表视图对象装配器")
 public final class ReportVoAssembler {
 
     /**

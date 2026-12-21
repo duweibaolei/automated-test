@@ -11,6 +11,10 @@ from pathlib import PurePosixPath
 from app.agents.contracts.enums.task_status import TaskStatus
 from app.agents.contracts.memory import MemoryCandidate
 from app.agents.contracts.outcome import SubTaskOutcome
+from app.core.constants.prompts import (
+    MEMORY_PATTERN_KEY_MAX_CHARS,
+    MEMORY_PATTERN_VALUE_MAX_CHARS,
+)
 from app.models.risk.result import RiskAssessmentResult
 from app.models.root_cause.result import RootCauseResult
 
@@ -96,7 +100,7 @@ def _candidate_from_result(result: object, scope: str) -> MemoryCandidate | None
     """
     if isinstance(result, RiskAssessmentResult):
         pattern_key = f"{result.risk_level.value}|{scope}"
-        pattern_value = result.recommendation[:500]
+        pattern_value = result.recommendation[:MEMORY_PATTERN_VALUE_MAX_CHARS]
         if not pattern_value:
             return None
         return MemoryCandidate(
@@ -106,8 +110,8 @@ def _candidate_from_result(result: object, scope: str) -> MemoryCandidate | None
             pattern_value=pattern_value,
         )
     if isinstance(result, RootCauseResult):
-        pattern_key = result.error_message[:120]
-        pattern_value = result.root_cause[:500]
+        pattern_key = result.error_message[:MEMORY_PATTERN_KEY_MAX_CHARS]
+        pattern_value = result.root_cause[:MEMORY_PATTERN_VALUE_MAX_CHARS]
         if not pattern_key or not pattern_value:
             return None
         return MemoryCandidate(

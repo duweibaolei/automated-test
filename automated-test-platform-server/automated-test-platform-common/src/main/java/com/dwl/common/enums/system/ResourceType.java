@@ -15,7 +15,6 @@ import lombok.Getter;
 @Schema(description = "资源类型枚举")
 public enum ResourceType implements CodedEnum {
 
-
     /**
      * 菜单权限
      */

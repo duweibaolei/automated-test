@@ -12,6 +12,8 @@ import java.io.File;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 
+import static com.dwl.common.constant.code_analysis.EngineRpcConstant.*;
+
 /**
  * 引擎 gRPC 通道工厂
  * <p>
@@ -22,26 +24,6 @@ import java.util.concurrent.TimeUnit;
  */
 @Slf4j
 final class EngineChannelFactory {
-
-    /**
-     * 单条消息最大接收字节数
-     */
-    private static final int MAX_INBOUND_MESSAGE_SIZE = 8 * 1024 * 1024;
-
-    /**
-     * gRPC 原生重试接受的最小尝试次数
-     */
-    private static final int MIN_RETRY_ATTEMPTS = 2;
-
-    /**
-     * 保活时间 (秒)
-     */
-    private static final long KEEPALIVE_SECONDS = 30L;
-
-    /**
-     * 保活超时 (秒)
-     */
-    private static final long KEEPALIVE_TIMEOUT_SECONDS = 10L;
 
     private EngineChannelFactory() {
     }
@@ -57,9 +39,9 @@ final class EngineChannelFactory {
     static ManagedChannel buildChannel(EngineGrpcProperties properties) {
         NettyChannelBuilder builder = NettyChannelBuilder
                 .forAddress(properties.getHost(), properties.getPort())
-                .maxInboundMessageSize(MAX_INBOUND_MESSAGE_SIZE)
-                .keepAliveTime(KEEPALIVE_SECONDS, TimeUnit.SECONDS)
-                .keepAliveTimeout(KEEPALIVE_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+                .maxInboundMessageSize(GRPC_MAX_INBOUND_MESSAGE_SIZE)
+                .keepAliveTime(GRPC_KEEPALIVE_SECONDS, TimeUnit.SECONDS)
+                .keepAliveTimeout(GRPC_KEEPALIVE_TIMEOUT_SECONDS, TimeUnit.SECONDS)
                 .keepAliveWithoutCalls(false);
         applyRetryPolicy(builder, properties);
         if (properties.isUseTls()) {
@@ -112,7 +94,7 @@ final class EngineChannelFactory {
         List<String> retryableStatusCodes =
                 normalizeRetryableStatusCodes(properties.getRetryableStatusCodes());
         if (!properties.isRetryEnabled()
-                || properties.getMaxAttempts() < MIN_RETRY_ATTEMPTS
+                || properties.getMaxAttempts() < GRPC_MIN_RETRY_ATTEMPTS
                 || retryableStatusCodes.isEmpty()) {
             return null;
         }

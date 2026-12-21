@@ -16,11 +16,21 @@ import java.io.Serializable;
  * @param data      查询条件或创建、更新命令数据
  * @Author ByDWL
  */
-@Schema(description = "通用增删改查动作命令")
+@Schema(description = """
+        通用增删改查动作命令
+        
+        封装通用 CRUD 动作请求的核心字段，统一入口按 resource + operation 分发
+        """)
 public record CrudActionCommand(
-        @NotBlank(message = "资源名称不能为空") String resource,
-        @NotBlank(message = "操作类型不能为空") String operation,
+        @NotBlank(message = "资源名称不能为空")
+        @Schema(description = "资源名称", requiredMode = Schema.RequiredMode.REQUIRED)
+        String resource,
+        @NotBlank(message = "操作类型不能为空")
+        @Schema(description = "操作类型：list、create、update、delete", requiredMode = Schema.RequiredMode.REQUIRED)
+        String operation,
+        @Schema(description = "更新或删除的资源 ID")
         Long id,
+        @Schema(description = "查询条件或创建、更新命令数据")
         JsonNode data) implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;

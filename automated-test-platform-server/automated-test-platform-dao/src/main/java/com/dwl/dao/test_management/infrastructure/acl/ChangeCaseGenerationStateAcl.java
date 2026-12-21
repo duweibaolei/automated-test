@@ -6,7 +6,6 @@ import com.dwl.common.enums.code_analysis.CaseGenerationStatus;
 import com.dwl.dao.code_analysis.mapper.ChangeAnalysisMapper;
 import com.dwl.model.domain.code_analysis.aggregate.ChangeAnalysis;
 import com.dwl.model.domain.code_analysis.port.ChangeCaseGenerationStatePort;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
@@ -21,11 +20,6 @@ import java.util.Objects;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        变更分析用例生成状态 ACL
-        
-        实现代码分析域定义的 ChangeCaseGenerationStatePort：用条件 UPDATE 做分析级幂等，只有把 pending 抢占为 generating 的消费者才继续生成，重复投递直接跳过；终态只允许从 generating 迁移，避免覆盖其它路径写入的状态。
-        """)
 @Slf4j
 @Repository
 @RequiredArgsConstructor
@@ -54,7 +48,7 @@ public class ChangeCaseGenerationStateAcl implements ChangeCaseGenerationStatePo
                                 CaseGenerationStatus.PENDING.getCode()))
                 .set(ChangeAnalysis::getCaseGenerationStatus,
                         CaseGenerationStatus.GENERATING.getCode());
-        int updated = changeAnalysisMapper.update(null, wrapper);
+        int updated = changeAnalysisMapper.update(wrapper);
         if (updated == 0) {
             log.info("用例生成已被抢占或分析不存在：analysisId={}", analysisId);
         }
@@ -109,7 +103,7 @@ public class ChangeCaseGenerationStateAcl implements ChangeCaseGenerationStatePo
                 .eq(ChangeAnalysis::getIsDelete, DeletedStatus.NOT_DELETED.getValue())
                 .eq(ChangeAnalysis::getCaseGenerationStatus, CaseGenerationStatus.GENERATING.getCode())
                 .set(ChangeAnalysis::getCaseGenerationStatus, status.getCode());
-        int updated = changeAnalysisMapper.update(null, wrapper);
+        int updated = changeAnalysisMapper.update(wrapper);
         if (updated == 0) {
             log.warn("用例生成状态未迁移至 {}，当前状态不是生成中：analysisId={}",
                     status.getCode(), analysisId);

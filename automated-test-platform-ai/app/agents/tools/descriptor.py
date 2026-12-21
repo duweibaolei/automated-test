@@ -11,6 +11,7 @@ from typing import Any
 from pydantic import BaseModel
 
 from app.agents.contracts.enums.agent_type import AgentType
+from app.core.constants.tools import DEFAULT_TOOL_TIMEOUT_SECONDS
 
 """
 工具处理函数
@@ -47,7 +48,7 @@ class ToolDescriptor:
 
     """单次超时(秒)
     """
-    timeout_seconds: float = 10.0
+    timeout_seconds: float = DEFAULT_TOOL_TIMEOUT_SECONDS
 
     """处理函数
     """

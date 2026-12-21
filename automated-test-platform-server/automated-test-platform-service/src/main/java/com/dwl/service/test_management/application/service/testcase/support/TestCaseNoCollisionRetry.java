@@ -9,6 +9,8 @@ import org.springframework.stereotype.Component;
 import java.util.Objects;
 import java.util.function.Supplier;
 
+import static com.dwl.common.constant.testmanagement.TestManagementConstant.CASE_NO_MAX_ATTEMPTS;
+
 /**
  * 编号冲突重试器
  * <p>
@@ -21,11 +23,6 @@ import java.util.function.Supplier;
 @Slf4j
 @Component
 public class TestCaseNoCollisionRetry {
-
-    /**
-     * 编号冲突最大尝试次数（含首次）
-     */
-    private static final int CASE_NO_MAX_ATTEMPTS = 3;
 
     /**
      * 编号唯一键冲突时重试，耗尽后返回用例编号已存在

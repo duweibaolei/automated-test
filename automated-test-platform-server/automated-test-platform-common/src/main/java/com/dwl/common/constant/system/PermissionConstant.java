@@ -1,7 +1,5 @@
 package com.dwl.common.constant.system;
 
-import io.swagger.v3.oas.annotations.media.Schema;
-
 import static com.dwl.common.constant.CommonConstant.CONSTANT_CLASS_INSTANTIATION_MESSAGE;
 
 /**
@@ -11,11 +9,6 @@ import static com.dwl.common.constant.CommonConstant.CONSTANT_CLASS_INSTANTIATIO
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        权限常量
-        
-        统一维护权限编码与方法级鉴权表达式，避免注解和编程式校验分别维护同一权限点。
-        """)
 public final class PermissionConstant {
 
     /**

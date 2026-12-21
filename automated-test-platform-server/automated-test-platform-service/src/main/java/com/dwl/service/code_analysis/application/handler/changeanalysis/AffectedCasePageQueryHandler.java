@@ -14,7 +14,6 @@ import com.dwl.model.domain.code_analysis.port.AffectedCaseRecord;
 import com.dwl.service.code_analysis.application.assembler.AffectedCaseVoAssembler;
 import com.dwl.service.code_analysis.application.query.AffectedCasePageQuery;
 import com.dwl.service.code_analysis.application.vo.AffectedCaseVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -38,11 +37,6 @@ import static com.dwl.common.constant.code_analysis.CodeAnalysisConstant.ANALYSI
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        受影响用例分页查询处理器
-        
-        CQRS 读操作处理器，通过代码分析域的 AffectedCaseQueryPort 读取用例关联读模型，影响类型与处理状态直接取自关联表，自动化状态由用例来源派生，推荐动作由影响类型与处理状态派生，不新增表也不修改已有契约
-        """)
 public class AffectedCasePageQueryHandler {
 
     private final ChangeAnalysisMapper changeAnalysisMapper;

@@ -11,6 +11,11 @@ from pathlib import Path
 from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from app.core.constants.agent import (
+    DEFAULT_AGENT_RETRY_INTERVAL_SECONDS,
+    DEFAULT_AGENT_TASK_TIMEOUT_SECONDS,
+    DEFAULT_AGENT_TOTAL_TIMEOUT_SECONDS,
+)
 from app.core.constants.knowledge import (
     DEFAULT_KNOWLEDGE_CHUNK_MAX_CHARS,
     DEFAULT_KNOWLEDGE_CHUNK_OVERLAP,
@@ -85,17 +90,17 @@ class Settings(BaseSettings):
     """
     单任务超时(秒)，需低于 Java 侧 read-timeout
     """
-    AGENT_TASK_TIMEOUT_SECONDS: int = 50
+    AGENT_TASK_TIMEOUT_SECONDS: int = DEFAULT_AGENT_TASK_TIMEOUT_SECONDS
 
     """
     单次编排总预算(秒)
     """
-    AGENT_TOTAL_TIMEOUT_SECONDS: int = 55
+    AGENT_TOTAL_TIMEOUT_SECONDS: int = DEFAULT_AGENT_TOTAL_TIMEOUT_SECONDS
 
     """
     可重试错误的重试间隔(秒)
     """
-    AGENT_RETRY_INTERVAL_SECONDS: float = 0.2
+    AGENT_RETRY_INTERVAL_SECONDS: float = DEFAULT_AGENT_RETRY_INTERVAL_SECONDS
 
     """
     短期上下文保留轮次

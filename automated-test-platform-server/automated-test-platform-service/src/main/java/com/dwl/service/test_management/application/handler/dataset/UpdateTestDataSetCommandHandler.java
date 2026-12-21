@@ -6,7 +6,6 @@ import com.dwl.common.util.json.JsonUtils;
 import com.dwl.model.domain.test_management.aggregate.TestDataSet;
 import com.dwl.model.domain.test_management.repository.TestDataSetRepository;
 import com.dwl.service.test_management.application.command.dataset.TestDataSetUpdateCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -27,11 +26,6 @@ import static com.dwl.common.constant.testmanagement.TestManagementConstant.DATA
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        更新测试数据集命令处理器
-        
-        流程：加载聚合根 -> 校验数据内容为 JSON 对象 -> 更新信息与数据 -> 仓储保存
-        """)
 public class UpdateTestDataSetCommandHandler {
 
     private final TestDataSetRepository testDataSetRepository;

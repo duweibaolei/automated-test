@@ -1,6 +1,5 @@
 package com.dwl.service.system.application.service.permission;
 
-
 import com.dwl.common.ddd.ApplicationService;
 import com.dwl.service.system.application.handler.permission.UserPermissionQueryHandler;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -29,9 +28,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class UserPermissionQueryService implements ApplicationService {
 
-
     private final UserPermissionQueryHandler userPermissionQueryHandler;
-
 
     /**
      * 查询用户拥有的全部有效权限编码

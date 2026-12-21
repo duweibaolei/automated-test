@@ -1,5 +1,6 @@
 package com.dwl.grpc.client.exception;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 
 import java.io.Serial;
@@ -13,6 +14,12 @@ import java.util.Objects;
  *
  * @Author ByDWL
  */
+@Schema(description = """
+        引擎业务失败异常
+        
+        引擎返回非 200 且非 501 的业务码时抛出（如凭证失败 401、仓库不可达 502），
+        与传输层失败的 {@link EngineUnavailableException} 和未实现的 {@link EngineNotImplementedException} 区分。
+        """)
 @Getter
 public class EngineCallFailedException extends RuntimeException {
     @Serial

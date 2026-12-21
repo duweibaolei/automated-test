@@ -17,7 +17,6 @@ import com.dwl.service.test_management.application.vo.testcase.TestCaseDetailVO;
 import com.dwl.service.test_management.application.vo.testcase.TestCaseVO;
 import com.dwl.service.test_management.application.vo.testcase.step.CaseStepVO;
 import com.dwl.service.test_management.application.vo.testcase.version.CaseVersionVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -32,11 +31,6 @@ import static com.dwl.common.constant.CommonConstant.UTILITY_CLASS_INSTANTIATION
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        测试用例装配器
-        
-        只做领域对象与出入参之间的字段映射，不含业务规则
-        """)
 public final class TestCaseVoAssembler {
 
     /**

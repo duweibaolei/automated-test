@@ -5,6 +5,8 @@
 -->
 
 <script lang="ts" setup>
+import {COLOR_PRIMARY} from '@/constants/theme'
+
 defineProps<StatCardItem>()
 </script>
 
@@ -12,7 +14,7 @@ defineProps<StatCardItem>()
   <a-card :bordered="false" class="stat-card">
     <div class="stat-card__head">
       <span class="stat-label">{{ label }}</span>
-      <span v-if="$slots.icon" :style="{color: accent || '#2563eb'}" class="stat-card__icon">
+      <span v-if="$slots.icon" :style="{color: accent || COLOR_PRIMARY}" class="stat-card__icon">
                 <slot name="icon"/>
             </span>
     </div>

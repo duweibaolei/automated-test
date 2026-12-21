@@ -8,7 +8,6 @@ import com.dwl.model.domain.test_management.service.CaseNoDomainService;
 import com.dwl.security.util.SecurityUtil;
 import com.dwl.service.test_management.application.assembler.TestCaseVoAssembler;
 import com.dwl.service.test_management.application.command.testcase.CreateTestCaseCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -25,11 +24,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        创建测试用例命令处理器
-        
-        流程：生成用例编号 -> 校验编号唯一 -> 聚合根工厂方法 -> 写入覆盖范围 -> 仓储保存业务规则位于聚合根内，Handler 只做编排，不直接操作 Mapper
-        """)
 public class CreateTestCaseCommandHandler {
 
     private final TestCaseRepository testCaseRepository;

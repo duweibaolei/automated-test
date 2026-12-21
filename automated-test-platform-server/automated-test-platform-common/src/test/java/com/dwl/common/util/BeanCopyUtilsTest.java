@@ -3,7 +3,6 @@ package com.dwl.common.util;
 import com.dwl.common.ddd.Entity;
 import com.dwl.common.dynamic.DynamicFieldSource;
 import com.dwl.common.vo.BaseVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.junit.jupiter.api.Test;
 
@@ -17,7 +16,6 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * @Author ByDWL
  */
-@Schema(description = "Bean 对象复制工具测试")
 class BeanCopyUtilsTest {
 
     /**

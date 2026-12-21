@@ -76,7 +76,6 @@ public class LinkNode extends Entity<Long> {
     @Schema(description = "断言规则")
     private String assertRule;
 
-
     /**
      * 工厂方法：创建链路节点
      *

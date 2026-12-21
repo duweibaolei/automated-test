@@ -13,7 +13,6 @@ import com.dwl.service.execution.application.assembler.TestTaskVoAssembler;
 import com.dwl.service.execution.application.query.TestTaskDetailQuery;
 import com.dwl.service.execution.application.vo.task.TaskCaseVO;
 import com.dwl.service.execution.application.vo.task.TestTaskDetailVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -33,11 +32,6 @@ import java.util.stream.Collectors;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        测试任务详情查询处理器
-        
-        CQRS 读操作，任务与用例关联分别读取；用例展示信息经执行域 Port 获取，不直接读测试管理域 Mapper
-        """)
 public class TestTaskDetailQueryHandler {
 
     private final TestTaskMapper testTaskMapper;

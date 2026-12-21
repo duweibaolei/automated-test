@@ -8,7 +8,6 @@ import com.dwl.common.util.StringUtils;
 import com.dwl.model.domain.test_management.aggregate.PageElement;
 import com.dwl.model.domain.test_management.repository.PageElementRepository;
 import com.dwl.service.test_management.application.command.element.PageElementCreateCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DuplicateKeyException;
@@ -25,11 +24,6 @@ import org.springframework.stereotype.Component;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        创建页面元素命令处理器
-        
-        流程：校验编码唯一 -> 聚合根工厂方法 -> 补齐备份定位与描述 -> 仓储保存。校验与保存放在独立事务中执行，唯一键冲突时只回滚本次写入，由本方法在事务之外翻译成业务异常
-        """)
 public class CreatePageElementCommandHandler {
 
     private final PageElementRepository pageElementRepository;

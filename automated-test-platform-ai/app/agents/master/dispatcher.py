@@ -19,16 +19,13 @@ from app.agents.contracts.outcome import SubTaskError, SubTaskOutcome
 from app.agents.contracts.plan import SubTask, TaskPlan
 from app.agents.master.task_runner import AsyncioTaskRunner, TaskRunner
 from app.agents.ports.sub_agent import SubAgentPort
-
-"""
-单个子任务允许的重试次数
-"""
-_MAX_RETRIES = 1
-
-"""
-触发重试所需的最小剩余预算(秒)，低于该值重试必然立即超时
-"""
-_MIN_RETRY_BUDGET_SECONDS = 0.1
+from app.core.constants.agent import (
+    DEFAULT_AGENT_MAX_RETRIES,
+    DEFAULT_AGENT_MIN_RETRY_BUDGET_SECONDS,
+    DEFAULT_AGENT_RETRY_INTERVAL_SECONDS,
+    DEFAULT_AGENT_TASK_TIMEOUT_SECONDS,
+    DEFAULT_AGENT_TOTAL_TIMEOUT_SECONDS,
+)
 
 
 class Dispatcher:
@@ -41,9 +38,9 @@ class Dispatcher:
         agents: Mapping[AgentType, SubAgentPort],
         runner: TaskRunner | None = None,
         clock: Callable[[], float] = time.monotonic,
-        task_timeout_seconds: float = 50.0,
-        total_timeout_seconds: float = 55.0,
-        retry_interval_seconds: float = 0.2,
+        task_timeout_seconds: float = DEFAULT_AGENT_TASK_TIMEOUT_SECONDS,
+        total_timeout_seconds: float = DEFAULT_AGENT_TOTAL_TIMEOUT_SECONDS,
+        retry_interval_seconds: float = DEFAULT_AGENT_RETRY_INTERVAL_SECONDS,
     ) -> None:
         """
         初始化调度器
@@ -142,7 +139,7 @@ class Dispatcher:
         attempts = 0
         while True:
             remaining = max(0.0, deadline - self._clock())
-            if remaining <= _MIN_RETRY_BUDGET_SECONDS:
+            if remaining <= DEFAULT_AGENT_MIN_RETRY_BUDGET_SECONDS:
                 return _failed(
                     task,
                     "subtask_timeout",
@@ -157,8 +154,8 @@ class Dispatcher:
                 retryable = _is_retryable(exc)
                 can_retry = (
                     retryable
-                    and attempts < _MAX_RETRIES
-                    and deadline - self._clock() - self._retry_interval_seconds > _MIN_RETRY_BUDGET_SECONDS
+                    and attempts < DEFAULT_AGENT_MAX_RETRIES
+                    and deadline - self._clock() - self._retry_interval_seconds > DEFAULT_AGENT_MIN_RETRY_BUDGET_SECONDS
                 )
                 if can_retry:
                     attempts += 1

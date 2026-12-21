@@ -7,7 +7,6 @@ import com.dwl.model.domain.quality.aggregate.DefectRecord;
 import com.dwl.model.domain.quality.repository.DefectRecordRepository;
 import com.dwl.security.util.SecurityUtil;
 import com.dwl.service.quality.application.command.CreateDefectCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -27,11 +26,6 @@ import static com.dwl.common.constant.quality.QualityConstant.INVALID_SEVERITY_M
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        录入缺陷命令处理器
-        
-        流程：校验严重等级 -> 生成缺陷编号 -> 以当前登录用户为录入人创建 open 缺陷
-        """)
 public class CreateDefectCommandHandler {
 
     private final DefectRecordRepository defectRecordRepository;

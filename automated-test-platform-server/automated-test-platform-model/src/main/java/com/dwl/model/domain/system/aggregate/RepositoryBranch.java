@@ -1,6 +1,5 @@
 package com.dwl.model.domain.system.aggregate;
 
-
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.dwl.common.ddd.AggregateRoot;
 import io.swagger.v3.oas.annotations.media.Schema;

@@ -6,7 +6,6 @@ import com.dwl.dao.test_management.mapper.tag.CaseTagRelationMapper;
 import com.dwl.model.domain.test_management.entity.CaseDataSetRelation;
 import com.dwl.model.domain.test_management.entity.CaseLinkRelation;
 import com.dwl.model.domain.test_management.entity.CaseTagRelation;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
@@ -20,11 +19,6 @@ import java.util.*;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        用例绑定关系存储
-        
-        负责用例与标签、链路、测试数据集关联关系的追加与解绑；已逻辑删除的关联通过复活原行避免唯一键冲突
-        """)
 @Repository
 @RequiredArgsConstructor
 public class TestCaseBindingStore {

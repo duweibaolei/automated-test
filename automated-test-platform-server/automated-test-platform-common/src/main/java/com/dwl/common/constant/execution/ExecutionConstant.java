@@ -1,24 +1,26 @@
 package com.dwl.common.constant.execution;
 
+import com.dwl.common.enums.SourceType;
+import com.dwl.common.enums.execution.DebugSessionStatus;
 import com.dwl.common.enums.execution.ExecutionTaskStatus;
-import io.swagger.v3.oas.annotations.media.Schema;
+import com.dwl.common.enums.execution.artifact.ArtifactFileType;
+import com.dwl.common.enums.execution.artifact.ArtifactKind;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import static com.dwl.common.constant.CommonConstant.CONSTANT_CLASS_INSTANTIATION_MESSAGE;
 
 /**
  * 执行管控常量
  * <p>
- * 统一维护任务状态分组、编号前缀、消息契约和节点运行态固定键。
+ * 统一维护任务状态分组、编号前缀、消息契约、节点运行态固定键、调试会话、产物存储与历史公开令牌固定值。
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        执行管控常量
-        
-        统一维护任务与执行记录的状态分组、编号前缀和执行上下文固定键。
-        """)
 public final class ExecutionConstant {
 
     /**
@@ -29,18 +31,6 @@ public final class ExecutionConstant {
      * 内置基础 URL 变量键
      */
     public static final String BASE_URL_KEY = "baseUrl";
-    /**
-     * 数据集告警：一个用例关联了多个数据集
-     */
-    public static final String WARNING_MULTIPLE_DATA_SETS = "multiple_data_sets";
-    /**
-     * 数据集告警：用例关联的数据集不存在
-     */
-    public static final String WARNING_DATA_SET_MISSING = "data_set_missing";
-    /**
-     * 数据集告警：数据集内容不是合法 JSON
-     */
-    public static final String WARNING_DATA_SET_INVALID_JSON = "data_set_invalid_json";
     /**
      * 允许受理结果的执行记录状态
      */
@@ -80,34 +70,6 @@ public final class ExecutionConstant {
      * 当前执行指令消息契约版本
      */
     public static final int CURRENT_SCHEMA_VERSION = 2;
-    /**
-     * 用例环境回退告警
-     */
-    public static final String WARNING_CASE_ENV_FALLBACK = "case_env_fallback";
-    /**
-     * 节点运行态字段：在飞任务数
-     */
-    public static final String RUNTIME_FIELD_IN_FLIGHT = "inFlight";
-    /**
-     * 节点运行态字段：最大并发
-     */
-    public static final String RUNTIME_FIELD_MAX_CONCURRENT = "maxConcurrent";
-    /**
-     * 节点运行态字段：浏览器类型
-     */
-    public static final String RUNTIME_FIELD_BROWSER_TYPE = "browserType";
-    /**
-     * 节点运行态字段：上报事件
-     */
-    public static final String RUNTIME_FIELD_EVENT = "event";
-    /**
-     * 节点运行态字段：节点上报时间
-     */
-    public static final String RUNTIME_FIELD_REPORTED_AT = "reportedAt";
-    /**
-     * 节点运行态字段：服务端受理时间
-     */
-    public static final String RUNTIME_FIELD_ACCEPTED_AT = "acceptedAt";
     /**
      * 任务状态并发冲突提示
      */
@@ -160,6 +122,106 @@ public final class ExecutionConstant {
      * 执行产物内容为空提示
      */
     public static final String ARTIFACT_CONTENT_EMPTY_MESSAGE = "产物内容为空";
+    /**
+     * 任务允许的触发来源
+     */
+    public static final Set<String> TASK_TRIGGER_SOURCES = Set.of(
+            SourceType.AUTO.getCode(), SourceType.MANUAL.getCode(), SourceType.SCHEDULED.getCode());
+    /**
+     * 可取消的任务状态
+     */
+    public static final Set<String> TASK_CANCELLABLE_STATUSES = Set.of(
+            ExecutionTaskStatus.PENDING.getCode(),
+            ExecutionTaskStatus.RUNNING.getCode(),
+            ExecutionTaskStatus.PAUSED.getCode());
+    /**
+     * 可重跑的任务状态
+     */
+    public static final Set<String> TASK_RERUNNABLE_STATUSES = Set.of(
+            ExecutionTaskStatus.COMPLETED.getCode(),
+            ExecutionTaskStatus.FAILED.getCode());
+    /**
+     * 调试会话当前步骤截图最大长度（字符，Base64 为 ASCII 故与字节数一致）
+     */
+    public static final int DEBUG_MAX_SCREENSHOT_LENGTH = 2 * 1024 * 1024;
+    /**
+     * 调试会话终态集合
+     */
+    public static final Set<String> DEBUG_SESSION_TERMINAL_STATUSES = Set.of(
+            DebugSessionStatus.COMPLETED.getCode(),
+            DebugSessionStatus.STOPPED.getCode(),
+            DebugSessionStatus.FAILED.getCode(),
+            DebugSessionStatus.EXPIRED.getCode());
+    /**
+     * 调试会话暂停无操作超时秒数
+     */
+    public static final int DEBUG_PAUSED_TIMEOUT_SECONDS = 120;
+    /**
+     * 调试会话运行失联超时秒数
+     */
+    public static final int DEBUG_LOST_TIMEOUT_SECONDS = 90;
+    /**
+     * 调试会话硬上限分钟数
+     */
+    public static final int DEBUG_HARD_TIMEOUT_MINUTES = 30;
+    /**
+     * 调试指令的重试序号固定为首次
+     */
+    public static final int DEBUG_RETRY_INDEX = 0;
+    /**
+     * 执行日志默认返回条数
+     */
+    public static final int EXECUTION_LOG_DEFAULT_LIMIT = 200;
+    /**
+     * 执行日志单次最大返回条数
+     */
+    public static final int EXECUTION_LOG_MAX_LIMIT = 1000;
+    /**
+     * 执行节点负载百分比上限
+     */
+    public static final int NODE_MAX_LOAD_PERCENT = 100;
+    /**
+     * 心跳并发滞后告警阈值：数据库在飞数 - 心跳上报 inFlight 超过该值即告警
+     */
+    public static final int IN_FLIGHT_LAG_ALERT_THRESHOLD = 1;
+    /**
+     * 执行产物类型到允许扩展名的映射
+     */
+    public static final Map<String, Set<String>> ARTIFACT_KIND_EXTENSIONS = Map.of(
+            ArtifactKind.SCREENSHOT.getCode(),
+            Arrays.stream(ArtifactFileType.values())
+                    .filter(type -> type.getArtifactKind() == ArtifactKind.SCREENSHOT)
+                    .map(ArtifactFileType::getCode)
+                    .collect(Collectors.toUnmodifiableSet()),
+            ArtifactKind.VIDEO.getCode(),
+            Arrays.stream(ArtifactFileType.values())
+                    .filter(type -> type.getArtifactKind() == ArtifactKind.VIDEO)
+                    .map(ArtifactFileType::getCode)
+                    .collect(Collectors.toUnmodifiableSet()));
+    /**
+     * 执行产物扩展名到内容类型的映射
+     */
+    public static final Map<String, String> ARTIFACT_CONTENT_TYPES = Arrays.stream(ArtifactFileType.values())
+            .collect(Collectors.toUnmodifiableMap(ArtifactFileType::getCode, ArtifactFileType::getContentType));
+    /**
+     * 执行产物默认内容类型
+     */
+    public static final String ARTIFACT_DEFAULT_CONTENT_TYPE = "application/octet-stream";
+    /**
+     * 执行结果失败摘要最大长度，与失败记录字段长度一致
+     */
+    public static final int EXECUTION_ERROR_SUMMARY_MAX_LENGTH = 1000;
+    /**
+     * 产物存储键白名单：UUID + 允许的扩展名
+     */
+    public static final String ARTIFACT_STORAGE_KEY_REGEX = "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}"
+            + "-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\\.(png|jpg|jpeg|webp|mp4|webm)$";
+    /**
+     * 历史公开的节点上传令牌默认值
+     * <p>
+     * 仅用于拒绝该取值，不得再作为未配置时的兜底
+     */
+    public static final String LEGACY_PUBLIC_NODE_TOKEN = "atp-exec-node-dev";
 
     private ExecutionConstant() {
         throw new UnsupportedOperationException(CONSTANT_CLASS_INSTANTIATION_MESSAGE);

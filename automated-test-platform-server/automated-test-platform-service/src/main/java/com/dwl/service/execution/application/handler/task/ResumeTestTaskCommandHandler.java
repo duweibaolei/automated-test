@@ -8,7 +8,6 @@ import com.dwl.model.domain.execution.repository.TestTaskRepository;
 import com.dwl.service.execution.application.command.lifecycle.ResumeTestTaskCommand;
 import com.dwl.service.execution.application.service.dispatch.TaskExecutionDispatcher;
 import com.dwl.service.execution.application.service.task.TestTaskProgressAggregator;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -30,11 +29,6 @@ import static com.dwl.common.constant.execution.ExecutionConstant.TASK_STATUS_CO
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        恢复测试任务命令处理器
-        
-        仅 paused 可恢复；恢复后先聚合一次任务进度 (回收暂停期间回传的结果)，再按剩余并发额度补派发未派发的执行记录
-        """)
 public class ResumeTestTaskCommandHandler {
 
     private final TestTaskRepository testTaskRepository;

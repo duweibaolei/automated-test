@@ -1,9 +1,7 @@
 package com.dwl.dao.system.mapper.envvariable;
 
-
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.dwl.model.domain.system.aggregate.EnvVariable;
-import io.swagger.v3.oas.annotations.media.Schema;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
@@ -20,12 +18,6 @@ import java.util.List;
  * @Author ByDWL
  */
 @Mapper
-@Schema(description = """
-        环境变量 Mapper 接口
-        
-        唯一键 uk_env_key 不含 is_delete，已逻辑删除的变量仍占用（环境、变量键）
-        重新创建同名变量时必须复活原行，不能直接插入
-        """)
 public interface EnvVariableMapper extends BaseMapper<EnvVariable> {
 
     /**

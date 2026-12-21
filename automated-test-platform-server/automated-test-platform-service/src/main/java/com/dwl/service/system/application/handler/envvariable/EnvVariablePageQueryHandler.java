@@ -8,7 +8,6 @@ import com.dwl.dao.system.mapper.envvariable.EnvVariableMapper;
 import com.dwl.model.domain.system.aggregate.EnvVariable;
 import com.dwl.service.system.application.query.envvariable.EnvVariablePageQuery;
 import com.dwl.service.system.application.vo.envvariable.EnvVariableVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -22,11 +21,6 @@ import java.util.Objects;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        环境变量分页查询处理器
-        
-        CQRS 读操作，直接查库组装 VO; 敏感变量的值统一脱敏为 ******
-        """)
 @Slf4j
 @Component
 @RequiredArgsConstructor

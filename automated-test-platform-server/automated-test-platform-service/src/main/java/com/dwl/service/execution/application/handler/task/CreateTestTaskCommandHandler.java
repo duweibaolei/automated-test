@@ -11,7 +11,6 @@ import com.dwl.model.domain.execution.repository.TestTaskRepository;
 import com.dwl.security.util.SecurityUtil;
 import com.dwl.service.execution.application.command.task.CreateTestTaskCommand;
 import com.dwl.service.test_management.application.service.testcase.support.TestCaseNoCollisionRetry;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -34,11 +33,6 @@ import static com.dwl.common.constant.execution.ExecutionConstant.TASK_NO_CONFLI
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        创建测试任务命令处理器
-        
-        流程：用例去重与存在性校验 -> 编号冲突重试 -> 聚合根工厂方法 -> 绑定用例 -> 仓储保存。取号与保存放在独立事务中执行，唯一键冲突上抛给事务外的重试器，每次尝试重新取号；业务规则位于聚合根内，Handler 只做编排，不直接操作 Mapper；创建不触发执行
-        """)
 public class CreateTestTaskCommandHandler {
 
     private final TestTaskRepository testTaskRepository;

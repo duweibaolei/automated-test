@@ -5,7 +5,6 @@ import com.dwl.model.domain.quality.port.DailyQualitySnapshot;
 import com.dwl.model.domain.quality.port.ReportSourcePort;
 import com.dwl.model.domain.quality.repository.QualityDailyStatsRepository;
 import com.dwl.service.quality.application.support.PassRateCalculator;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -30,11 +29,6 @@ import static com.dwl.common.constant.quality.QualityConstant.UNSPECIFIED_ENV_ID
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        质量日统计刷新命令处理器
-        
-        按任务结束时间归日重算当日快照，按「环境 + 浏览器」维度逐条覆盖，保证重复触发的幂等；某维度当日无任何执行记录与缺陷变动时跳过该维度
-        """)
 public class RefreshDailyQualityStatsCommandHandler {
 
     private final QualityDailyStatsRepository qualityDailyStatsRepository;

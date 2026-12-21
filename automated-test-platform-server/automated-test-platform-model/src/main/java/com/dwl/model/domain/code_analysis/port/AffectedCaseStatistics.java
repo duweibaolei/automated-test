@@ -32,24 +32,28 @@ public class AffectedCaseStatistics implements Serializable {
     /**
      * 受影响用例总数
      */
+    @Schema(description = "受影响用例总数")
     @Builder.Default
     private int total = 0;
 
     /**
      * 待处理数量
      */
+    @Schema(description = "待处理数量")
     @Builder.Default
     private int pending = 0;
 
     /**
      * 需更新数量
      */
+    @Schema(description = "需更新数量")
     @Builder.Default
     private int needUpdate = 0;
 
     /**
      * 需新增数量
      */
+    @Schema(description = "需新增数量")
     @Builder.Default
     private int needNew = 0;
 }

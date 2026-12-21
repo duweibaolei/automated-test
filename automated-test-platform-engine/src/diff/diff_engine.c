@@ -22,6 +22,7 @@
 
 #include "common/engine_status.h"
 #include "common/engine_messages.h"
+#include "common/engine_constants.h"
 
 #if defined(ATP_HAVE_LIBGIT2)
 
@@ -147,7 +148,7 @@ DiffResult diff_engine_compute_cancelable(
 
     end_revision = (end_commit != NULL && end_commit[0] != '\0')
                        ? end_commit
-                       : ((branch != NULL && branch[0] != '\0') ? branch : "HEAD");
+                       : ((branch != NULL && branch[0] != '\0') ? branch : ATP_GIT_REF_HEAD);
 
     diff_context_init(&context);
     memset(&repo_session, 0, sizeof(repo_session));

@@ -35,66 +35,79 @@ public class TaskCompletedEvent extends DomainEvent {
     /**
      * 任务 ID
      */
+    @Schema(description = "任务 ID")
     private final Long taskId;
 
     /**
      * 任务编号
      */
+    @Schema(description = "任务编号")
     private final String taskNo;
 
     /**
      * 任务名称
      */
+    @Schema(description = "任务名称")
     private final String taskName;
 
     /**
      * 任务终态：completed
      */
+    @Schema(description = "任务终态")
     private final String status;
 
     /**
      * 总用例数
      */
+    @Schema(description = "总用例数")
     private final Integer totalCount;
 
     /**
      * 通过数
      */
+    @Schema(description = "通过数")
     private final Integer passCount;
 
     /**
      * 失败数
      */
+    @Schema(description = "失败数")
     private final Integer failCount;
 
     /**
      * 跳过数
      */
+    @Schema(description = "跳过数")
     private final Integer skipCount;
 
     /**
      * 开始时间
      */
+    @Schema(description = "开始时间")
     private final LocalDateTime startTime;
 
     /**
      * 结束时间
      */
+    @Schema(description = "结束时间")
     private final LocalDateTime endTime;
 
     /**
      * 执行耗时 (毫秒)
      */
+    @Schema(description = "执行耗时（毫秒）")
     private final Long durationMs;
 
     /**
      * 执行次数，同一任务重跑时递增
      */
+    @Schema(description = "执行次数")
     private final Integer attemptNo;
 
     /**
      * 完成时间
      */
+    @Schema(description = "完成时间")
     private final LocalDateTime completedAt;
 
     /**

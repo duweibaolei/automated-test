@@ -21,7 +21,7 @@ import java.util.Objects;
  * 执行节点弹性伸缩配置
  * <p>
  * 单行配置 (主键固定为 1)，只维护最小/最大实例数；实例数需满足
- * 0 &lt；= 最小 &lt；= 最大 &lt；= 100
+ * 0 <= 最小 <= 最大 <= 100
  *
  * @Author ByDWL
  */
@@ -34,7 +34,7 @@ import java.util.Objects;
         执行节点弹性伸缩配置
         
         单行配置 (主键固定为 1)，只维护最小/最大实例数；实例数需满足
-        0 &lt；= 最小 &lt；= 最大 &lt；= 100
+        0 <= 最小 <= 最大 <= 100
         """)
 public class ExecScalingConfig implements Serializable {
     @Serial
@@ -84,7 +84,7 @@ public class ExecScalingConfig implements Serializable {
     /**
      * 更新实例数配置
      * <p>
-     * 校验 0 &lt；= 最小 &lt；= 最大 &lt；= 100，非法参数抛 400
+     * 校验 0 <= 最小 <= 最大 <= 100，非法参数抛 400
      *
      * @param minInstances 最小实例数
      * @param maxInstances 最大实例数

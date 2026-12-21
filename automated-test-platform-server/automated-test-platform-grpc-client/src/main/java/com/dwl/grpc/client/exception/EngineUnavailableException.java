@@ -2,6 +2,7 @@ package com.dwl.grpc.client.exception;
 
 import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serial;
 
@@ -13,6 +14,13 @@ import java.io.Serial;
  *
  * @Author ByDWL
  */
+@Schema(description = """
+        引擎不可用异常
+        
+        
+        gRPC 调用失败（连接失败 / 超时 / 非 OK 状态）时抛出，
+        上层据此决定降级到本地启发式实现还是向上传递。
+        """)
 public class EngineUnavailableException extends RuntimeException {
     @Serial
     private static final long serialVersionUID = 1L;

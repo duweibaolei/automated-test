@@ -13,7 +13,6 @@ import com.dwl.model.domain.execution.port.environment.ExecutionEnvironmentPort;
 import com.dwl.model.domain.execution.port.testcase.ExecutableCasePort;
 import com.dwl.model.domain.execution.repository.TaskExecutionRepository;
 import com.dwl.service.execution.application.service.node.ExecNodeSelector;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -38,17 +37,7 @@ import static com.dwl.common.constant.execution.ExecutionConstant.*;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        执行派发准备器
-        
-        在任务行锁之外完成节点选点、用例与环境上下文读取，输出可直接认领的派发计划；用例缺失与环境不可用的抛错延后到加锁校验阶段，加锁事务内只做状态校验、校验报错与逐条条件认领
-        """)
 public class ExecutionDispatchPlanner {
-
-    /**
-     * 心跳并发滞后告警阈值：数据库在飞数 - 心跳上报 inFlight 超过该值即告警
-     */
-    private static final int IN_FLIGHT_LAG_ALERT_THRESHOLD = 1;
 
     private final TaskExecutionRepository taskExecutionRepository;
     private final ExecutableCasePort executableCasePort;

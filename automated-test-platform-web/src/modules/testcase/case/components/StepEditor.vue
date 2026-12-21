@@ -4,6 +4,8 @@
   @Author ByDWL
 -->
 <script lang="ts" setup>
+import {ACTION_TYPE} from '@/constants/testcase'
+
 defineProps<{
   // 可选元素
   elementOptions: SelectOption<Id>[]
@@ -33,7 +35,7 @@ function addStep(): void {
       id: `new-${Date.now()}-${steps.value.length}`,
       stepOrder: steps.value.length + 1,
       elementId: undefined,
-      actionType: 'click',
+      actionType: ACTION_TYPE.CLICK,
       actionValue: '',
       assertType: undefined,
       assertValue: '',

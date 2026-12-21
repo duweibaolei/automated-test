@@ -5,6 +5,7 @@ import com.dwl.common.audit.AuditLog;
 import com.dwl.common.audit.AuditTargetId;
 import com.dwl.common.constant.system.PermissionConstant;
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.enums.action.ActionOperation;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.service.test_management.application.command.testcase.step.CreateCaseStepCommand;
 import com.dwl.service.test_management.application.command.testcase.step.DeleteCaseStepCommand;
@@ -33,8 +34,6 @@ import tools.jackson.databind.node.ObjectNode;
 
 import java.util.Objects;
 import java.util.Set;
-
-import static com.dwl.common.constant.common.ActionConstant.*;
 
 /**
  * 测试用例步骤与版本动作提供器
@@ -77,7 +76,8 @@ public class TestCaseStepActionProvider implements ApiActionProvider {
             @AuditTargetId @RequestParam Long caseId,
             @AuditActionParam @RequestParam String operation,
             JsonNode payload) {
-        return switch (operation) {
+        ActionOperation action = ActionOperation.fromCode(operation);
+        return switch (Objects.requireNonNull(action)) {
             case CREATE -> {
                 CreateCaseStepCommand command = convert(payload, CreateCaseStepCommand.class, caseId);
                 yield String.valueOf(testCaseStepService.createStep(command));

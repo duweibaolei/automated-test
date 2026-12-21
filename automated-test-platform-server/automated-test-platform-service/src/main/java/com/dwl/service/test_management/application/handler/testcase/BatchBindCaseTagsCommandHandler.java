@@ -5,7 +5,6 @@ import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.test_management.repository.CaseTagRepository;
 import com.dwl.model.domain.test_management.repository.TestCaseRepository;
 import com.dwl.service.test_management.application.command.testcase.tag.BatchBindCaseTagsCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -29,11 +28,6 @@ import static com.dwl.common.constant.testmanagement.TestManagementConstant.TAG_
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        批量绑定用例标签命令处理器
-        
-        流程：用例与标签去重 -> 校验标签存在 -> 校验用例存在 -> 逐用例追加绑定 (幂等)；任一用例或标签不存在时整批回滚
-        """)
 public class BatchBindCaseTagsCommandHandler {
 
     private final TestCaseRepository testCaseRepository;

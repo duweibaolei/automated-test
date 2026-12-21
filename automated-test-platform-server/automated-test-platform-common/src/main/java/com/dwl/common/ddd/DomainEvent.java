@@ -1,7 +1,6 @@
 package com.dwl.common.ddd;
 
 import com.dwl.common.util.StringUtils;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.ToString;
 
@@ -20,29 +19,20 @@ import java.util.UUID;
  */
 @Data
 @ToString
-@Schema(description = """
-        DDD 领域事件基类
-        
-        领域事件含义是领域中有业务意义的事情，在聚合根的业务方法中产生，应用层在保存聚合根后发布，
-        下游限界上下文进行异步消费。
-        """)
 public abstract class DomainEvent implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
     /**
      * 事件的唯一标识
      */
-    @Schema(description = "事件的唯一标识")
     private final String eventId;
     /**
      * 事件的发生时间
      */
-    @Schema(description = "事件的发生时间")
     private final LocalDateTime occurredAt;
     /**
      * 时间类型（默认取类名）
      */
-    @Schema(description = "时间类型（默认取类名）")
     private final String eventType;
 
     /**

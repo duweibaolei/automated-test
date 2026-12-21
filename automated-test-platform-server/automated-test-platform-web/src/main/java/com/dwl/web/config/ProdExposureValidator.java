@@ -6,8 +6,9 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
 import java.util.Locale;
+
+import static com.dwl.common.constant.system.SecurityConstant.PROD_FORBIDDEN_ACTUATOR_ENDPOINTS;
 
 /**
  * 生产环境暴露面校验器
@@ -23,11 +24,6 @@ import java.util.Locale;
 public class ProdExposureValidator {
 
     /**
-     * 生产环境不得暴露的 Actuator 端点
-     */
-    private static final List<String> FORBIDDEN_ACTUATOR_ENDPOINTS = List.of("metrics", "prometheus");
-
-    /**
      * 环境配置，读取覆盖后的最终值
      */
     private final Environment environment;
@@ -37,17 +33,17 @@ public class ProdExposureValidator {
      */
     @PostConstruct
     void validateProductionExposure() {
-        if (Boolean.TRUE.equals(environment.getProperty(
-                "springdoc.api-docs.enabled", Boolean.class, Boolean.TRUE))) {
+        if (environment.getProperty(
+                "springdoc.api-docs.enabled", Boolean.class, Boolean.TRUE)) {
             throw new IllegalStateException("prod 环境必须关闭 springdoc.api-docs.enabled，避免匿名读取接口文档");
         }
-        if (Boolean.TRUE.equals(environment.getProperty(
-                "springdoc.swagger-ui.enabled", Boolean.class, Boolean.TRUE))) {
+        if (environment.getProperty(
+                "springdoc.swagger-ui.enabled", Boolean.class, Boolean.TRUE)) {
             throw new IllegalStateException("prod 环境必须关闭 springdoc.swagger-ui.enabled");
         }
         String exposure = environment.getProperty("management.endpoints.web.exposure.include", "");
         String normalizedExposure = exposure.toLowerCase(Locale.ROOT);
-        for (String endpoint : FORBIDDEN_ACTUATOR_ENDPOINTS) {
+        for (String endpoint : PROD_FORBIDDEN_ACTUATOR_ENDPOINTS) {
             if (normalizedExposure.contains(endpoint)) {
                 throw new IllegalStateException("prod 环境不得暴露 Actuator 端点 " + endpoint);
             }

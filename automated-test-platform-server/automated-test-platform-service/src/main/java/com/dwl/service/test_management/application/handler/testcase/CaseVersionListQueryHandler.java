@@ -10,7 +10,6 @@ import com.dwl.model.domain.test_management.entity.CaseVersion;
 import com.dwl.service.test_management.application.assembler.TestCaseVoAssembler;
 import com.dwl.service.test_management.application.query.CaseVersionListQuery;
 import com.dwl.service.test_management.application.vo.testcase.version.CaseVersionVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -28,11 +27,6 @@ import java.util.Objects;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        用例版本列表查询处理器
-        
-        CQRS 读操作，按版本号倒序返回历史版本，并用用例当前版本标记 isCurrent
-        """)
 public class CaseVersionListQueryHandler {
 
     private final TestCaseMapper testCaseMapper;

@@ -27,20 +27,24 @@ public class KnowledgeChunkSnippetRow implements Serializable {
     /**
      * 切片 ID
      */
+    @Schema(description = "切片 ID")
     private Long chunkId;
 
     /**
      * 文档 ID
      */
+    @Schema(description = "文档 ID")
     private Long docId;
 
     /**
      * 切片正文
      */
+    @Schema(description = "切片正文")
     private String content;
 
     /**
      * 文档标题
      */
+    @Schema(description = "文档标题")
     private String documentTitle;
 }

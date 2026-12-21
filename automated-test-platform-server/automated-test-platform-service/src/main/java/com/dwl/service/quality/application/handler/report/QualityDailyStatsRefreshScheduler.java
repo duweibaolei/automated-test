@@ -1,6 +1,5 @@
 package com.dwl.service.quality.application.handler.report;
 
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -19,11 +18,6 @@ import java.time.LocalDate;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        质量日统计刷新调度器
-        
-        每日凌晨重算前一日快照，兜住「只有缺陷新增/解决、没有报告生成」的日期；报告生成时也会实时刷新当日快照，两处共用同一覆盖重算逻辑
-        """)
 public class QualityDailyStatsRefreshScheduler {
 
     private final RefreshDailyQualityStatsCommandHandler refreshDailyQualityStatsCommandHandler;

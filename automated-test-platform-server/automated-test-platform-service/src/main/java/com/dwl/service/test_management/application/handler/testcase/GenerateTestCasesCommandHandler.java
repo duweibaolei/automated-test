@@ -19,12 +19,14 @@ import com.dwl.service.test_management.application.service.GeneratedTestCaseWrit
 import com.dwl.service.test_management.application.vo.testcase.generation.GeneratedStepVO;
 import com.dwl.service.test_management.application.vo.testcase.generation.GeneratedTestCaseVO;
 import com.dwl.service.test_management.application.vo.testcase.generation.TestCaseGenerationVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
+
+import static com.dwl.common.constant.testmanagement.TestManagementConstant.GENERATE_CASE_DEFAULT_MAX_CASES;
+import static com.dwl.common.constant.testmanagement.TestManagementConstant.GENERATE_CASE_HARD_MAX_CASES;
 
 /**
  * AI 用例生成命令处理器
@@ -38,24 +40,7 @@ import java.util.*;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        AI 用例生成命令处理器
-        
-        手工触发的独立命令，不在变更分析主链路内。预览调用 AI 并返回草稿与同名标记；确认只落库预览草稿，不重复调用 AI。AI 不可达或返回体非法时抛出明确业务错误，不落库、不伪造用例
-        """)
 public class GenerateTestCasesCommandHandler {
-
-    /**
-     * 默认生成数量
-     *
-     */
-    private static final int DEFAULT_MAX_CASES = 5;
-
-    /**
-     * 生成数量硬上限
-     *
-     */
-    private static final int HARD_MAX_CASES = 10;
 
     private final AiCaseGenerationPort aiCaseGenerationPort;
     private final TestCaseRepository testCaseRepository;
@@ -218,8 +203,8 @@ public class GenerateTestCasesCommandHandler {
      * @return 实际上限
      */
     private int resolveLimit(Integer maxCases) {
-        int requested = Objects.isNull(maxCases) ? DEFAULT_MAX_CASES : maxCases;
-        return Math.max(1, Math.min(requested, HARD_MAX_CASES));
+        int requested = Objects.isNull(maxCases) ? GENERATE_CASE_DEFAULT_MAX_CASES : maxCases;
+        return Math.clamp(requested, 1, GENERATE_CASE_HARD_MAX_CASES);
     }
 
     /**

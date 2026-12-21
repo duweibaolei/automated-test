@@ -12,6 +12,7 @@ from app.agents.contracts.enums.run_status import RunStatus
 from app.agents.contracts.outcome import SubTaskError
 from app.agents.contracts.plan import TaskPlan
 from app.agents.contracts.result import AgentRunResult
+from app.core.constants.prompts import RUN_ID_PREFIX
 from app.utils.timing import elapsed_ms
 
 
@@ -22,7 +23,7 @@ def generate_run_id() -> str:
     返回：
         str: run_ 前缀的 36 位 ID
     """
-    return f"run_{uuid.uuid4().hex}"
+    return f"{RUN_ID_PREFIX}{uuid.uuid4().hex}"
 
 
 def plan_changed_files(plan: TaskPlan) -> list[str]:

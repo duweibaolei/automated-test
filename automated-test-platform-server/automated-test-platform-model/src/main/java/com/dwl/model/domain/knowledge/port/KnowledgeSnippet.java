@@ -13,6 +13,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * @Author ByDWL
  */
 @Schema(description = "知识检索命中片段")
-public record KnowledgeSnippet(Long chunkId, Long documentId, String documentTitle,
-                               String content, double score) {
+public record KnowledgeSnippet(
+        @Schema(description = "切片 ID") Long chunkId,
+        @Schema(description = "文档 ID") Long documentId,
+        @Schema(description = "文档标题") String documentTitle,
+        @Schema(description = "切片正文") String content,
+        @Schema(description = "余弦相似度") double score
+) {
 }

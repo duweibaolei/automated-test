@@ -7,7 +7,7 @@ import type {TableColumnsType} from 'ant-design-vue'
 import type {AssertType} from '@/modules/testcase/shared/types'
 import type {Id, SelectOption, StatCardItem} from '@/types/common'
 import {ASSERT_TYPE_META} from '@/utils/status'
-import {ASSERT_RESULT, TASK_STATUS} from '@/constants/status'
+import {ASSERT_RESULT, LOG_FILTER, TASK_STATUS} from '@/constants/status'
 import {DEFAULT_BROWSER_TYPE, TASK_CASE_SCOPE} from '@/constants/task'
 import type {
     ExecutionStepResult,
@@ -35,8 +35,8 @@ export const TASK_FILTER_OPTIONS: SelectOption<TaskFilter>[] = [
 // 步骤结果筛选选项
 export const LOG_FILTER_OPTIONS: SelectOption<LogFilter>[] = [
     {label: '全部', value: FILTER_ALL_VALUE},
-    {label: '通过', value: 'pass'},
-    {label: '失败', value: 'fail'},
+    {label: '通过', value: LOG_FILTER.PASS},
+    {label: '失败', value: LOG_FILTER.FAIL},
 ]
 
 // 任务进度条状态
@@ -130,9 +130,9 @@ export function createTaskForm(envOptions: SelectOption<Id>[], cronPresets: Sele
 
 // 默认用例选择已移除：新建任务不预勾选用例，由提交校验「请至少选择一条用例」拦截空选
 const TASK_CASE_SCOPE_OPTIONS: SelectOption<TaskFormState['caseScope']>[] = [
-    {label: '按用例集', value: 'case_set'},
-    {label: '按业务模块', value: 'module'},
-    {label: '按业务链路', value: 'link'},
+    {label: '按用例集', value: TASK_CASE_SCOPE.CASE_SET},
+    {label: '按业务模块', value: TASK_CASE_SCOPE.MODULE},
+    {label: '按业务链路', value: TASK_CASE_SCOPE.LINK},
 ]
 
 // 创建与编辑任务字段；原弹窗仅显示必填星号，提交校验仍由父流程负责

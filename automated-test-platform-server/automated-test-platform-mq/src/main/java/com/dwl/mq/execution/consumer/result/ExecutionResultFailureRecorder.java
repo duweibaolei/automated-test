@@ -12,6 +12,7 @@ import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.LongAdder;
 
+import static com.dwl.common.constant.execution.ExecutionConstant.EXECUTION_ERROR_SUMMARY_MAX_LENGTH;
 import static com.dwl.common.util.text.TextUtils.nullToEmpty;
 import static com.dwl.common.util.text.TextUtils.trimAndTruncate;
 
@@ -28,11 +29,6 @@ import static com.dwl.common.util.text.TextUtils.trimAndTruncate;
 @Component
 @RequiredArgsConstructor
 public class ExecutionResultFailureRecorder {
-
-    /**
-     * 失败摘要最大长度，与失败记录字段长度一致
-     */
-    private static final int MAX_ERROR_SUMMARY_LENGTH = 1000;
 
     /**
      * 各失败类型的累计条数
@@ -55,7 +51,7 @@ public class ExecutionResultFailureRecorder {
         counters.computeIfAbsent(type, key -> new LongAdder()).increment();
         String errorClass = Objects.isNull(cause) ? "" : cause.getClass().getName();
         String errorSummary = trimAndTruncate(nullToEmpty(Objects.isNull(cause) ? null : cause.getMessage()),
-                MAX_ERROR_SUMMARY_LENGTH);
+                EXECUTION_ERROR_SUMMARY_MAX_LENGTH);
         if (Objects.isNull(cause)) {
             log.error("执行结果消息进入死信：type={}，executionId={}，eventId={}，attempt={}，errorClass={}",
                     type, executionId, eventId, attempt, errorClass);

@@ -4,7 +4,7 @@
  * @Author ByDWL
  */
 import {NUMERIC_FLAG_TRUE} from '@/constants/backend'
-import {LOCATOR_VALUE_MAX_LENGTH} from '@/constants/testcase'
+import {LOCATOR_TYPE, LOCATOR_VALUE_MAX_LENGTH} from '@/constants/testcase'
 import type {EnableStatus} from '../../../types/common'
 import {ENABLE_STATUS_OPTIONS} from '../shared/config'
 import type {LocatorType, PageElement} from '../shared/types'
@@ -28,7 +28,7 @@ export function createElementForm(): ElementFormState {
         elementCode: '',
         elementName: '',
         pageName: '',
-        locatorType: 'data-testid',
+        locatorType: LOCATOR_TYPE.DATA_TESTID,
         locatorValue: '',
         backupLocatorType: undefined,
         backupLocatorValue: '',
@@ -51,11 +51,11 @@ export const ELEMENT_LIBRARY_COLUMNS: TableColumnsType<PageElement> = [
 
 // 主定位类型选项
 export const LOCATOR_TYPE_OPTIONS: SelectOption<LocatorType>[] = [
-    {label: 'data-testid 属性', value: 'data-testid'},
-    {label: 'CSS', value: 'css'},
-    {label: 'XPath', value: 'xpath'},
-    {label: 'ID', value: 'id'},
-    {label: 'name 属性', value: 'name'},
+    {label: 'data-testid 属性', value: LOCATOR_TYPE.DATA_TESTID},
+    {label: 'CSS', value: LOCATOR_TYPE.CSS},
+    {label: 'XPath', value: LOCATOR_TYPE.XPATH},
+    {label: 'ID', value: LOCATOR_TYPE.ID},
+    {label: 'name 属性', value: LOCATOR_TYPE.NAME},
 ]
 
 // 校验定位值格式，与后端 LocatorFormatPolicy 的主规则保持一致。
@@ -70,13 +70,13 @@ function validateLocatorValue(locatorType: LocatorType | undefined, value: unkno
     if (/[\r\n\t]/.test(raw)) {
         return Promise.reject(new Error('定位值不能包含换行或制表符'))
     }
-    if (locatorType === 'xpath' && !/^[/.(]/.test(raw)) {
+    if (locatorType === LOCATOR_TYPE.XPATH && !/^[/.(]/.test(raw)) {
         return Promise.reject(new Error('XPath 需以 /、( 或 . 开头'))
     }
-    if (locatorType === 'css' && raw.startsWith('//')) {
+    if (locatorType === LOCATOR_TYPE.CSS && raw.startsWith('//')) {
         return Promise.reject(new Error('CSS 选择器不能以 // 开头'))
     }
-    if (locatorType && locatorType !== 'css' && locatorType !== 'xpath' && /\s/.test(raw)) {
+    if (locatorType && locatorType !== LOCATOR_TYPE.CSS && locatorType !== LOCATOR_TYPE.XPATH && /\s/.test(raw)) {
         return Promise.reject(new Error('该定位类型的值不能包含空白字符'))
     }
     return Promise.resolve()

@@ -13,7 +13,7 @@ import static com.dwl.common.constant.CommonConstant.UTILITY_CLASS_INSTANTIATION
  * <p>
  * 报告读取、进度聚合与失败重跑共用同一重跑口径：任务的执行次数为空时按首次执行处理，
  * 同一用例的多条重试记录只取重试序号最大的一条作为最终结果，
- * 避免各链路各自实现导致统计口径不一致
+ * 避免各链路各自实现导致统计口径不一致。
  *
  * @Author ByDWL
  */

@@ -13,7 +13,6 @@ import com.dwl.service.execution.application.query.ExecNodeOverviewQuery;
 import com.dwl.service.execution.application.vo.node.ExecNodeLoadVO;
 import com.dwl.service.execution.application.vo.node.ExecNodeOverviewVO;
 import com.dwl.service.execution.infrastructure.cache.ExecNodeRuntimeCache;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -21,6 +20,8 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+
+import static com.dwl.common.constant.execution.ExecutionConstant.NODE_MAX_LOAD_PERCENT;
 
 /**
  * 执行节点概览查询处理器
@@ -33,17 +34,7 @@ import java.util.Optional;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        执行节点概览查询处理器
-        
-        CQRS 读操作，组合节点表、执行记录表、Redis 运行态与伸缩配置，组装概览 VO；总并发容量不含停用节点，排队数为待执行状态的执行记录数
-        """)
 public class ExecNodeOverviewQueryHandler {
-
-    /**
-     * 负载百分比上限
-     */
-    private static final int MAX_LOAD_PERCENT = 100;
 
     private final ExecNodeMapper execNodeMapper;
     private final TaskExecutionMapper taskExecutionMapper;
@@ -140,6 +131,6 @@ public class ExecNodeOverviewQueryHandler {
             return 0;
         }
         long percent = Math.round(inFlight * 100.0 / maxConcurrent);
-        return (int) Math.min(MAX_LOAD_PERCENT, percent);
+        return (int) Math.min(NODE_MAX_LOAD_PERCENT, percent);
     }
 }

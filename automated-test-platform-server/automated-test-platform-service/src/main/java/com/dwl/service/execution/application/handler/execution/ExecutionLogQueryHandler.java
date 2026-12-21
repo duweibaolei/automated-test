@@ -8,13 +8,15 @@ import com.dwl.model.domain.execution.port.execution.ExecutionLogEntry;
 import com.dwl.model.domain.execution.port.execution.log.ExecutionLogStore;
 import com.dwl.service.execution.application.vo.execution.ExecutionLogVO;
 import com.dwl.service.execution.application.vo.execution.ExecutionLogsVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Objects;
+
+import static com.dwl.common.constant.execution.ExecutionConstant.EXECUTION_LOG_DEFAULT_LIMIT;
+import static com.dwl.common.constant.execution.ExecutionConstant.EXECUTION_LOG_MAX_LIMIT;
 
 /**
  * 执行日志查询处理器
@@ -26,22 +28,7 @@ import java.util.Objects;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        执行日志查询处理器
-        
-        读路径：从日志存储按序号增量读取，直接返回视图对象，不做聚合校验
-        """)
 public class ExecutionLogQueryHandler {
-
-    /**
-     * 默认返回条数
-     */
-    private static final int DEFAULT_LIMIT = 200;
-
-    /**
-     * 单次最大返回条数
-     */
-    private static final int MAX_LIMIT = 1000;
 
     private final ExecutionLogStore executionLogStore;
     private final TaskExecutionMapper taskExecutionMapper;
@@ -66,7 +53,8 @@ public class ExecutionLogQueryHandler {
      */
     public ExecutionLogsVO handle(Long executionId, Long afterSeq, Integer limit) {
         long startSeq = Objects.isNull(afterSeq) ? 0L : afterSeq;
-        int size = Objects.isNull(limit) ? DEFAULT_LIMIT : Math.min(Math.max(limit, 1), MAX_LIMIT);
+        int size = Objects.isNull(limit)
+                ? EXECUTION_LOG_DEFAULT_LIMIT : Math.min(Math.max(limit, 1), EXECUTION_LOG_MAX_LIMIT);
         List<ExecutionLogVO> logs = executionLogStore.listAfter(executionId, startSeq, size).stream()
                 .map(ExecutionLogQueryHandler::toVo)
                 .toList();

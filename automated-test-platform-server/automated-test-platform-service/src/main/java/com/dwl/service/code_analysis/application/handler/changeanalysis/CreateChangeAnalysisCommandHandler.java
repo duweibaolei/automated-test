@@ -23,7 +23,6 @@ import com.dwl.service.code_analysis.application.port.dto.AiRiskAssessmentResult
 import com.dwl.service.code_analysis.application.port.dto.EngineAnalysisRequest;
 import com.dwl.service.code_analysis.application.port.dto.EngineAnalysisResult;
 import com.dwl.service.code_analysis.application.support.AnalysisJsonAssembler;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -35,6 +34,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+import static com.dwl.common.constant.code_analysis.CodeAnalysisConstant.ANALYSIS_FAILURE_REASON_MAX_LENGTH;
 import static com.dwl.common.constant.common.BizNoConstant.*;
 import static com.dwl.common.util.text.TextUtils.truncate;
 
@@ -52,18 +52,7 @@ import static com.dwl.common.util.text.TextUtils.truncate;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        创建变更分析命令处理器
-        
-        应用层写操作处理器，负责编排领域对象完成变更分析用例流程：触发来源校验 -> 仓库存在性校验 -> 提交幂等重入判定 -> 生成分析编号 -> 聚合根创建并开始-> 调用引擎分析端口 -> (引擎业务失败则落 failed 与原因并返回) -> 调用 AI 风险评估-> 聚合根完成并写入影响范围 -> 仓储保存 -> 发布变更分析完成事件注意：业务规则在聚合根内，Handler 只做编排，不写业务逻辑
-        """)
 public class CreateChangeAnalysisCommandHandler {
-
-    /**
-     * 失败原因最大长度，与 change_analysis.failure_reason 列宽一致
-     *
-     */
-    private static final int FAILURE_REASON_MAX_LENGTH = 512;
 
     private final GitRepositoryInfoPort gitRepositoryInfoPort;
     private final ChangeAnalysisRepository changeAnalysisRepository;
@@ -133,7 +122,7 @@ public class CreateChangeAnalysisCommandHandler {
         try {
             result = engineAnalysisPort.analyze(toRequest(command));
         } catch (EngineAnalysisFailedException exception) {
-            changeAnalysis.failAnalysis(truncate(exception.getMessage(), FAILURE_REASON_MAX_LENGTH));
+            changeAnalysis.failAnalysis(truncate(exception.getMessage(), ANALYSIS_FAILURE_REASON_MAX_LENGTH));
             changeAnalysisRepository.save(changeAnalysis);
             log.error("变更分析失败：id={}，analysisNo={}，repoId={}，reason={}",
                     changeAnalysis.getId(), changeAnalysis.getAnalysisNo(), command.getRepoId(),

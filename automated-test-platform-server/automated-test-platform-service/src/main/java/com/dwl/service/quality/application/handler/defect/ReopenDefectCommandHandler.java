@@ -5,7 +5,6 @@ import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.quality.aggregate.DefectRecord;
 import com.dwl.model.domain.quality.repository.DefectRecordRepository;
 import com.dwl.service.quality.application.command.DefectIdCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -23,11 +22,6 @@ import java.util.Objects;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        重新打开缺陷命令处理器
-        
-        流程：校验缺陷存在 -> 置为 reopened 并清空解决信息
-        """)
 public class ReopenDefectCommandHandler {
 
     private final DefectRecordRepository defectRecordRepository;

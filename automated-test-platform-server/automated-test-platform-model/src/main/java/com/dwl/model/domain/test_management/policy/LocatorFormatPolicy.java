@@ -7,6 +7,8 @@ import com.dwl.common.util.StringUtils;
 
 import java.util.Objects;
 
+import static com.dwl.common.constant.testmanagement.TestManagementConstant.LOCATOR_MAX_VALUE_LENGTH;
+
 /**
  * 页面元素定位符格式策略
  * <p>
@@ -16,11 +18,6 @@ import java.util.Objects;
  * @Author ByDWL
  */
 public final class LocatorFormatPolicy {
-
-    /**
-     * 定位值最大长度
-     */
-    private static final int MAX_VALUE_LENGTH = 512;
 
     private LocatorFormatPolicy() {
     }
@@ -43,7 +40,7 @@ public final class LocatorFormatPolicy {
         if (value.isEmpty()) {
             throw invalid("定位值不能为空");
         }
-        if (value.length() > MAX_VALUE_LENGTH) {
+        if (value.length() > LOCATOR_MAX_VALUE_LENGTH) {
             throw invalid("定位值不能超过 512 个字符");
         }
         if (value.chars().anyMatch(ch -> ch < 0x20 || ch == 0x7F)) {

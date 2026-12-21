@@ -7,7 +7,6 @@ import com.dwl.common.util.StringUtils;
 import com.dwl.model.domain.system.aggregate.EnvVariable;
 import com.dwl.model.domain.system.repository.EnvVariableRepository;
 import com.dwl.service.system.application.command.envvariable.EnvVariableUpdateCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -23,11 +22,6 @@ import java.util.Objects;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        更新环境变量命令处理器
-        
-        流程：加载聚合根 -> 变量值非空且非掩码时更新 -> 描述与敏感标识按需更新 -> 仓储保存；变量键与环境归属不可修改
-        """)
 @Slf4j
 @Component
 @RequiredArgsConstructor

@@ -97,6 +97,7 @@ public class AgentConversation extends AggregateRoot<Long> {
     /**
      * 工具调用记录列表
      */
+    @Schema(description = "工具调用记录列表")
     @Builder.Default
     private transient List<AgentToolCall> toolCalls = new ArrayList<>();
 

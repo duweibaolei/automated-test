@@ -15,7 +15,6 @@ import com.dwl.model.domain.quality.port.FailedCaseSnapshot;
 import com.dwl.model.domain.quality.port.ReportSourcePort;
 import com.dwl.service.quality.application.assembler.ReportVoAssembler;
 import com.dwl.service.quality.application.vo.FailedCaseVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -36,11 +35,6 @@ import java.util.stream.Collectors;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        报告失败用例查询处理器
-        
-        先按报告取执行关联，再经数据源端口取 failed/error 执行记录与用例展示字段
-        """)
 public class ReportFailedCaseQueryHandler {
 
     private final TestReportMapper testReportMapper;

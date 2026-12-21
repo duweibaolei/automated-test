@@ -34,6 +34,7 @@ public class AffectedScopeSelectionChangedEvent extends DomainEvent {
     /**
      * 分析 ID
      */
+    @Schema(description = "分析 ID")
     private final Long analysisId;
 
     /**

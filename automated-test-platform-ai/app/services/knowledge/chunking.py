@@ -10,16 +10,13 @@ from app.core.constants.knowledge import (
     DEFAULT_KNOWLEDGE_CHUNK_OVERLAP,
 )
 
-DEFAULT_MAX_CHARS = DEFAULT_KNOWLEDGE_CHUNK_MAX_CHARS
-DEFAULT_OVERLAP = DEFAULT_KNOWLEDGE_CHUNK_OVERLAP
-
 _BREAK_PREFERENCES = ("\n\n", "\n", "。")
 
 
 def split_into_chunks(
     content: str,
-    max_chars: int = DEFAULT_MAX_CHARS,
-    overlap: int = DEFAULT_OVERLAP,
+    max_chars: int = DEFAULT_KNOWLEDGE_CHUNK_MAX_CHARS,
+    overlap: int = DEFAULT_KNOWLEDGE_CHUNK_OVERLAP,
 ) -> list[str]:
     """
     切分文档正文

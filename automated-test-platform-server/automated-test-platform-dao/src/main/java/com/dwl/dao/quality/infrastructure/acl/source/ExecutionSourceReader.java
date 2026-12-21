@@ -10,7 +10,6 @@ import com.dwl.model.domain.execution.aggregate.TestTask;
 import com.dwl.model.domain.execution.entity.ExecutionStepResult;
 import com.dwl.model.domain.quality.port.*;
 import com.dwl.model.domain.test_management.aggregate.TestCase;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
@@ -29,7 +28,6 @@ import static com.dwl.common.constant.execution.ExecutionConstant.FAILED_EXECUTI
  */
 @Repository
 @RequiredArgsConstructor
-@Schema(description = "报告执行与用例数据源读取器")
 public class ExecutionSourceReader {
 
     private final TaskExecutionMapper taskExecutionMapper;

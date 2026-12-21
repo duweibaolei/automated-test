@@ -8,7 +8,6 @@ import com.dwl.model.domain.execution.port.testcase.TestCaseInfo;
 import com.dwl.service.execution.application.vo.execution.ExecutionStepVO;
 import com.dwl.service.execution.application.vo.execution.TaskExecutionVO;
 import com.dwl.service.execution.application.vo.node.ExecNodeVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.util.Objects;
 
@@ -21,11 +20,6 @@ import static com.dwl.common.constant.CommonConstant.UTILITY_CLASS_INSTANTIATION
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        执行视图对象装配器
-        
-        集中节点、执行记录与步骤结果到 VO 的映射
-        """)
 public final class ExecutionVoAssembler {
 
     /**

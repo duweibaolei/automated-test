@@ -1,8 +1,9 @@
 package com.dwl.model.domain.code_analysis.policy;
 
-import java.util.Objects;
+import com.dwl.common.enums.code_analysis.impact.ImpactKind;
+import io.swagger.v3.oas.annotations.media.Schema;
 
-import static com.dwl.common.constant.code_analysis.CodeAnalysisConstant.*;
+import java.util.Objects;
 
 /**
  * 回归圈选策略
@@ -13,6 +14,13 @@ import static com.dwl.common.constant.code_analysis.CodeAnalysisConstant.*;
  *
  * @Author ByDWL
  */
+@Schema(description = """
+        回归圈选策略
+        
+        由引擎返回的影响类型（impact_kind）推导影响范围是否默认纳入回归，
+        并给出可读的入选/未入选原因。写入侧用它生成 selected_for_regression 初值，
+        查询侧用同一份规则解释持久化结果，避免两处口径分叉。
+        """)
 public final class RegressionSelectionPolicy {
 
     private RegressionSelectionPolicy() {
@@ -31,8 +39,12 @@ public final class RegressionSelectionPolicy {
         if (Objects.isNull(impactKind)) {
             return true;
         }
-        return switch (impactKind) {
-            case IMPACT_KIND_SYMBOL, IMPACT_KIND_CHANGED_SYMBOL -> false;
+        ImpactKind kind = ImpactKind.fromCode(impactKind);
+        if (Objects.isNull(kind)) {
+            return true;
+        }
+        return switch (kind) {
+            case SYMBOL, CHANGED_SYMBOL -> false;
             default -> true;
         };
     }
@@ -67,12 +79,16 @@ public final class RegressionSelectionPolicy {
         if (Objects.isNull(impactKind)) {
             return "影响类型缺失，按保守策略纳入回归，需人工确认";
         }
-        return switch (impactKind) {
-            case IMPACT_KIND_CHANGED_FILE -> "变更文件本身，必须纳入回归";
-            case IMPACT_KIND_DIRECT_DEPENDENT -> "直接依赖变更文件，一跳波及";
-            case IMPACT_KIND_TRANSITIVE_DEPENDENT -> "传递依赖变更文件，处于影响闭包内（深度 ≤ 3）";
-            case IMPACT_KIND_SYMBOL -> "符号级追溯条目，所属变更文件已单独入选";
-            case IMPACT_KIND_CHANGED_SYMBOL -> "改动命中的符号属于追溯条目，随所属变更文件回归";
+        ImpactKind kind = ImpactKind.fromCode(impactKind);
+        if (Objects.isNull(kind)) {
+            return "影响类型未知，按保守策略纳入回归，需人工确认";
+        }
+        return switch (kind) {
+            case CHANGED_FILE -> "变更文件本身，必须纳入回归";
+            case DIRECT_DEPENDENT -> "直接依赖变更文件，一跳波及";
+            case TRANSITIVE_DEPENDENT -> "传递依赖变更文件，处于影响闭包内（深度 ≤ 3）";
+            case SYMBOL -> "符号级追溯条目，所属变更文件已单独入选";
+            case CHANGED_SYMBOL -> "改动命中的符号属于追溯条目，随所属变更文件回归";
             default -> "影响类型未知，按保守策略纳入回归，需人工确认";
         };
     }

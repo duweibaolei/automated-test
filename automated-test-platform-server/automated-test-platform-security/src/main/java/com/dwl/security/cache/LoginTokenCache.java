@@ -1,6 +1,5 @@
 package com.dwl.security.cache;
 
-
 import com.dwl.common.config.SecurityProperties;
 import com.dwl.common.constant.system.RedisKey;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -38,7 +37,6 @@ public class LoginTokenCache {
      * 安全模块统一配置
      */
     private final SecurityProperties securityProperties;
-
 
     /**
      * 保存登陆令牌（会覆盖旧令牌，8 小时 TTL

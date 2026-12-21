@@ -6,7 +6,6 @@ import com.dwl.dao.knowledge.mapper.KnowledgeDocumentMapper;
 import com.dwl.model.domain.knowledge.aggregate.KnowledgeChunk;
 import com.dwl.model.domain.knowledge.aggregate.KnowledgeDocument;
 import com.dwl.model.domain.knowledge.repository.KnowledgeDocumentRepository;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
@@ -24,12 +23,6 @@ import java.util.stream.Collectors;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        知识文档仓储实现
-        
-        基础设施层，实现领域层定义的 KnowledgeDocumentRepository 接口。
-        文档与切片在同一事务内写入；切片按（文档 ID、序号）复用或复活，多出的行逻辑删除。
-        """)
 @Slf4j
 @Repository
 @RequiredArgsConstructor

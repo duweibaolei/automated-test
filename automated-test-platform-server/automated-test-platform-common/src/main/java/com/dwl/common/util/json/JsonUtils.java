@@ -1,7 +1,6 @@
 package com.dwl.common.util.json;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.swagger.v3.oas.annotations.media.Schema;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
@@ -16,12 +15,6 @@ import static com.dwl.common.constant.CommonConstant.UTILITY_CLASS_INSTANTIATION
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        JSON 编解码工具
-        
-        统一维护进程内共享的 ObjectMapper 实例，业务代码不再各自创建；
-        三个实例分别对应默认严格解码、忽略未知字段的宽松解码与忽略未知字段且不输出空值的请求体编码
-        """)
 public final class JsonUtils {
 
     /**

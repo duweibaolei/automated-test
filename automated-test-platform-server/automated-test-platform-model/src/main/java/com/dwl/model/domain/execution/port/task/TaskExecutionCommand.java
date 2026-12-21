@@ -1,6 +1,5 @@
 package com.dwl.model.domain.execution.port.task;
 
-
 import com.dwl.model.domain.execution.port.context.ExecutableStep;
 import com.dwl.model.domain.execution.port.result.ExecutionVariable;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -67,4 +66,3 @@ public record TaskExecutionCommand(
     @Serial
     private static final long serialVersionUID = 1L;
 }
-

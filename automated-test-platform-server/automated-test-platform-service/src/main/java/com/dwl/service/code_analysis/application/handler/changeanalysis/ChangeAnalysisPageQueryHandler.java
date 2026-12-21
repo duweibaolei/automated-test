@@ -15,7 +15,6 @@ import com.dwl.model.domain.code_analysis.port.GitRepositoryInfoPort;
 import com.dwl.service.code_analysis.application.assembler.ChangeAnalysisVoAssembler;
 import com.dwl.service.code_analysis.application.query.ChangeAnalysisPageQuery;
 import com.dwl.service.code_analysis.application.vo.ChangeAnalysisVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -37,11 +36,6 @@ import java.util.stream.Collectors;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        变更分析分页查询处理器
-        
-        CQRS 读操作处理器，直接查数据库组装 VO，不经过领域模型；分页后按页内 ID 批量补齐仓库名称、提交数与影响范围数，避免逐条回查
-        """)
 public class ChangeAnalysisPageQueryHandler {
 
     private final ChangeAnalysisMapper changeAnalysisMapper;

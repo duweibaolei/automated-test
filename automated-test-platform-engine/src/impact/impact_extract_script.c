@@ -11,6 +11,7 @@
 
 #include "impact_extract.h"
 #include "impact_grammars.h"
+#include "impact_constants.h"
 
 #include <string.h>
 
@@ -40,7 +41,7 @@ static const char SCRIPT_QUERY[] =
 static int script_statement_line(const TSNode* node, int line_offset) {
     TSNode current = *node;
 
-    for (int depth = 0; depth < 5; ++depth) {
+    for (int depth = 0; depth < IMPACT_EXTRACT_MAX_PARENT_DEPTH; ++depth) {
         if (ts_node_is_null(current)) {
             break;
         }

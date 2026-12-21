@@ -27,20 +27,24 @@ public class KnowledgeCandidateRow implements Serializable {
     /**
      * 切片 ID
      */
+    @Schema(description = "切片 ID")
     private Long chunkId;
 
     /**
      * 文档 ID
      */
+    @Schema(description = "文档 ID")
     private Long docId;
 
     /**
      * 向量维度
      */
+    @Schema(description = "向量维度")
     private Integer dim;
 
     /**
      * 向量字节
      */
+    @Schema(description = "向量字节")
     private byte[] embedding;
 }

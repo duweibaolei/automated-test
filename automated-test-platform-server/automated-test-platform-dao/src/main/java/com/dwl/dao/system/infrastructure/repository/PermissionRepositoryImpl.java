@@ -1,13 +1,11 @@
 package com.dwl.dao.system.infrastructure.repository;
 
-
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.dwl.dao.system.mapper.permission.PermissionMapper;
 import com.dwl.dao.system.mapper.role.RolePermissionMapper;
 import com.dwl.model.domain.system.aggregate.Permission;
 import com.dwl.model.domain.system.entity.RolePermission;
 import com.dwl.model.domain.system.repository.PermissionRepository;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
@@ -27,11 +25,6 @@ import java.util.Optional;
 @Slf4j
 @Repository
 @RequiredArgsConstructor
-@Schema(description = """
-        权限仓储实现
-        
-        基础设施层，实现领域层定义的 PermissionRepository 接口。
-        """)
 public class PermissionRepositoryImpl implements PermissionRepository {
 
     private final PermissionMapper permissionMapper;
@@ -139,6 +132,5 @@ public class PermissionRepositoryImpl implements PermissionRepository {
     public boolean existsById(Long id) {
         return Objects.nonNull(permissionMapper.selectById(id));
     }
-
 
 }

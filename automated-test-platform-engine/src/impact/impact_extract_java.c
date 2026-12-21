@@ -10,6 +10,7 @@
 
 #include "impact_extract.h"
 #include "impact_grammars.h"
+#include "impact_constants.h"
 
 #include <string.h>
 
@@ -145,7 +146,7 @@ static int java_type_line(const TSNode* node, int line_offset) {
 static int java_capture(ImpactExtractContext* context, const char* name, size_t name_length,
                         TSNode node) {
     if (impact_capture_is(name, name_length, "dependency.import")) {
-        char buffer[512];
+        char buffer[ATP_BUFFER_SIZE_SMALL];
         const int specifier_length = java_import_specifier(&node, context->source, context->length,
                                                            buffer, sizeof(buffer));
 

@@ -1,6 +1,5 @@
 package com.dwl.mq.domain.consumer;
 
-
 import com.dwl.common.util.json.JsonUtils;
 import com.rabbitmq.client.Channel;
 import lombok.extern.slf4j.Slf4j;
@@ -12,14 +11,12 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 import static com.dwl.common.constant.common.DomainEventConstant.HEADER_EVENT_ID;
 import static com.dwl.common.constant.common.DomainEventConstant.HEADER_EVENT_TYPE;
-import static com.dwl.common.constant.mq.MqConstant.DOMAIN_EVENT_QUEUE;
-import static com.dwl.common.constant.mq.MqConstant.LISTENER_CONTAINER_FACTORY;
+import static com.dwl.common.constant.mq.MqConstant.*;
 import static com.dwl.common.constant.system.RedisKey.DOMAIN_EVENT_DEDUP_KEY;
 
 /**
@@ -42,21 +39,6 @@ import static com.dwl.common.constant.system.RedisKey.DOMAIN_EVENT_DEDUP_KEY;
 @Slf4j
 @Component
 public class DomainEventDispatcher {
-
-    /**
-     * 事件消费去重键有效期
-     */
-    private static final Duration DEDUP_TTL = Duration.ofDays(7);
-
-    /**
-     * 处理器级去重键分隔符，完整键为事件去重键前缀 + eventId + 分隔符 + 处理器类名
-     */
-    private static final String HANDLER_DEDUP_SEPARATOR = ":handler:";
-
-    /**
-     * 缺失事件类型头时的告警占位名
-     */
-    private static final String UNKNOWN_EVENT_TYPE = "<未知事件类型>";
 
     /**
      * 已告警过的无处理器事件类型，避免高频事件反复刷日志
@@ -119,7 +101,7 @@ public class DomainEventDispatcher {
              * 拒绝到死信只会制造重复死信与人工排查成本，按忽略语义直接确认；
              * 每个事件类型只告警一次，避免高频事件把日志打满
              */
-            String warnKey = Objects.isNull(eventType) ? UNKNOWN_EVENT_TYPE : eventType;
+            String warnKey = Objects.isNull(eventType) ? DOMAIN_EVENT_UNKNOWN_TYPE : eventType;
             if (warnedEventTypes.add(warnKey)) {
                 log.warn("领域事件无对应处理器，已按忽略确认，eventType={}, eventId={}", eventType, eventId);
             } else {
@@ -192,7 +174,7 @@ public class DomainEventDispatcher {
         }
         try {
             Boolean first = redisTemplate.opsForValue()
-                    .setIfAbsent(DOMAIN_EVENT_DEDUP_KEY + eventId, "1", DEDUP_TTL);
+                    .setIfAbsent(DOMAIN_EVENT_DEDUP_KEY + eventId, "1", DOMAIN_EVENT_DEDUP_TTL);
             return Boolean.FALSE.equals(first);
         } catch (Exception e) {
             log.warn("领域事件去重检查失败，按首次消费处理：eventId={}, reason={}", eventId, e.getMessage());
@@ -249,7 +231,7 @@ public class DomainEventDispatcher {
             return;
         }
         try {
-            redisTemplate.opsForValue().set(handlerKey(eventId, handler), "1", DEDUP_TTL);
+            redisTemplate.opsForValue().set(handlerKey(eventId, handler), "1", DOMAIN_EVENT_DEDUP_TTL);
         } catch (Exception e) {
             log.warn("领域事件处理器消费登记失败：eventId={}, handler={}, reason={}",
                     eventId, handler.getClass().getSimpleName(), e.getMessage());
@@ -264,7 +246,7 @@ public class DomainEventDispatcher {
      * @return 去重键
      */
     private String handlerKey(String eventId, DomainEventHandler<?> handler) {
-        return DOMAIN_EVENT_DEDUP_KEY + eventId + HANDLER_DEDUP_SEPARATOR
+        return DOMAIN_EVENT_DEDUP_KEY + eventId + DOMAIN_EVENT_HANDLER_DEDUP_SEPARATOR
                 + handler.getClass().getName();
     }
 

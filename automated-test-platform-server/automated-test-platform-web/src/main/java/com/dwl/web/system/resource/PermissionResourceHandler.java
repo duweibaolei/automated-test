@@ -1,5 +1,7 @@
 package com.dwl.web.system.resource;
 
+import com.dwl.common.enums.action.ActionOperation;
+import com.dwl.common.enums.system.resource.SystemResourceType;
 import com.dwl.service.system.application.command.permission.CreatePermissionCommand;
 import com.dwl.service.system.application.command.permission.DeletePermissionCommand;
 import com.dwl.service.system.application.command.permission.UpdatePermissionCommand;
@@ -11,10 +13,8 @@ import com.dwl.web.system.action.SystemActionRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
-import static com.dwl.common.constant.common.ActionConstant.*;
 import static com.dwl.common.constant.system.PermissionConstant.SYSTEM_PERMISSION_READ;
 import static com.dwl.common.constant.system.PermissionConstant.SYSTEM_PERMISSION_WRITE;
-import static com.dwl.common.constant.system.SystemResourceConstant.PERMISSION;
 
 /**
  * 权限资源处理器
@@ -35,7 +35,7 @@ public class PermissionResourceHandler implements SystemResourceHandler {
      */
     @Override
     public String resource() {
-        return PERMISSION;
+        return SystemResourceType.PERMISSION.getCode();
     }
 
     /**
@@ -66,11 +66,12 @@ public class PermissionResourceHandler implements SystemResourceHandler {
      */
     @Override
     public Object query(SystemActionRequest request) {
-        return switch (request.operation()) {
+        ActionOperation op = ActionOperation.fromCode(request.operation());
+        return switch (op) {
             case TREE -> permissionApplicationService.tree(binder.bind(request, PermissionTreeQuery.class));
             case DETAIL -> permissionApplicationService.getDetail(
                     PermissionDetailQuery.builder().permissionId(binder.requireId(request)).build());
-            default -> throw binder.unsupported("权限查询", request.operation());
+            case null, default -> throw binder.unsupported("权限查询", request.operation());
         };
     }
 
@@ -82,7 +83,8 @@ public class PermissionResourceHandler implements SystemResourceHandler {
      */
     @Override
     public Object command(SystemActionRequest request) {
-        return switch (request.operation()) {
+        ActionOperation op = ActionOperation.fromCode(request.operation());
+        return switch (op) {
             case CREATE -> String.valueOf(permissionApplicationService.create(
                     binder.bind(request, CreatePermissionCommand.class)));
             case UPDATE -> {
@@ -96,7 +98,7 @@ public class PermissionResourceHandler implements SystemResourceHandler {
                         .permissionId(binder.requireId(request)).build());
                 yield null;
             }
-            default -> throw binder.unsupported("权限操作", request.operation());
+            case null, default -> throw binder.unsupported("权限操作", request.operation());
         };
     }
 }

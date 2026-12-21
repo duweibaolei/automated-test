@@ -2,7 +2,6 @@ package com.dwl.dao.test_management.mapper.testcase.analysis;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.dwl.model.domain.test_management.entity.CaseAnalysisRelation;
-import io.swagger.v3.oas.annotations.media.Schema;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 
@@ -11,7 +10,6 @@ import org.apache.ibatis.annotations.Mapper;
  *
  * @Author ByDWL
  */
-@Schema(description = "用例与分析关联 Mapper 接口")
 @Mapper
 public interface CaseAnalysisRelationMapper extends BaseMapper<CaseAnalysisRelation> {
 
@@ -24,10 +22,12 @@ public interface CaseAnalysisRelationMapper extends BaseMapper<CaseAnalysisRelat
      * @param relation 关联实体，ID 必须由调用方预先分配
      * @return 实际插入行数，唯一键冲突返回 0
      */
-    @Insert("INSERT IGNORE " +
-            "INTO case_analysis_relation ( " +
-            "    id, case_id, analysis_id, affected_type, handling_status, is_delete, created_at, updated_at " +
-            ") " +
-            "VALUES (#{id}, #{caseId}, #{analysisId}, #{affectedType}, #{handlingStatus}, 0, NOW(), NOW())")
+    @Insert("""
+        INSERT IGNORE
+        INTO case_analysis_relation (
+            id, case_id, analysis_id, affected_type, handling_status, is_delete, created_at, updated_at
+        )
+        VALUES (#{id}, #{caseId}, #{analysisId}, #{affectedType}, #{handlingStatus}, 0, NOW(), NOW())
+        """)
     int insertIgnore(CaseAnalysisRelation relation);
 }

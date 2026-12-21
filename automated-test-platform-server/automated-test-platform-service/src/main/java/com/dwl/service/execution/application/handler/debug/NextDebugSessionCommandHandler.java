@@ -7,7 +7,6 @@ import com.dwl.model.domain.execution.aggregate.DebugSession;
 import com.dwl.model.domain.execution.port.debug.DebugControlPort;
 import com.dwl.model.domain.execution.repository.DebugSessionRepository;
 import com.dwl.service.execution.application.command.debug.NextDebugSessionCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -27,11 +26,6 @@ import static com.dwl.common.constant.execution.ExecutionConstant.DEBUG_SESSION_
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        单步调试下一步命令处理器
-        
-        仅 PAUSED 会话可执行：先恢复运行并落库，再向节点投递 NEXT；其它状态由聚合根拒绝并返回 400
-        """)
 public class NextDebugSessionCommandHandler {
 
     private final DebugSessionRepository debugSessionRepository;

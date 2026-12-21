@@ -1,59 +1,15 @@
 package com.dwl.common.constant.code_analysis;
 
-import io.swagger.v3.oas.annotations.media.Schema;
-
 import static com.dwl.common.constant.CommonConstant.CONSTANT_CLASS_INSTANTIATION_MESSAGE;
 
 /**
  * 变更分析常量
  * <p>
- * 统一维护影响范围来源、影响类型、风险评分规则与风险因素文案等固定值。
+ * 统一维护影响关系图阈值、风险评分规则、风险因素文案、补丁脱敏规则与引擎降级提示等固定值。
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        变更分析常量
-        
-        统一维护影响范围来源、影响类型、风险评分规则与风险因素文案等固定值。
-        """)
 public final class CodeAnalysisConstant {
-
-    /**
-     * 条目来源：自动分析
-     */
-    public static final String SELECTION_SOURCE_AUTO = "auto";
-    /**
-     * 条目来源：人工新增或覆盖
-     */
-    public static final String SELECTION_SOURCE_MANUAL = "manual";
-    /**
-     * 人工新增条目的影响类型
-     */
-    public static final String IMPACT_KIND_MANUAL_ADDED = "manual_added";
-    /**
-     * 变更文件
-     */
-    public static final String IMPACT_KIND_CHANGED_FILE = "changed_file";
-    /**
-     * 直接依赖方
-     */
-    public static final String IMPACT_KIND_DIRECT_DEPENDENT = "direct_dependent";
-    /**
-     * 传递依赖方
-     */
-    public static final String IMPACT_KIND_TRANSITIVE_DEPENDENT = "transitive_dependent";
-    /**
-     * 声明符号
-     */
-    public static final String IMPACT_KIND_SYMBOL = "symbol";
-    /**
-     * 改动命中的符号
-     */
-    public static final String IMPACT_KIND_CHANGED_SYMBOL = "changed_symbol";
-    /**
-     * 未知影响类型
-     */
-    public static final String IMPACT_KIND_UNKNOWN = "unknown";
 
     /**
      * 影响关系图节点上限，超出后截断并标记 truncated
@@ -108,70 +64,7 @@ public final class CodeAnalysisConstant {
      * 每个影响范围计分
      */
     public static final int RISK_SCORE_PER_SCOPE = 2;
-    /**
-     * 风险因素编码：风险等级
-     */
-    public static final String RISK_FACTOR_CODE_RISK_LEVEL = "RISK_LEVEL";
-    /**
-     * 风险因素编码：风险等级来源
-     */
-    public static final String RISK_FACTOR_CODE_RISK_SOURCE = "RISK_SOURCE";
-    /**
-     * 风险因素编码：人工调整风险等级
-     */
-    public static final String RISK_FACTOR_CODE_MANUAL_ADJUSTED = "MANUAL_ADJUSTED";
-    /**
-     * 风险因素编码：变更规模未知
-     */
-    public static final String RISK_FACTOR_CODE_CHANGE_SCALE_UNKNOWN = "CHANGE_SCALE_UNKNOWN";
-    /**
-     * 风险因素编码：变更规模
-     */
-    public static final String RISK_FACTOR_CODE_CHANGE_SCALE = "CHANGE_SCALE";
-    /**
-     * 风险因素编码：代码改动量
-     */
-    public static final String RISK_FACTOR_CODE_CODE_CHURN = "CODE_CHURN";
-    /**
-     * 风险因素编码：影响范围
-     */
-    public static final String RISK_FACTOR_CODE_AFFECTED_SCOPE = "AFFECTED_SCOPE";
-    /**
-     * 风险因素编码：受影响用例
-     */
-    public static final String RISK_FACTOR_CODE_AFFECTED_CASE = "AFFECTED_CASE";
-    /**
-     * 风险因素名称：风险等级
-     */
-    public static final String RISK_FACTOR_NAME_RISK_LEVEL = "风险等级";
-    /**
-     * 风险因素名称：风险等级来源
-     */
-    public static final String RISK_FACTOR_NAME_RISK_SOURCE = "风险等级来源";
-    /**
-     * 风险因素名称：人工调整风险等级
-     */
-    public static final String RISK_FACTOR_NAME_MANUAL_ADJUSTED = "人工调整风险等级";
-    /**
-     * 风险因素名称：变更规模未知
-     */
-    public static final String RISK_FACTOR_NAME_CHANGE_SCALE_UNKNOWN = "变更规模未知";
-    /**
-     * 风险因素名称：变更规模
-     */
-    public static final String RISK_FACTOR_NAME_CHANGE_SCALE = "变更规模";
-    /**
-     * 风险因素名称：代码改动量
-     */
-    public static final String RISK_FACTOR_NAME_CODE_CHURN = "代码改动量";
-    /**
-     * 风险因素名称：影响范围
-     */
-    public static final String RISK_FACTOR_NAME_AFFECTED_SCOPE = "影响范围";
-    /**
-     * 风险因素名称：受影响用例
-     */
-    public static final String RISK_FACTOR_NAME_AFFECTED_CASE = "受影响用例";
+
     /**
      * 风险因素说明：生效风险等级前缀
      */
@@ -199,15 +92,15 @@ public final class CodeAnalysisConstant {
     /**
      * 风险因素说明：代码改动量新增前缀
      */
-    public static final String RISK_FACTOR_DESC_CODE_CHURN_ADDED_PREFIX = "+";
+    public static final String RISK_FACTOR_DESC_CHURN_ADDED_PREFIX = "+";
     /**
      * 风险因素说明：代码改动量删除前缀
      */
-    public static final String RISK_FACTOR_DESC_CODE_CHURN_DELETED_PREFIX = "/-";
+    public static final String RISK_FACTOR_DESC_CHURN_DELETED_PREFIX = "/-";
     /**
      * 风险因素说明：代码改动量后缀
      */
-    public static final String RISK_FACTOR_DESC_CODE_CHURN_SUFFIX = " 行";
+    public static final String RISK_FACTOR_DESC_CHURN_SUFFIX = " 行";
     /**
      * 风险因素说明：影响范围数量后缀
      */
@@ -216,6 +109,134 @@ public final class CodeAnalysisConstant {
      * 风险因素说明：受影响用例数量后缀
      */
     public static final String RISK_FACTOR_DESC_AFFECTED_CASE_SUFFIX = " 条用例";
+    /**
+     * 影响关系图文件节点类型
+     */
+    public static final String IMPACT_GRAPH_NODE_TYPE_FILE = "file";
+    /**
+     * 影响关系图文件节点 ID 前缀
+     */
+    public static final String IMPACT_GRAPH_FILE_NODE_ID_PREFIX = "file:";
+    /**
+     * 影响关系图范围节点 ID 前缀
+     */
+    public static final String IMPACT_GRAPH_SCOPE_NODE_ID_PREFIX = "scope:";
+    /**
+     * 高风险变更行数阈值
+     */
+    public static final int RISK_HIGH_CHANGED_LINES = 300;
+    /**
+     * 高风险变更文件数阈值
+     */
+    public static final int RISK_HIGH_CHANGED_FILES = 10;
+    /**
+     * 中风险变更行数阈值
+     */
+    public static final int RISK_MEDIUM_CHANGED_LINES = 100;
+    /**
+     * 中风险变更文件数阈值
+     */
+    public static final int RISK_MEDIUM_CHANGED_FILES = 5;
+    /**
+     * 补丁脱敏占位符
+     */
+    public static final String DIFF_PATCH_MASK = "***";
+    /**
+     * 补丁脱敏正则：授权头与 Bearer 令牌
+     */
+    public static final String DIFF_PATCH_BEARER_REGEX = "(?i)(\\bBearer\\s+)[A-Za-z0-9._~+/=-]+";
+    /**
+     * 补丁脱敏正则：键值形态的口令与令牌
+     */
+    public static final String DIFF_PATCH_SECRET_ASSIGNMENT_REGEX =
+            "(?i)(password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key|"
+                    + "client[_-]?secret|authorization)(\\s*[:=]\\s*)"
+                    + "(\"[^\"]*\"|'[^']*'|Bearer\\s+[^\\s,;]+|[^\\s,;]+)";
+    /**
+     * 补丁脱敏正则：URL 中的账号口令
+     */
+    public static final String DIFF_PATCH_URL_CREDENTIAL_REGEX =
+            "(?i)([a-z][a-z0-9+.-]*://[^\\s:/@]+:)([^\\s/@]+)(@)";
+    /**
+     * 补丁脱敏正则：PEM 私钥块
+     */
+    public static final String DIFF_PATCH_PRIVATE_KEY_REGEX =
+            "-----BEGIN [A-Z ]*PRIVATE KEY-----[\\s\\S]*?-----END [A-Z ]*PRIVATE KEY-----";
+    /**
+     * 统计查询生效风险等级表达式
+     */
+    public static final String STATISTICS_EFFECTIVE_RISK_EXPRESSION =
+            "CASE WHEN risk_level_manual IS NOT NULL AND risk_level_manual <> '' "
+                    + "THEN risk_level_manual ELSE risk_level END";
+    /**
+     * 统计查询分组计数别名
+     */
+    public static final String STATISTICS_COUNT_ALIAS = "COUNT(*) AS cnt";
+    /**
+     * 统计查询生效风险等级分组列别名
+     */
+    public static final String STATISTICS_EFFECTIVE_RISK_ALIAS = "effective_risk";
+    /**
+     * 统计查询分组计数结果键
+     */
+    public static final String STATISTICS_COUNT_KEY = "cnt";
+    /**
+     * 变更摘要不可用原因最大长度
+     */
+    public static final int SUMMARY_MAX_REASON_LENGTH = 500;
+    /**
+     * 变更摘要补丁入参最大长度
+     */
+    public static final int SUMMARY_MAX_DIFF_CONTENT_LENGTH = 8000;
+    /**
+     * 变更摘要测试建议分隔符
+     */
+    public static final String SUMMARY_SUGGESTION_SEPARATOR = "\n";
+    /**
+     * 变更摘要生成中状态超时回收时长（分钟）
+     */
+    public static final long SUMMARY_GENERATING_RECLAIM_MINUTES = 10L;
+    /**
+     * 变更分析失败原因最大长度
+     */
+    public static final int ANALYSIS_FAILURE_REASON_MAX_LENGTH = 512;
+    /**
+     * 分析编号冲突最大尝试次数（含首次）
+     */
+    public static final int ANALYSIS_NO_MAX_ATTEMPTS = 3;
+    /**
+     * 裸仓库目录前缀
+     */
+    public static final String GIT_BARE_REPO_PREFIX = "poll-repo-";
+    /**
+     * 私钥 PEM 头部标识
+     */
+    public static final String GIT_PRIVATE_KEY_MARKER = "PRIVATE KEY";
+    /**
+     * Webhook 签名 HMAC 算法
+     */
+    public static final String GIT_WEBHOOK_HMAC_SHA256 = "HmacSHA256";
+    /**
+     * Webhook 签名前缀
+     */
+    public static final String GIT_WEBHOOK_SIGNATURE_PREFIX = "sha256=";
+    /**
+     * 引擎调用失败的降级摘要后缀
+     */
+    public static final String ENGINE_DEGRADED_SUMMARY_SUFFIX = " [引擎调用失败，已降级为本地启发式分析]";
+    /**
+     * 引擎未实现影响分析的降级摘要后缀
+     */
+    public static final String ENGINE_UNIMPLEMENTED_SUMMARY_SUFFIX =
+            " [引擎未实现影响分析，已降级为本地启发式分析]";
+    /**
+     * 引擎未实现影响分析原因
+     */
+    public static final String ENGINE_UNIMPLEMENTED_REASON = "引擎未实现影响分析";
+    /**
+     * 引擎调用失败原因
+     */
+    public static final String ENGINE_CALL_FAILED_REASON = "引擎调用失败";
     /**
      * 风险等级不合法提示前缀
      */

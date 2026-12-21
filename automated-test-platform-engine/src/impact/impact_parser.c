@@ -10,16 +10,11 @@
  */
 
 #include "impact_parser.h"
+#include "impact_constants.h"
 #include "impact_extract.h"
 
 #include <stdlib.h>
 #include <string.h>
-
-/** 单文件依赖数量上限 */
-#define IMPACT_MAX_DEPENDENCIES 200
-
-/** 单文件符号数量上限 */
-#define IMPACT_MAX_SYMBOLS 200
 
 /**
  * 初始化解析结果
@@ -96,7 +91,7 @@ int impact_parsed_file_add_dependency(ImpactParsedFile* file, const char* specif
     }
 
     if (file->dependency_count == file->dependency_capacity) {
-        const int next_capacity = (file->dependency_capacity == 0) ? 16 : file->dependency_capacity * 2;
+        const int next_capacity = (file->dependency_capacity == 0) ? IMPACT_ARRAY_INITIAL_CAPACITY : file->dependency_capacity * 2;
         ImpactDependency* grown = (ImpactDependency*)realloc(
             file->dependencies, (size_t)next_capacity * sizeof(ImpactDependency));
 
@@ -148,7 +143,7 @@ int impact_parsed_file_add_symbol(ImpactParsedFile* file, const char* name, size
     }
 
     if (file->symbol_count == file->symbol_capacity) {
-        const int next_capacity = (file->symbol_capacity == 0) ? 16 : file->symbol_capacity * 2;
+        const int next_capacity = (file->symbol_capacity == 0) ? IMPACT_ARRAY_INITIAL_CAPACITY : file->symbol_capacity * 2;
         ImpactSymbol* grown = (ImpactSymbol*)realloc(
             file->symbols, (size_t)next_capacity * sizeof(ImpactSymbol));
 

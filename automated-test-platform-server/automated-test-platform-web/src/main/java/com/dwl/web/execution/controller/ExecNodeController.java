@@ -5,6 +5,7 @@ import com.dwl.common.audit.AuditLog;
 import com.dwl.common.audit.AuditTargetId;
 import com.dwl.common.constant.system.PermissionConstant;
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.enums.action.ActionOperation;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.common.result.PageResult;
 import com.dwl.common.result.R;
@@ -34,7 +35,9 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import static com.dwl.common.constant.common.ActionConstant.*;
+import java.util.Objects;
+
+import static com.dwl.common.constant.common.ActionConstant.TOGGLE_ENABLED;
 import static com.dwl.common.constant.common.PageConstant.DEFAULT_PAGE_NUM_VALUE;
 import static com.dwl.common.constant.common.PageConstant.DEFAULT_PAGE_SIZE_VALUE;
 
@@ -192,7 +195,8 @@ public class ExecNodeController implements ApiActionProvider {
             @AuditTargetId @RequestParam Long id,
             @AuditActionParam
             @RequestParam String operation) {
-        switch (operation) {
+        ActionOperation action = ActionOperation.fromCode(operation);
+        switch (Objects.requireNonNull(action)) {
             case ENABLE -> execNodeApplicationService.enable(EnableExecNodeCommand.builder().nodeId(id).build());
             case DISABLE -> execNodeApplicationService.disable(DisableExecNodeCommand.builder().nodeId(id).build());
             default -> throw new BusinessException(ErrorCode.BAD_REQUEST, "不支持的节点启停操作：" + operation);
@@ -229,7 +233,7 @@ public class ExecNodeController implements ApiActionProvider {
     /**
      * 更新弹性伸缩配置
      * <p>
-     * 实例数需满足 0 &lt；= 最小 &lt；= 最大 &lt；= 100，非法返回 400
+     * 实例数需满足 0 <= 最小 <= 最大 <= 100，非法返回 400
      *
      * @param command 更新伸缩配置命令
      * @return 操作结果

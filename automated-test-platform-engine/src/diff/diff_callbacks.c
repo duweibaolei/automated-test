@@ -10,19 +10,17 @@
 
 #include "diff_callbacks.h"
 #include "common/string/engine_string.h"
+#include "common/engine_constants.h"
 
 #if defined(ATP_HAVE_LIBGIT2)
 
 #include <stdlib.h>
 #include <string.h>
 
-/** 每个文件变更行号数组的初始容量 */
+/** 每个文件变更行号数组的初始容量（仅 diff 模块内部使用） */
 #define DIFF_INITIAL_LINE_CAPACITY 16
 
-/** 单文件补丁字节上限 */
-#define DIFF_PATCH_FILE_LIMIT (256 * 1024)
-
-/** 每个文件补丁缓冲区初始容量 */
+/** 每个文件补丁缓冲区初始容量（仅 diff 模块内部使用） */
 #define DIFF_INITIAL_PATCH_CAPACITY 1024
 
 /**
@@ -114,7 +112,7 @@ static int diff_append_patch(FileDiff *file, int *capacity,
   }
 
   // 单文件超限按行边界整行丢弃并置标记，不静默丢内容
-  if ((size_t)file->patch_length + length > (size_t)DIFF_PATCH_FILE_LIMIT) {
+  if ((size_t)file->patch_length + length > (size_t)ATP_DIFF_PATCH_FILE_LIMIT) {
     file->patch_truncated = 1;
     collector->patch_truncated = 1;
     return 0;

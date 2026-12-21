@@ -9,6 +9,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockMultipartFile;
 
+import static com.dwl.common.constant.execution.ExecutionConstant.LEGACY_PUBLIC_NODE_TOKEN;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.*;
@@ -33,7 +34,7 @@ class ExecutionArtifactControllerTokenTest {
         ExecutionArtifactController controller = controller(service, "node-token-from-env");
 
         BusinessException error = assertThrows(BusinessException.class,
-                () -> controller.upload(1L, ExecutionProperties.PUBLIC_DEFAULT_NODE_TOKEN, "screenshot", file()));
+                () -> controller.upload(1L, LEGACY_PUBLIC_NODE_TOKEN, "screenshot", file()));
 
         assertEquals(ErrorCode.FORBIDDEN, error.getErrorCode());
         verify(service, never()).storeArtifact(anyLong(), any(), any(), any());

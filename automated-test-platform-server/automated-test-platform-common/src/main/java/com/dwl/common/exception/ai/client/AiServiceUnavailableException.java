@@ -1,6 +1,7 @@
 package com.dwl.common.exception.ai.client;
 
 import com.dwl.common.enums.ErrorCode;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serial;
 
@@ -11,6 +12,11 @@ import java.io.Serial;
  *
  * @Author ByDWL
  */
+@Schema(description = """
+        AI 服务不可用异常
+        
+        连接失败、HTTP 5xx 或调用被禁用时抛出，错误码 5002
+        """)
 public class AiServiceUnavailableException extends AiServiceException {
     @Serial
     private static final long serialVersionUID = 1L;

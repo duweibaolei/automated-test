@@ -9,7 +9,6 @@ import com.dwl.model.domain.execution.aggregate.ExecNode;
 import com.dwl.service.execution.application.assembler.ExecutionVoAssembler;
 import com.dwl.service.execution.application.query.ExecNodePageQuery;
 import com.dwl.service.execution.application.vo.node.ExecNodeVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -24,11 +23,6 @@ import org.springframework.stereotype.Component;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        执行节点分页查询处理器
-        
-        CQRS 读操作，直接使用本域 Mapper 组装 VO，不经过领域模型
-        """)
 public class ExecNodePageQueryHandler {
 
     private final ExecNodeMapper execNodeMapper;

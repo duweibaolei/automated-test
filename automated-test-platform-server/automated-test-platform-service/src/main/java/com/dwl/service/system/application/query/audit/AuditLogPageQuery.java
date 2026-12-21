@@ -1,6 +1,5 @@
 package com.dwl.service.system.application.query.audit;
 
-
 import com.dwl.common.query.PageQuery;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;

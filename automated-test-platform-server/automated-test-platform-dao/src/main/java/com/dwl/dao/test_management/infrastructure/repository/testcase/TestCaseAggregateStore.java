@@ -9,7 +9,6 @@ import com.dwl.dao.test_management.mapper.testcase.version.CaseVersionMapper;
 import com.dwl.model.domain.test_management.aggregate.TestCase;
 import com.dwl.model.domain.test_management.entity.CaseScopeRelation;
 import com.dwl.model.domain.test_management.entity.CaseVersion;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
@@ -28,11 +27,6 @@ import static com.dwl.common.constant.testmanagement.TestManagementConstant.CASE
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        用例聚合持久化存储
-        
-        负责用例主表、覆盖范围与版本快照的读写，供仓储实现编排调用；步骤同步与标签/链路/数据集绑定由独立存储承担
-        """)
 @Repository
 @RequiredArgsConstructor
 public class TestCaseAggregateStore {

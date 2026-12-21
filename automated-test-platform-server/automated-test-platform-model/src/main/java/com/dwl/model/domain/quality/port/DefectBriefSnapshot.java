@@ -11,7 +11,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  */
 @Schema(description = "缺陷简要快照")
 public record DefectBriefSnapshot(
-        Long executionId,
-        Long caseId
+        @Schema(description = "关联执行记录 ID") Long executionId,
+        @Schema(description = "关联用例 ID") Long caseId
 ) {
 }

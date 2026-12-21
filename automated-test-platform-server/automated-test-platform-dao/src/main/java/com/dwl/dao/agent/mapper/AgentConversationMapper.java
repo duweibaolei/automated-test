@@ -4,7 +4,6 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.dwl.dao.agent.infrastructure.dto.AgentSessionSummaryRow;
 import com.dwl.model.domain.agent.aggregate.AgentConversation;
-import io.swagger.v3.oas.annotations.media.Schema;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
@@ -17,12 +16,6 @@ import org.apache.ibatis.annotations.Select;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        Agent 对话记录 Mapper 接口
-        
-        除基础 CRUD 外，提供按会话聚合的读侧查询。
-        自定义 SQL 不会自动注入逻辑删除条件，因此显式限定 is_delete = 0。
-        """)
 @Mapper
 public interface AgentConversationMapper extends BaseMapper<AgentConversation> {
 

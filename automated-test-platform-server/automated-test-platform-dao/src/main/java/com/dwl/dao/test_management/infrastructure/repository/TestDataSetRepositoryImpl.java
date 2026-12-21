@@ -6,7 +6,6 @@ import com.dwl.common.exception.BusinessException;
 import com.dwl.dao.test_management.mapper.dataset.TestDataSetMapper;
 import com.dwl.model.domain.test_management.aggregate.TestDataSet;
 import com.dwl.model.domain.test_management.repository.TestDataSetRepository;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
@@ -21,11 +20,6 @@ import java.util.List;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        测试数据集仓储实现
-        
-        基础设施层，实现领域层的 TestDataSetRepository。
-        """)
 @Slf4j
 @Repository
 @RequiredArgsConstructor

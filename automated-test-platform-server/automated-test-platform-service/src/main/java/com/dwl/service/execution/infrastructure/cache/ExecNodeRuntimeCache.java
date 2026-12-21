@@ -1,5 +1,6 @@
 package com.dwl.service.execution.infrastructure.cache;
 
+import com.dwl.common.enums.execution.runtime.ExecNodeRuntimeField;
 import com.dwl.model.domain.execution.port.node.ExecNodeHeartbeatData;
 import com.dwl.service.execution.config.ExecutionProperties;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -14,7 +15,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-import static com.dwl.common.constant.execution.ExecutionConstant.*;
 import static com.dwl.common.constant.system.RedisKey.EXEC_NODE_RUNTIME;
 
 /**
@@ -64,14 +64,14 @@ public class ExecNodeRuntimeCache {
      */
     public void refresh(String nodeName, ExecNodeHeartbeatData heartbeat) {
         Map<String, String> runtime = new HashMap<>();
-        runtime.put(RUNTIME_FIELD_IN_FLIGHT, String.valueOf(Objects.isNull(heartbeat.inFlight()) ? 0 : heartbeat.inFlight()));
-        runtime.put(RUNTIME_FIELD_MAX_CONCURRENT,
+        runtime.put(ExecNodeRuntimeField.IN_FLIGHT.getCode(), String.valueOf(Objects.isNull(heartbeat.inFlight()) ? 0 : heartbeat.inFlight()));
+        runtime.put(ExecNodeRuntimeField.MAX_CONCURRENT.getCode(),
                 String.valueOf(Objects.isNull(heartbeat.maxConcurrent()) ? 1 : heartbeat.maxConcurrent()));
-        runtime.put(RUNTIME_FIELD_BROWSER_TYPE, Objects.isNull(heartbeat.browserType()) ? "" : heartbeat.browserType());
-        runtime.put(RUNTIME_FIELD_EVENT, Objects.isNull(heartbeat.event()) ? "" : heartbeat.event());
-        runtime.put(RUNTIME_FIELD_REPORTED_AT,
+        runtime.put(ExecNodeRuntimeField.BROWSER_TYPE.getCode(), Objects.isNull(heartbeat.browserType()) ? "" : heartbeat.browserType());
+        runtime.put(ExecNodeRuntimeField.EVENT.getCode(), Objects.isNull(heartbeat.event()) ? "" : heartbeat.event());
+        runtime.put(ExecNodeRuntimeField.REPORTED_AT.getCode(),
                 Objects.isNull(heartbeat.reportedAt()) ? "" : heartbeat.reportedAt().toString());
-        runtime.put(RUNTIME_FIELD_ACCEPTED_AT, LocalDateTime.now().toString());
+        runtime.put(ExecNodeRuntimeField.ACCEPTED_AT.getCode(), LocalDateTime.now().toString());
         String key = EXEC_NODE_RUNTIME + nodeName;
         try {
             redisTemplate.opsForHash().putAll(key, runtime);
@@ -99,9 +99,9 @@ public class ExecNodeRuntimeCache {
                 return Optional.empty();
             }
             return Optional.of(new NodeRuntime(
-                    toInt(runtime.get(RUNTIME_FIELD_IN_FLIGHT)),
-                    toInt(runtime.get(RUNTIME_FIELD_MAX_CONCURRENT)),
-                    Objects.isNull(runtime.get(RUNTIME_FIELD_BROWSER_TYPE)) ? "" : String.valueOf(runtime.get(RUNTIME_FIELD_BROWSER_TYPE))));
+                    toInt(runtime.get(ExecNodeRuntimeField.IN_FLIGHT.getCode())),
+                    toInt(runtime.get(ExecNodeRuntimeField.MAX_CONCURRENT.getCode())),
+                    Objects.isNull(runtime.get(ExecNodeRuntimeField.BROWSER_TYPE.getCode())) ? "" : String.valueOf(runtime.get(ExecNodeRuntimeField.BROWSER_TYPE.getCode()))));
         } catch (Exception e) {
             log.warn("节点运行态读取失败，视为无新鲜余量：nodeName={}", nodeName, e);
             return Optional.empty();

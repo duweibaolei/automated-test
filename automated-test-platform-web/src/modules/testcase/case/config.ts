@@ -4,6 +4,7 @@
  * @Author ByDWL
  */
 import {CASE_IMPORT_FORMAT, CASE_SOURCE} from '@/constants/testcase'
+import {CASE_STATUS, SCOPE_TYPE} from '@/constants/status'
 import type {ScopeType} from '../../../types/common'
 import type {
     CaseImportFormat,
@@ -41,24 +42,24 @@ export const CASE_SCOPE_COLUMNS: TableColumnsType<CaseScopeRelation> = [
 
 // 用例状态选项
 export const CASE_STATUS_OPTIONS: SelectOption<CaseStatus>[] = [
-    {label: '草稿', value: 'draft'},
-    {label: '正常', value: 'active'},
-    {label: '不稳定', value: 'unstable'},
-    {label: '失效', value: 'disabled'},
+    {label: '草稿', value: CASE_STATUS.DRAFT},
+    {label: '正常', value: CASE_STATUS.ACTIVE},
+    {label: '不稳定', value: CASE_STATUS.UNSTABLE},
+    {label: '失效', value: CASE_STATUS.DISABLED},
 ]
 
 // 覆盖范围类型选项
 export const SCOPE_TYPE_OPTIONS: SelectOption<ScopeType>[] = [
-    {label: '前端页面', value: 'frontend_page'},
-    {label: '前端组件', value: 'frontend_component'},
-    {label: '后端接口', value: 'backend_api'},
-    {label: '后端服务', value: 'backend_service'},
-    {label: '数据库表', value: 'database_table'},
+    {label: '前端页面', value: SCOPE_TYPE.FRONTEND_PAGE},
+    {label: '前端组件', value: SCOPE_TYPE.FRONTEND_COMPONENT},
+    {label: '后端接口', value: SCOPE_TYPE.BACKEND_API},
+    {label: '后端服务', value: SCOPE_TYPE.BACKEND_SERVICE},
+    {label: '数据库表', value: SCOPE_TYPE.DATABASE_TABLE},
 ]
 
 // 新增一条空白覆盖范围
 export function createScopeRow(): CaseScopePayload {
-    return {scopeType: 'backend_service', scopePathPattern: ''}
+    return {scopeType: SCOPE_TYPE.BACKEND_SERVICE, scopePathPattern: ''}
 }
 
 // 用例详情元素表格列
@@ -172,7 +173,7 @@ export function createCaseForm(): CaseFormState {
         moduleName: undefined,
         source: CASE_SOURCE.MANUAL,
         priority: 'P2',
-        status: 'draft',
+        status: CASE_STATUS.DRAFT,
         preCondition: '',
         description: '',
         scopes: [],

@@ -5,7 +5,6 @@ import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.test_management.repository.TestCaseRepository;
 import com.dwl.model.domain.test_management.repository.TestDataSetRepository;
 import com.dwl.service.test_management.application.command.testcase.dataset.BindCaseDataSetsCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -25,11 +24,6 @@ import java.util.Set;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        绑定用例测试数据集命令处理器
-        
-        流程：校验用例存在 -> 校验每个数据集存在 -> 仓储追加绑定 (幂等)
-        """)
 public class BindCaseDataSetsCommandHandler {
 
     private final TestCaseRepository testCaseRepository;

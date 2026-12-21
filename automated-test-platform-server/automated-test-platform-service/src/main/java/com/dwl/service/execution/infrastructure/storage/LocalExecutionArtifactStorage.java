@@ -17,11 +17,14 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
 import java.time.Instant;
-import java.util.*;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.Set;
+import java.util.UUID;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
-import static com.dwl.common.constant.execution.ExecutionConstant.ARTIFACT_CONTENT_EMPTY_MESSAGE;
+import static com.dwl.common.constant.execution.ExecutionConstant.*;
 
 /**
  * 本地产物存储
@@ -44,27 +47,7 @@ public class LocalExecutionArtifactStorage implements ExecutionArtifactStorage {
     /**
      * 存储键白名单：UUID + 允许的扩展名
      */
-    private static final Pattern KEY_PATTERN = Pattern.compile(
-            "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
-                    + "\\.(png|jpg|jpeg|webp|mp4|webm)$");
-
-    /**
-     * 产物类型到允许扩展名的映射
-     */
-    private static final Map<String, Set<String>> KIND_EXTENSIONS = Map.of(
-            "screenshot", Set.of("png", "jpg", "jpeg", "webp"),
-            "video", Set.of("mp4", "webm"));
-
-    /**
-     * 扩展名到内容类型的映射
-     */
-    private static final Map<String, String> CONTENT_TYPES = Map.of(
-            "png", "image/png",
-            "jpg", "image/jpeg",
-            "jpeg", "image/jpeg",
-            "webp", "image/webp",
-            "mp4", "video/mp4",
-            "webm", "video/webm");
+    private static final Pattern KEY_PATTERN = Pattern.compile(ARTIFACT_STORAGE_KEY_REGEX);
 
     /**
      * 执行管控配置
@@ -86,7 +69,7 @@ public class LocalExecutionArtifactStorage implements ExecutionArtifactStorage {
             throw new BusinessException(ErrorCode.EXECUTION_ARTIFACT_INVALID, ARTIFACT_CONTENT_EMPTY_MESSAGE);
         }
         String normalizedKind = Objects.isNull(kind) ? "" : kind.trim().toLowerCase(Locale.ROOT);
-        Set<String> allowed = KIND_EXTENSIONS.get(normalizedKind);
+        Set<String> allowed = ARTIFACT_KIND_EXTENSIONS.get(normalizedKind);
         if (Objects.isNull(allowed)) {
             throw new BusinessException(ErrorCode.EXECUTION_ARTIFACT_INVALID, "不支持的产物类型：" + kind);
         }
@@ -130,7 +113,8 @@ public class LocalExecutionArtifactStorage implements ExecutionArtifactStorage {
         }
         String extension = storageKey.substring(storageKey.lastIndexOf('.') + 1)
                 .toLowerCase(Locale.ROOT);
-        return new ArtifactContent(target, CONTENT_TYPES.getOrDefault(extension, "application/octet-stream"));
+        return new ArtifactContent(target,
+                ARTIFACT_CONTENT_TYPES.getOrDefault(extension, ARTIFACT_DEFAULT_CONTENT_TYPE));
     }
 
     /**

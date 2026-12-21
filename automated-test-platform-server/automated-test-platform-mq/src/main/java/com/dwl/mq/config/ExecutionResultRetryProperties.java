@@ -25,21 +25,25 @@ public class ExecutionResultRetryProperties {
     /**
      * 重试总开关，关闭后受理失败直接进入死信
      */
+    @Schema(description = "重试总开关，关闭后受理失败直接进入死信")
     private boolean retryEnabled = true;
 
     /**
      * 重试次数上限（不含首投）
      */
+    @Schema(description = "重试次数上限（不含首投）")
     private int maxRetries = 3;
 
     /**
      * 各次重试的退避时长（毫秒），默认 10 秒、60 秒、300 秒
      */
+    @Schema(description = "各次重试的退避时长（毫秒），默认 10 秒、60 秒、300 秒")
     private long[] retryDelaysMs = {10_000L, 60_000L, 300_000L};
 
     /**
      * 是否写入受理失败记录
      */
+    @Schema(description = "是否写入受理失败记录")
     private boolean persistFailureRecord = true;
 
     /**

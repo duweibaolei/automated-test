@@ -10,7 +10,6 @@ import com.dwl.model.domain.test_management.aggregate.BusinessLink;
 import com.dwl.model.domain.test_management.entity.CaseLinkRelation;
 import com.dwl.model.domain.test_management.entity.CaseScopeRelation;
 import com.dwl.model.domain.test_management.entity.LinkNode;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
@@ -28,7 +27,6 @@ import static com.dwl.common.constant.common.ScopeConstant.PATH_WILDCARD;
  */
 @Repository
 @RequiredArgsConstructor
-@Schema(description = "报告链路覆盖数据源读取器")
 public class LinkSourceReader {
 
     private final BusinessLinkMapper businessLinkMapper;

@@ -9,13 +9,13 @@ import com.dwl.dao.code_analysis.mapper.ChangeAnalysisMapper;
 import com.dwl.model.domain.code_analysis.aggregate.ChangeAnalysis;
 import com.dwl.service.code_analysis.application.query.ChangeAnalysisStatisticsQuery;
 import com.dwl.service.code_analysis.application.vo.ChangeAnalysisStatisticsVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
 
+import static com.dwl.common.constant.code_analysis.CodeAnalysisConstant.*;
 import static com.dwl.common.util.number.NumberUtils.nullToZero;
 
 /**
@@ -30,40 +30,7 @@ import static com.dwl.common.util.number.NumberUtils.nullToZero;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        变更分析统计概览查询处理器
-        
-        CQRS 读操作处理器，使用一次总数查询加三次分组查询完成统计，避免按状态、风险、来源逐项 count；风险等级按生效等级COALESCE(risk_level_manual，risk_level) 统计
-        """)
 public class ChangeAnalysisStatisticsQueryHandler {
-
-    /**
-     * 生效风险等级表达式
-     *
-     */
-    private static final String EFFECTIVE_RISK_EXPRESSION =
-            "CASE WHEN risk_level_manual IS NOT NULL AND risk_level_manual <> '' "
-                    + "THEN risk_level_manual ELSE risk_level END";
-
-    /**
-     * 分组计数字段别名
-     *
-     */
-    private static final String COUNT_ALIAS = "COUNT(*) AS cnt";
-
-    /**
-     * 生效风险等级分组列别名
-     * <p>
-     * MySQL 对未起别名的表达式列返回表达式原文作为列名，按固定键取值会全部取空，
-     * 因此分组表达式必须显式起别名，并用同一别名作为结果键
-     */
-    private static final String EFFECTIVE_RISK_ALIAS = "effective_risk";
-
-    /**
-     * 分组计数字段键
-     *
-     */
-    private static final String COUNT_KEY = "cnt";
 
     private final ChangeAnalysisMapper changeAnalysisMapper;
 
@@ -88,8 +55,8 @@ public class ChangeAnalysisStatisticsQueryHandler {
 
         Map<String, Long> statusCounts = groupCount(query, "status", "status", "status");
         Map<String, Long> riskCounts = groupCount(query,
-                EFFECTIVE_RISK_EXPRESSION + " AS " + EFFECTIVE_RISK_ALIAS,
-                EFFECTIVE_RISK_EXPRESSION, EFFECTIVE_RISK_ALIAS);
+                STATISTICS_EFFECTIVE_RISK_EXPRESSION + " AS " + STATISTICS_EFFECTIVE_RISK_ALIAS,
+                STATISTICS_EFFECTIVE_RISK_EXPRESSION, STATISTICS_EFFECTIVE_RISK_ALIAS);
         Map<String, Long> triggerCounts = groupCount(query, "trigger_source",
                 "trigger_source", "trigger_source");
 
@@ -136,7 +103,7 @@ public class ChangeAnalysisStatisticsQueryHandler {
     private Map<String, Long> groupCount(ChangeAnalysisStatisticsQuery query, String selectExpression,
                                          String groupExpression, String keyColumn) {
         QueryWrapper<ChangeAnalysis> wrapper = buildBase(query)
-                .select(selectExpression, COUNT_ALIAS)
+                .select(selectExpression, STATISTICS_COUNT_ALIAS)
                 .groupBy(groupExpression);
         List<Map<String, Object>> rows = changeAnalysisMapper.selectMaps(wrapper);
         Map<String, Long> counts = new HashMap<>();
@@ -148,7 +115,7 @@ public class ChangeAnalysisStatisticsQueryHandler {
             if (Objects.isNull(key)) {
                 continue;
             }
-            counts.merge(String.valueOf(key).toLowerCase(Locale.ROOT), rowToLong(row.get(COUNT_KEY)), Long::sum);
+            counts.merge(String.valueOf(key).toLowerCase(Locale.ROOT), rowToLong(row.get(STATISTICS_COUNT_KEY)), Long::sum);
         }
         return counts;
     }

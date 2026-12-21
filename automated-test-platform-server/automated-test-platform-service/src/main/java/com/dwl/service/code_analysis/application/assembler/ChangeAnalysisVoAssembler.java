@@ -7,7 +7,6 @@ import com.dwl.model.domain.code_analysis.entity.AffectedScope;
 import com.dwl.service.code_analysis.application.vo.AffectedScopeVO;
 import com.dwl.service.code_analysis.application.vo.ChangeAnalysisVO;
 import com.dwl.service.code_analysis.application.vo.GitCommitVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.util.Objects;
 
@@ -19,11 +18,6 @@ import java.util.Objects;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        变更分析 VO 装配器
-        
-        集中变更分析相关的实体到 VO 映射，供分页与详情两个查询处理器共用，字段变更时只需要修改一处
-        """)
 public final class ChangeAnalysisVoAssembler {
 
     private ChangeAnalysisVoAssembler() {

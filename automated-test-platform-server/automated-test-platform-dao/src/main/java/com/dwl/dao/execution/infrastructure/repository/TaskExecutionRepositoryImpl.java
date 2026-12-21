@@ -8,7 +8,6 @@ import com.dwl.dao.execution.infrastructure.repository.taskexecution.TaskExecuti
 import com.dwl.dao.execution.mapper.execution.TaskExecutionMapper;
 import com.dwl.model.domain.execution.aggregate.TaskExecution;
 import com.dwl.model.domain.execution.repository.TaskExecutionRepository;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
@@ -27,12 +26,6 @@ import static com.dwl.common.constant.execution.ExecutionConstant.ACCEPTABLE_STA
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        任务执行记录仓储实现
-        
-        基础设施层，实现领域层的 TaskExecutionRepository 接口，
-        状态回写以「执行记录 ID + 非终态」条件更新保证幂等，步骤结果随聚合根同步写入。
-        """)
 @Slf4j
 @Repository
 @RequiredArgsConstructor
@@ -148,7 +141,7 @@ public class TaskExecutionRepositoryImpl implements TaskExecutionRepository {
     /**
      * 受理迟到的真实终态结果
      * <p>
-     * 条件更新、字段映射与步骤结果补写由 {@link LateResultAcceptor} 承载，
+     * 条件更新、字段映射与步骤结果补写由 {@link TaskExecution} 承载，
      * 只用「状态 error + 超时回收固定文案」做条件更新，非超时错误不会被覆盖
      *
      * @param execution 已应用终态的执行记录
@@ -177,7 +170,7 @@ public class TaskExecutionRepositoryImpl implements TaskExecutionRepository {
                 .set(TaskExecution::getStatus, ExecutionTaskStatus.CANCELLED.getCode())
                 .set(TaskExecution::getEndTime, execution.getEndTime())
                 .set(TaskExecution::getDurationMs, execution.getDurationMs());
-        return taskExecutionMapper.update(null, wrapper) > 0;
+        return taskExecutionMapper.update(wrapper) > 0;
     }
 
     /**

@@ -7,7 +7,6 @@ import com.dwl.common.enums.testmanagement.RecommendedAction;
 import com.dwl.common.util.BeanCopyUtils;
 import com.dwl.model.domain.code_analysis.port.AffectedCaseRecord;
 import com.dwl.service.code_analysis.application.vo.AffectedCaseVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.util.Objects;
 
@@ -18,11 +17,6 @@ import java.util.Objects;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        受影响用例装配器
-        
-        将代码分析域读模型映射为受影响用例 VO，并派生自动化状态与推荐动作
-        """)
 public final class AffectedCaseVoAssembler {
 
     private AffectedCaseVoAssembler() {

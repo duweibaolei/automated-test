@@ -4,7 +4,6 @@ import com.dwl.model.domain.execution.repository.TaskExecutionRepository;
 import com.dwl.service.execution.application.service.dispatch.TaskExecutionDispatcher;
 import com.dwl.service.execution.application.service.task.TestTaskProgressAggregator;
 import com.dwl.service.execution.config.ExecutionProperties;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -23,11 +22,6 @@ import java.util.List;
  */
 @Slf4j
 @Component
-@Schema(description = """
-        执行记录补派发扫描器
-        
-        周期扫描「任务运行中 + 当前执行轮次仍有超时 pending 记录」的任务，先由进度聚合器取回剩余额度，再走既有派发流程补派发。无可用节点时派发器保留 pending 并告警，下一轮继续重试；不改动任何终态，也不新增状态
-        """)
 public class ExecutionRedispatchScanner {
 
     private final TaskExecutionRepository taskExecutionRepository;

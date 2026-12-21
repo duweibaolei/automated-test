@@ -17,12 +17,10 @@
 
 #include "common/engine_platform.h"
 #include "common/engine_status.h"
-
-/** 错误消息缓冲区大小 */
-#define GIT_ERROR_BUFFER_SIZE 512
+#include "common/engine_constants.h"
 
 /** 线程局部错误消息缓冲区 */
-static ATP_THREAD_LOCAL char g_git_error_buffer[GIT_ERROR_BUFFER_SIZE];
+static ATP_THREAD_LOCAL char g_git_error_buffer[ATP_BUFFER_SIZE_SMALL];
 
 const char* git_set_error(const char* format, ...) {
     va_list args;

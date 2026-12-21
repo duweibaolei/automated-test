@@ -5,6 +5,8 @@
   @Author ByDWL
 -->
 <script lang="ts" setup>
+import {COLOR_PRIMARY} from '@/constants/theme'
+
 defineProps<{
   // 受影响用例
   cases: AffectedCase[]
@@ -55,7 +57,7 @@ const filterModel: AffectedCaseFilterState = {
 const cellRenderers = {
   caseNo: textCell<AffectedCase>((record) => formatNullableText(record.caseNo), 'mono', {
     fontWeight: 600,
-    color: '#2563eb',
+    color: COLOR_PRIMARY,
   }),
   caseName: textCell<AffectedCase>((record) => formatNullableText(record.caseName)),
   moduleName: textCell<AffectedCase>((record) => formatNullableText(record.moduleName)),

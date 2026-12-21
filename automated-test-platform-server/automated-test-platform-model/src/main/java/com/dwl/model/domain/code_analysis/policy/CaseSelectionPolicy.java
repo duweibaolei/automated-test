@@ -1,11 +1,12 @@
 package com.dwl.model.domain.code_analysis.policy;
 
 import com.dwl.common.enums.code_analysis.FileChangeType;
+import com.dwl.common.enums.code_analysis.impact.ImpactKind;
 import com.dwl.common.enums.testmanagement.AffectedType;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.util.*;
 
-import static com.dwl.common.constant.code_analysis.CodeAnalysisConstant.*;
 import static com.dwl.common.constant.common.ScopeConstant.PATH_WILDCARD;
 import static com.dwl.common.util.StringUtils.isNotNull;
 import static com.dwl.common.util.path.PathUtils.normalizeSeparators;
@@ -19,6 +20,13 @@ import static com.dwl.common.util.path.PathUtils.normalizeSeparators;
  *
  * @Author ByDWL
  */
+@Schema(description = """
+        用例圈选策略
+        
+        变更分析完成后的受影响用例圈选规则集中在此处，便于后续单点替换：
+        只圈选已入选回归且非符号类的影响范围，按用例声明的路径模式匹配，
+        并把文件变更类型映射为用例受影响类型。
+        """)
 public final class CaseSelectionPolicy {
 
     private CaseSelectionPolicy() {
@@ -39,8 +47,8 @@ public final class CaseSelectionPolicy {
         if (!Integer.valueOf(1).equals(scope.selectedForRegression())) {
             return false;
         }
-        if (IMPACT_KIND_SYMBOL.equals(scope.impactKind())
-                || IMPACT_KIND_CHANGED_SYMBOL.equals(scope.impactKind())) {
+        if (ImpactKind.SYMBOL.getCode().equals(scope.impactKind())
+                || ImpactKind.CHANGED_SYMBOL.getCode().equals(scope.impactKind())) {
             return false;
         }
         return isNotNull(scope.scopeType()) && isNotNull(scope.scopePath());
@@ -80,8 +88,8 @@ public final class CaseSelectionPolicy {
      * @return 用例受影响类型编码
      */
     public static String resolveAffectedType(String impactKind, String changeType) {
-        if (IMPACT_KIND_DIRECT_DEPENDENT.equals(impactKind)
-                || IMPACT_KIND_TRANSITIVE_DEPENDENT.equals(impactKind)) {
+        if (ImpactKind.DIRECT_DEPENDENT.getCode().equals(impactKind)
+                || ImpactKind.TRANSITIVE_DEPENDENT.getCode().equals(impactKind)) {
             return AffectedType.RISK_AFFECTED.getCode();
         }
         String normalized = FileChangeType.normalize(changeType);
@@ -186,6 +194,7 @@ public final class CaseSelectionPolicy {
      * @param changeType            文件变更类型
      * @param selectedForRegression 入选标记
      */
+    @Schema(description = "影响范围视图，圈选策略的只读输入，由 ACL 从 affected_scope 映射，避免策略依赖其他域实体。")
     public record ScopeView(String scopeType, String scopePath, String impactKind,
                             String changeType, Integer selectedForRegression) {
     }
@@ -197,6 +206,7 @@ public final class CaseSelectionPolicy {
      * @param scopeType        范围类型
      * @param scopePathPattern 用例路径模式
      */
+    @Schema(description = "用例路径规则视图。")
     public record RuleView(Long caseId, String scopeType, String scopePathPattern) {
     }
 
@@ -207,6 +217,7 @@ public final class CaseSelectionPolicy {
      * @param analysisId   分析 ID
      * @param affectedType 受影响类型
      */
+    @Schema(description = "圈选结果项。")
     public record SelectionItem(Long caseId, Long analysisId, String affectedType) {
     }
 }

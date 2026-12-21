@@ -1,7 +1,6 @@
 package com.dwl.model.domain.execution.port.execution.log;
 
 import com.dwl.model.domain.execution.port.execution.ExecutionLogEntry;
-import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.util.List;
 
@@ -13,12 +12,6 @@ import java.util.List;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        执行过程日志存储端口
-        
-        实时执行日志的写入与增量读取；具体实现可以是 Redis 等外部存储，
-        领域层不感知存储介质与保留策略
-        """)
 public interface ExecutionLogStore {
 
     /**

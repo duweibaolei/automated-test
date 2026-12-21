@@ -5,7 +5,6 @@ import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.execution.aggregate.ExecNode;
 import com.dwl.model.domain.execution.repository.ExecNodeRepository;
 import com.dwl.service.execution.application.command.node.DisableExecNodeCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -23,11 +22,6 @@ import java.util.Objects;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        停用执行节点命令处理器
-        
-        人工停用节点后节点不参与派发，心跳只刷新时间而不会恢复状态；节点不存在返回 3007
-        """)
 public class DisableExecNodeCommandHandler {
 
     private final ExecNodeRepository execNodeRepository;

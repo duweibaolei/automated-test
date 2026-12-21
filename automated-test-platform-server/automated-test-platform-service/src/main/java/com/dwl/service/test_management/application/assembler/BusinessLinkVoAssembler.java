@@ -5,7 +5,6 @@ import com.dwl.model.domain.test_management.aggregate.BusinessLink;
 import com.dwl.model.domain.test_management.entity.LinkNode;
 import com.dwl.service.test_management.application.vo.link.BusinessLinkVO;
 import com.dwl.service.test_management.application.vo.link.LinkNodeVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.util.List;
 import java.util.Objects;
@@ -19,11 +18,6 @@ import static com.dwl.common.constant.CommonConstant.UTILITY_CLASS_INSTANTIATION
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        业务链路装配器
-        
-        只做领域对象与视图对象之间的字段映射，不含业务规则
-        """)
 public final class BusinessLinkVoAssembler {
 
     /**

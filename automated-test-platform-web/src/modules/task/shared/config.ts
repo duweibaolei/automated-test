@@ -4,24 +4,25 @@
  * @Author ByDWL
  */
 import type {SelectOption} from '@/types/common'
+import {BROWSER_TYPE} from '@/constants/task'
 
 // 浏览器展示名
 export const BROWSER_LABEL: Record<string, string> = {
-    chromium: 'Chrome',
-    firefox: 'Firefox',
-    webkit: 'Safari',
-    edge: 'Edge',
-    api: 'API',
-    android: 'Android',
-    ios: 'iOS',
+    [BROWSER_TYPE.CHROMIUM]: 'Chrome',
+    [BROWSER_TYPE.FIREFOX]: 'Firefox',
+    [BROWSER_TYPE.WEBKIT]: 'Safari',
+    [BROWSER_TYPE.EDGE]: 'Edge',
+    [BROWSER_TYPE.API]: 'API',
+    [BROWSER_TYPE.ANDROID]: 'Android',
+    [BROWSER_TYPE.IOS]: 'iOS',
 }
 
 // 浏览器选项
 export const BROWSER_OPTIONS: SelectOption<string>[] = [
-    {label: 'Chrome', value: 'chromium'},
-    {label: 'Firefox', value: 'firefox'},
-    {label: 'Safari', value: 'webkit'},
-    {label: 'Edge', value: 'edge'},
+    {label: 'Chrome', value: BROWSER_TYPE.CHROMIUM},
+    {label: 'Firefox', value: BROWSER_TYPE.FIREFOX},
+    {label: 'Safari', value: BROWSER_TYPE.WEBKIT},
+    {label: 'Edge', value: BROWSER_TYPE.EDGE},
 ]
 
 // 并发数选项

@@ -1,6 +1,5 @@
 package com.dwl.service.system.application.command.user;
 
-
 import com.dwl.common.dynamic.DynamicFieldSource;
 import com.dwl.common.dynamic.DynamicFieldSupport;
 import com.dwl.model.domain.system.aggregate.User;

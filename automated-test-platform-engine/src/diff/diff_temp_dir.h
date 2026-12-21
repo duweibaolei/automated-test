@@ -12,13 +12,14 @@
 #define ATP_ENGINE_DIFF_TEMP_DIR_H
 
 #include <stddef.h>
+#include "../common/engine_constants.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 /** 临时路径缓冲区大小 */
-#define DIFF_TEMP_PATH_SIZE 1024
+#define DIFF_TEMP_PATH_SIZE ATP_BUFFER_SIZE_MEDIUM
 
 /**
  * 生成唯一临时目录路径

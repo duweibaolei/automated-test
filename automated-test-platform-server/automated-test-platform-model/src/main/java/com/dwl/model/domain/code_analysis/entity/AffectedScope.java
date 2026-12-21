@@ -6,6 +6,8 @@ import com.dwl.common.enums.ScopePathType;
 import com.dwl.common.enums.SelectedStatus;
 import com.dwl.common.enums.code_analysis.CodeAnalysisScopeType;
 import com.dwl.common.enums.code_analysis.FileChangeType;
+import com.dwl.common.enums.code_analysis.impact.ImpactKind;
+import com.dwl.common.enums.code_analysis.impact.SelectionSource;
 import com.dwl.model.domain.code_analysis.policy.RegressionSelectionPolicy;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
@@ -14,8 +16,6 @@ import lombok.experimental.SuperBuilder;
 import java.io.Serial;
 import java.time.LocalDateTime;
 import java.util.Objects;
-
-import static com.dwl.common.constant.code_analysis.CodeAnalysisConstant.*;
 
 /**
  * 影响范围实体
@@ -139,10 +139,6 @@ public class AffectedScope extends Entity<Long> {
     @Schema(description = "最后人工操作时间")
     private LocalDateTime manualAdjustedAt;
 
-    /**
-     * 更新时间
-     */
-
     /* ================================================================
      * 业务方法
      * ================================================================ */
@@ -224,7 +220,7 @@ public class AffectedScope extends Entity<Long> {
                 // 入选结论由影响类型推导，不再一律默认选入
                 .selectedForRegression(selected)
                 // 自动基线在创建时固化，供人工覆盖后恢复
-                .selectionSource(SELECTION_SOURCE_AUTO)
+                .selectionSource(SelectionSource.AUTO.getCode())
                 .autoSelectedForRegression(selected)
                 .build();
     }
@@ -247,12 +243,12 @@ public class AffectedScope extends Entity<Long> {
                 .scopeType(scopeType)
                 .scopeName(scopeName)
                 .scopePath(scopePath)
-                .impactKind(IMPACT_KIND_MANUAL_ADDED)
+                .impactKind(ImpactKind.MANUAL_ADDED.getCode())
                 // 原因同时写入依据，保证详情页可直接解释这条人工范围
                 .evidence(reason)
                 .changeType(FileChangeType.normalize(null))
                 .selectedForRegression(SelectedStatus.SELECTED.getValue())
-                .selectionSource(SELECTION_SOURCE_MANUAL)
+                .selectionSource(SelectionSource.MANUAL.getCode())
                 .autoSelectedForRegression(null)
                 .manualReason(reason)
                 .manualUserId(userId)
@@ -323,7 +319,7 @@ public class AffectedScope extends Entity<Long> {
         }
         this.selectedForRegression = selected
                 ? SelectedStatus.SELECTED.getValue() : SelectedStatus.NOT_SELECTED.getValue();
-        this.selectionSource = SELECTION_SOURCE_MANUAL;
+        this.selectionSource = SelectionSource.MANUAL.getCode();
         this.manualReason = reason;
         this.manualUserId = userId;
         this.manualAdjustedAt = LocalDateTime.now();
@@ -341,7 +337,7 @@ public class AffectedScope extends Entity<Long> {
             return false;
         }
         this.selectedForRegression = this.autoSelectedForRegression;
-        this.selectionSource = SELECTION_SOURCE_AUTO;
+        this.selectionSource = SelectionSource.AUTO.getCode();
         this.manualReason = null;
         this.manualUserId = null;
         this.manualAdjustedAt = null;
@@ -354,7 +350,7 @@ public class AffectedScope extends Entity<Long> {
      * @return 人工新增时返回 true
      */
     public boolean isManuallyAdded() {
-        return IMPACT_KIND_MANUAL_ADDED.equals(this.impactKind);
+        return ImpactKind.MANUAL_ADDED.getCode().equals(this.impactKind);
     }
 
     /**
@@ -363,7 +359,7 @@ public class AffectedScope extends Entity<Long> {
      * @return 人工新增或覆盖时返回 true
      */
     public boolean isManual() {
-        return SELECTION_SOURCE_MANUAL.equals(this.selectionSource);
+        return SelectionSource.MANUAL.getCode().equals(this.selectionSource);
     }
 
     /**
@@ -419,8 +415,8 @@ public class AffectedScope extends Entity<Long> {
      * @return 为符号级条目时返回 true
      */
     public boolean isSymbolScope() {
-        return IMPACT_KIND_SYMBOL.equals(this.impactKind)
-                || IMPACT_KIND_CHANGED_SYMBOL.equals(this.impactKind);
+        return ImpactKind.SYMBOL.getCode().equals(this.impactKind)
+                || ImpactKind.CHANGED_SYMBOL.getCode().equals(this.impactKind);
     }
 
     /**

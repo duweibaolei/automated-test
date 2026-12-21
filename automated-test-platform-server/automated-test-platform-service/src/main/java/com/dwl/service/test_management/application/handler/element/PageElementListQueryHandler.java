@@ -5,7 +5,6 @@ import com.dwl.dao.test_management.mapper.element.PageElementMapper;
 import com.dwl.model.domain.test_management.aggregate.PageElement;
 import com.dwl.service.test_management.application.assembler.PageElementVoAssembler;
 import com.dwl.service.test_management.application.vo.element.PageElementVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -22,11 +21,6 @@ import java.util.List;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        页面元素列表查询处理器
-        
-        CQRS 读操作，直接使用本域 Mapper 组装 VO，不经过领域模型
-        """)
 public class PageElementListQueryHandler {
 
     private final PageElementMapper pageElementMapper;

@@ -5,6 +5,7 @@
   @Author ByDWL
 -->
 <script lang="ts" setup>
+import {COLOR_PRIMARY} from '@/constants/theme'
 import type {ManualScopeFormState, ScopeSelectionFormState} from '../config'
 import {
   ANALYSIS_DETAIL_DESCRIPTION_FIELDS,
@@ -38,7 +39,7 @@ const analysisId = computed(() => props.detail?.analysis.id)
 const commitCellRenderers = {
   commitHash: textCell<GitCommit>((record) => formatNullableText(record.commitHash), 'mono', {
     fontWeight: 600,
-    color: '#2563eb',
+    color: COLOR_PRIMARY,
   }),
   changeSize: textCell<GitCommit>((record) => formatChangeSize(record)),
   commitTime: textCell<GitCommit>((record) => formatDateTimeOrUnknown(record.commitTime)),

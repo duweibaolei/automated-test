@@ -93,8 +93,8 @@ int impact_resolve_append_text(char *buffer, size_t capacity, int length,
 int impact_resolve_join_and_normalize(const char *base, const char *relative,
                                       char *out, size_t capacity) {
   char combined[IMPACT_PATH_CAPACITY];
-  int segment_starts[128];
-  int segment_lengths[128];
+  int segment_starts[IMPACT_PATH_MAX_SEGMENTS];
+  int segment_lengths[IMPACT_PATH_MAX_SEGMENTS];
   int segment_count = 0;
   size_t cursor = 0U;
   size_t combined_length = 0U;

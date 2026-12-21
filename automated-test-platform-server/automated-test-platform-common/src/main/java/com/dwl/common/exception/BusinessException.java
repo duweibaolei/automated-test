@@ -22,6 +22,7 @@ import java.io.Serial;
         业务逻辑中抛出的运行时异常，携带 ErrorCode 枚举以标识具体错误类型。
         """)
 public class BusinessException extends RuntimeException {
+
     @Serial
     private static final long serialVersionUID = 1L;
 

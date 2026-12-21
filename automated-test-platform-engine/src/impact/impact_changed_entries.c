@@ -6,6 +6,7 @@
  */
 
 #include "impact_analysis_internal.h"
+#include "impact_constants.h"
 
 #if defined(ATP_HAVE_LIBGIT2)
 
@@ -14,17 +15,6 @@
 #include <string.h>
 
 #include "impact_language.h"
-
-/** 单个变更文件输出的符号上限 */
-#define IMPACT_MAX_SYMBOLS_PER_FILE 30
-
-/** 变更文件条目关联文件上限 */
-#define IMPACT_MAX_DIRECT_PER_CHANGED 50
-
-/** 影响类型编码 */
-#define IMPACT_KIND_SYMBOL "symbol"
-#define IMPACT_KIND_CHANGED_SYMBOL "changed_symbol"
-#define IMPACT_KIND_CHANGED_FILE "changed_file"
 
 /**
  * 依赖种类对应的可读动词
@@ -174,7 +164,7 @@ int impact_append_changed_entries(ImpactResultBuilder* builder, const Dependency
                            (end_commit != NULL && end_commit[0] != '\0') ? end_commit : "?",
                            (resolved_revision != NULL && resolved_revision[0] != '\0')
                                ? resolved_revision
-                               : "HEAD");
+                               : ATP_GIT_REF_HEAD);
         }
         if (impact_result_builder_add(builder, scope_type, scope_name, path,
                                       IMPACT_KIND_CHANGED_FILE, evidence, related,
@@ -263,7 +253,7 @@ int impact_append_changed_entries(ImpactResultBuilder* builder, const Dependency
                            (end_commit != NULL && end_commit[0] != '\0') ? end_commit : "?",
                            (resolved_revision != NULL && resolved_revision[0] != '\0')
                                ? resolved_revision
-                               : "HEAD");
+                               : ATP_GIT_REF_HEAD);
         }
         if (attributed == 0) {
             const size_t used = strlen(evidence);

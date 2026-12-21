@@ -17,13 +17,13 @@ import com.dwl.model.domain.knowledge.aggregate.KnowledgeDocument;
 import com.dwl.model.domain.knowledge.repository.KnowledgeBaseRepository;
 import com.dwl.model.domain.knowledge.repository.KnowledgeDocumentRepository;
 import com.dwl.service.knowledge.application.command.IngestKnowledgeDocumentCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
 
+import static com.dwl.common.constant.knowledge.KnowledgeConstant.EMBEDDING_FLOAT_SIZE;
 import static com.dwl.common.util.digest.DigestUtils.sha256Hex;
 
 /**
@@ -36,14 +36,7 @@ import static com.dwl.common.util.digest.DigestUtils.sha256Hex;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        知识文档入库命令处理器
-        
-        幂等键为 (知识库ID，内容校验和)；AI 只做切分与向量化，文档与切片在本地单事务写入
-        """)
 public class IngestKnowledgeDocumentCommandHandler {
-
-    private static final int FLOAT_SIZE = 4;
 
     private final KnowledgeBaseRepository knowledgeBaseRepository;
 
@@ -166,7 +159,7 @@ public class IngestKnowledgeDocumentCommandHandler {
             throw new BusinessException(ErrorCode.KNOWLEDGE_DOCUMENT_INGEST_FAILED,
                     "向量 base64 非法", exception);
         }
-        if (bytes.length != dim * FLOAT_SIZE) {
+        if (bytes.length != dim * EMBEDDING_FLOAT_SIZE) {
             throw new BusinessException(ErrorCode.KNOWLEDGE_DOCUMENT_INGEST_FAILED,
                     "向量字节长度与维度不一致");
         }

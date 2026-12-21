@@ -13,6 +13,8 @@
 
 #include <stdlib.h>
 
+#include "../impact/impact_constants.h"
+
 /**
  * 依赖图结构
  */
@@ -120,7 +122,7 @@ int dependency_graph_add_edge(const DependencyGraph *graph, const int from_file,
   const int capacity = graph->reverse_capacities[to_file];
 
   if (count == capacity) {
-    const int next_capacity = capacity == 0 ? 4 : capacity * 2;
+    const int next_capacity = capacity == 0 ? IMPACT_GRAPH_LIST_INITIAL_CAPACITY : capacity * 2;
     int *grown = realloc(list, (size_t)next_capacity * sizeof(int));
 
     if (grown == NULL) {

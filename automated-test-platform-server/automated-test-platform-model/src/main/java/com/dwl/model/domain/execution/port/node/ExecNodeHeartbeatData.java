@@ -25,11 +25,11 @@ import java.time.LocalDateTime;
         不含数据库主键，节点名与执行器配置的 nodeId 一致
         """)
 public record ExecNodeHeartbeatData(
-        String nodeName,
-        String event,
-        Integer maxConcurrent,
-        String browserType,
-        Integer inFlight,
-        LocalDateTime reportedAt
+        @Schema(description = "节点名") String nodeName,
+        @Schema(description = "事件名") String event,
+        @Schema(description = "最大并发") Integer maxConcurrent,
+        @Schema(description = "浏览器类型") String browserType,
+        @Schema(description = "正在执行的任务数") Integer inFlight,
+        @Schema(description = "节点上报时间") LocalDateTime reportedAt
 ) {
 }

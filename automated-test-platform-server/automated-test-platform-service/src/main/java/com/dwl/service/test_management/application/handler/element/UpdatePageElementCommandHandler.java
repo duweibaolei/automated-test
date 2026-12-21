@@ -7,7 +7,6 @@ import com.dwl.common.transaction.IndependentTransactionExecutor;
 import com.dwl.model.domain.test_management.aggregate.PageElement;
 import com.dwl.model.domain.test_management.repository.PageElementRepository;
 import com.dwl.service.test_management.application.command.element.PageElementUpdateCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DuplicateKeyException;
@@ -26,11 +25,6 @@ import java.util.Objects;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        更新页面元素命令处理器
-        
-        流程：加载聚合根 -> 更新定位方式 -> 更新基本信息 -> 可选状态变更 -> 仓储保存。加载与保存放在独立事务中执行，唯一键冲突时只回滚本次写入，由本方法在事务之外翻译成业务异常
-        """)
 public class UpdatePageElementCommandHandler {
 
     private final PageElementRepository pageElementRepository;

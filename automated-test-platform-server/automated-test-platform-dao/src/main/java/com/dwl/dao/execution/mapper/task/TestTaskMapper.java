@@ -2,7 +2,6 @@ package com.dwl.dao.execution.mapper.task;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.dwl.model.domain.execution.aggregate.TestTask;
-import io.swagger.v3.oas.annotations.media.Schema;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
@@ -15,7 +14,6 @@ import java.util.Map;
  *
  * @Author ByDWL
  */
-@Schema(description = "测试任务 Mapper 接口")
 @Mapper
 public interface TestTaskMapper extends BaseMapper<TestTask> {
 

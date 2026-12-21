@@ -1,5 +1,7 @@
 package com.dwl.web.system.resource;
 
+import com.dwl.common.enums.action.ActionOperation;
+import com.dwl.common.enums.system.resource.SystemResourceType;
 import com.dwl.service.system.application.query.audit.AuditLogPageQuery;
 import com.dwl.service.system.application.service.audit.AuditLogApplicationService;
 import com.dwl.web.system.action.SystemActionBinder;
@@ -7,9 +9,7 @@ import com.dwl.web.system.action.SystemActionRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
-import static com.dwl.common.constant.common.ActionConstant.PAGE;
 import static com.dwl.common.constant.system.PermissionConstant.SYSTEM_AUDIT_READ;
-import static com.dwl.common.constant.system.SystemResourceConstant.AUDIT_LOG;
 
 /**
  * 审计日志资源处理器
@@ -33,7 +33,7 @@ public class AuditLogResourceHandler implements SystemResourceHandler {
      */
     @Override
     public String resource() {
-        return AUDIT_LOG;
+        return SystemResourceType.AUDIT_LOG.getCode();
     }
 
     /**
@@ -54,10 +54,13 @@ public class AuditLogResourceHandler implements SystemResourceHandler {
      */
     @Override
     public Object query(SystemActionRequest request) {
-        if (!PAGE.equals(request.operation())) {
-            throw binder.unsupported("审计日志查询", request.operation());
-        }
-        AuditLogPageQuery query = binder.bindPage(request, AuditLogPageQuery.class);
-        return auditLogApplicationService.page(query);
+        ActionOperation op = ActionOperation.fromCode(request.operation());
+        return switch (op) {
+            case PAGE -> {
+                AuditLogPageQuery query = binder.bindPage(request, AuditLogPageQuery.class);
+                yield auditLogApplicationService.page(query);
+            }
+            case null, default -> throw binder.unsupported("审计日志查询", request.operation());
+        };
     }
 }

@@ -1,6 +1,5 @@
 package com.dwl.common.page;
 
-
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -9,7 +8,6 @@ import com.dwl.common.enums.ErrorCode;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.common.query.PageQuery;
 import com.dwl.common.result.PageResult;
-import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.util.List;
 import java.util.Objects;
@@ -24,11 +22,6 @@ import static com.dwl.common.constant.CommonConstant.UTILITY_CLASS_INSTANTIATION
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        分页查询执行器
-        
-        统一完成分页参数校验、MyBatis-Plus 分页对象创建、记录转换、批量组装、内存切片和分页结果封装。
-        """)
 public final class PageQueryExecutor {
 
     private PageQueryExecutor() {
@@ -46,7 +39,6 @@ public final class PageQueryExecutor {
      * @param <V>       VO 类型
      * @return VO 分页结果
      */
-    @Schema(description = "执行分页查询并转换结果")
     public static <T, V> PageResult<V> execute(BaseMapper<T> mapper,
                                                PageQuery query,
                                                Wrapper<T> wrapper,

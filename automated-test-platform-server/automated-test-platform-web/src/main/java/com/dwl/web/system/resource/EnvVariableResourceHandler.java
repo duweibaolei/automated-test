@@ -1,5 +1,7 @@
 package com.dwl.web.system.resource;
 
+import com.dwl.common.enums.action.ActionOperation;
+import com.dwl.common.enums.system.resource.SystemResourceType;
 import com.dwl.service.system.application.command.envvariable.EnvVariableCreateCommand;
 import com.dwl.service.system.application.command.envvariable.EnvVariableDeleteCommand;
 import com.dwl.service.system.application.command.envvariable.EnvVariableUpdateCommand;
@@ -10,10 +12,8 @@ import com.dwl.web.system.action.SystemActionRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
-import static com.dwl.common.constant.common.ActionConstant.*;
 import static com.dwl.common.constant.system.PermissionConstant.SYSTEM_ENV_READ;
 import static com.dwl.common.constant.system.PermissionConstant.SYSTEM_ENV_WRITE;
-import static com.dwl.common.constant.system.SystemResourceConstant.ENV_VARIABLE;
 
 /**
  * 环境变量资源处理器
@@ -34,7 +34,7 @@ public class EnvVariableResourceHandler implements SystemResourceHandler {
      */
     @Override
     public String resource() {
-        return ENV_VARIABLE;
+        return SystemResourceType.ENV_VARIABLE.getCode();
     }
 
     /**
@@ -65,10 +65,11 @@ public class EnvVariableResourceHandler implements SystemResourceHandler {
      */
     @Override
     public Object query(SystemActionRequest request) {
-        if (!PAGE.equals(request.operation())) {
-            throw binder.unsupported("环境变量查询", request.operation());
-        }
-        return envVariableApplicationService.page(binder.bindPage(request, EnvVariablePageQuery.class));
+        ActionOperation op = ActionOperation.fromCode(request.operation());
+        return switch (op) {
+            case PAGE -> envVariableApplicationService.page(binder.bindPage(request, EnvVariablePageQuery.class));
+            case null, default -> throw binder.unsupported("环境变量查询", request.operation());
+        };
     }
 
     /**
@@ -79,7 +80,8 @@ public class EnvVariableResourceHandler implements SystemResourceHandler {
      */
     @Override
     public Object command(SystemActionRequest request) {
-        return switch (request.operation()) {
+        ActionOperation op = ActionOperation.fromCode(request.operation());
+        return switch (op) {
             case CREATE -> String.valueOf(envVariableApplicationService.create(
                     binder.bind(request, EnvVariableCreateCommand.class)));
             case UPDATE -> {
@@ -93,7 +95,7 @@ public class EnvVariableResourceHandler implements SystemResourceHandler {
                         .id(binder.requireId(request)).build());
                 yield null;
             }
-            default -> throw binder.unsupported("环境变量操作", request.operation());
+            case null, default -> throw binder.unsupported("环境变量操作", request.operation());
         };
     }
 }

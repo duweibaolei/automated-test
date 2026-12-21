@@ -1,6 +1,5 @@
 package com.dwl.model.domain.system.aggregate;
 
-
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.dwl.common.ddd.StatusAggregateRoot;
 import com.dwl.common.enums.EnableStatus;
@@ -79,6 +78,7 @@ public class Permission extends StatusAggregateRoot<Long> {
     /**
      * 子权限列表
      */
+    @Schema(description = "子权限列表")
     @Builder.Default
     @Setter(AccessLevel.NONE)
     private transient List<Permission> children = new ArrayList<>();
@@ -143,6 +143,5 @@ public class Permission extends StatusAggregateRoot<Long> {
     public List<Permission> getChildren() {
         return Collections.unmodifiableList(this.children);
     }
-
 
 }

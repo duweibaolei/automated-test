@@ -12,6 +12,7 @@ from pydantic import BaseModel
 
 from app.agents.contracts.enums.agent_type import AgentType
 from app.agents.tools.descriptor import ToolDescriptor, ToolHandler
+from app.core.constants.tools import DEFAULT_TOOL_TIMEOUT_SECONDS
 
 """
 描述符挂载属性名
@@ -26,7 +27,7 @@ def register_tool(
     description: str = "",
     input_model: type[BaseModel] | None = None,
     output_model: type[BaseModel] | None = None,
-    timeout_seconds: float = 10.0,
+    timeout_seconds: float = DEFAULT_TOOL_TIMEOUT_SECONDS,
 ) -> Callable[[ToolHandler], ToolHandler]:
     """
     工具注册装饰器

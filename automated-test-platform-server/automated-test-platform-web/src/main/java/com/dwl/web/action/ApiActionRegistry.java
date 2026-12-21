@@ -100,9 +100,9 @@ public class ApiActionRegistry {
     /**
      * 生成动作编码
      *
-     * @param provider      提供器
-     * @param method        方法
-     * @param explicitValue 显式动作编码
+     * @param resource       提供器
+     * @param method         方法
+     * @param explicitValues 显式动作编码
      * @return 动作编码
      */
     private List<String> actionNames(String resource, Method method, String[] explicitValues) {

@@ -1,6 +1,5 @@
 package com.dwl.security.util;
 
-
 import io.swagger.v3.oas.annotations.media.Schema;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
@@ -95,6 +94,5 @@ public final class SecurityUtil {
                 .map(SecurityContext::getAuthentication)
                 .orElse(null);
     }
-
 
 }

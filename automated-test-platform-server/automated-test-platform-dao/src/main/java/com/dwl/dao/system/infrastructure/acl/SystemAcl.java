@@ -1,6 +1,5 @@
 package com.dwl.dao.system.infrastructure.acl;
 
-
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.dwl.dao.common.crypto.EnvVariableCipher;
 import com.dwl.dao.system.mapper.gitrepository.GitRepositoryMapper;
@@ -10,7 +9,6 @@ import com.dwl.model.domain.code_analysis.port.GitRepositoryInfo;
 import com.dwl.model.domain.code_analysis.port.GitRepositoryInfoPort;
 import com.dwl.model.domain.system.aggregate.GitRepository;
 import com.dwl.model.domain.system.aggregate.RepositoryBranch;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -29,12 +27,6 @@ import java.util.*;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        系统管理域防腐层
-        
-        供其他限界上下文调用系统管理域的适配器
-        防腐层的作用：将外部域的模型转换成系统管理域的模型，外部域变更时只需要修改 ACL，不影响系统管理域的领域逻辑。
-        """)
 public class SystemAcl implements GitRepositoryInfoPort {
 
     private final GitRepositoryMapper gitRepositoryMapper;

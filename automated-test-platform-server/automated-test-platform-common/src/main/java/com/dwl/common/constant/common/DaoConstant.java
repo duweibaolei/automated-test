@@ -1,7 +1,5 @@
 package com.dwl.common.constant.common;
 
-import io.swagger.v3.oas.annotations.media.Schema;
-
 import static com.dwl.common.constant.CommonConstant.CONSTANT_CLASS_INSTANTIATION_MESSAGE;
 
 /**
@@ -11,11 +9,6 @@ import static com.dwl.common.constant.CommonConstant.CONSTANT_CLASS_INSTANTIATIO
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        数据访问常量
-        
-        统一维护 QueryWrapper 拼接使用的 SQL 片段。
-        """)
 public final class DaoConstant {
 
     /**

@@ -1,6 +1,5 @@
 package com.dwl.dao.system.infrastructure.repository;
 
-
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.dwl.common.enums.EnableStatus;
 import com.dwl.common.util.StringUtils;
@@ -8,7 +7,6 @@ import com.dwl.dao.common.crypto.EnvVariableCipher;
 import com.dwl.dao.system.mapper.gitrepository.GitRepositoryMapper;
 import com.dwl.model.domain.system.aggregate.GitRepository;
 import com.dwl.model.domain.system.repository.GitRepositoryRepository;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,11 +23,6 @@ import java.util.Objects;
  */
 @Repository
 @RequiredArgsConstructor
-@Schema(description = """
-        Git 仓库配置仓储实现
-        
-        基础设施层，实现领域层定义的 GitRepositoryRepository 接口。
-        """)
 public class GitRepositoryRepositoryImpl implements GitRepositoryRepository {
 
     private final GitRepositoryMapper gitRepositoryMapper;

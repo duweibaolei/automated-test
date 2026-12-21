@@ -29,6 +29,7 @@ import java.lang.reflect.Parameter;
 import java.util.Map;
 import java.util.Objects;
 
+import static com.dwl.common.constant.system.AuditConstant.TARGET_ID_GETTERS;
 import static com.dwl.common.constant.system.SecurityConstant.FORWARDED_FOR_HEADER;
 
 /**
@@ -45,11 +46,6 @@ import static com.dwl.common.constant.system.SecurityConstant.FORWARDED_FOR_HEAD
 @Component
 @RequiredArgsConstructor
 public class AuditLogAspect {
-
-    /**
-     * 目标 ID 反射候选方法
-     */
-    private static final String[] TARGET_ID_GETTERS = {"getUsername", "getName", "getId", "getCaseId"};
 
     private final AuditLogApplicationService auditLogApplicationService;
 
@@ -210,12 +206,6 @@ public class AuditLogAspect {
         return null;
     }
 
-    /**
-     * 从参数值提取对象 ID
-     *
-     * @param arg 参数值
-     * @return 对象 ID，无法提取返回 null
-     */
     /**
      * 解析统一动作请求覆盖的审计对象类型
      *

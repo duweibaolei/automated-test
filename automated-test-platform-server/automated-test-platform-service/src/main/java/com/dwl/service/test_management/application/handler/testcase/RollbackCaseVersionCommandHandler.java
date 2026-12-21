@@ -10,7 +10,6 @@ import com.dwl.model.domain.test_management.repository.TestCaseRepository;
 import com.dwl.security.util.SecurityUtil;
 import com.dwl.service.test_management.application.command.testcase.version.RollbackCaseVersionCommand;
 import com.dwl.service.test_management.application.service.CaseStepVersionRecorder;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -34,13 +33,6 @@ import java.util.Objects;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        用例版本回滚命令处理器
-        
-        流程：加载用例 -> 可选的乐观锁前置校验 -> 读取目标版本快照 ->按快照恢复基础字段与步骤 -> 保存 -> 追加一条新版本快照
-        
-        回滚本身也留痕：目标版本不删除，用例版本号继续递增
-        """)
 public class RollbackCaseVersionCommandHandler {
 
     private final TestCaseRepository testCaseRepository;

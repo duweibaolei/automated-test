@@ -5,12 +5,25 @@
 @Author ByDWL
 """
 
+from app.core.constants.prompts import CHANGE_PREVIEW_FILE_LIMIT
 from app.models.enums.risk_level import RiskLevel
 from app.models.risk.result import RiskAssessmentResult
 from app.models.risk.risk_factor import RiskFactor
 from app.utils.file_classifier import DATABASE_KEYWORDS, classify_changed_files
 
-# 高风险路径关键字
+"""
+高风险触发的最小变更文件数阈值
+"""
+_HIGH_RISK_FILE_COUNT_THRESHOLD = 10
+
+"""
+中风险触发的最小变更文件数阈值
+"""
+_MEDIUM_RISK_FILE_COUNT_THRESHOLD = 3
+
+"""
+高风险路径关键字
+"""
 HIGH_RISK_KEYWORDS = ("auth", "login", "security", "payment", "order", "user", "permission")
 
 
@@ -47,9 +60,9 @@ class RiskRuleAnalyzer:
             if any(keyword in lower for keyword in DATABASE_KEYWORDS)
         ]
 
-        if file_count >= 10 or sensitive_files:
+        if file_count >= _HIGH_RISK_FILE_COUNT_THRESHOLD or sensitive_files:
             risk_level = RiskLevel.HIGH
-        elif file_count >= 3 or database_files:
+        elif file_count >= _MEDIUM_RISK_FILE_COUNT_THRESHOLD or database_files:
             risk_level = RiskLevel.MEDIUM
         else:
             risk_level = RiskLevel.LOW
@@ -64,14 +77,14 @@ class RiskRuleAnalyzer:
             risk_factors.append(
                 RiskFactor(
                     factor="涉及敏感模块",
-                    value=", ".join(sensitive_files[:5]),
+                    value=", ".join(sensitive_files[:CHANGE_PREVIEW_FILE_LIMIT]),
                 )
             )
         if database_files:
             risk_factors.append(
                 RiskFactor(
                     factor="涉及数据库变更",
-                    value=", ".join(database_files[:5]),
+                    value=", ".join(database_files[:CHANGE_PREVIEW_FILE_LIMIT]),
                 )
             )
         risk_factors.append(

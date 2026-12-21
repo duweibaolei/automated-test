@@ -19,5 +19,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
         
         保存发布失败事件的类型、标识、聚合根与原始载荷，供定时补发重新投递
         """)
-public record PendingDomainEvent(String eventType, String eventId, String aggregateId, DomainEvent payload) {
+public record PendingDomainEvent(
+        @Schema(description = "事件类型") String eventType,
+        @Schema(description = "事件唯一标识") String eventId,
+        @Schema(description = "聚合根标识") String aggregateId,
+        @Schema(description = "事件载荷") DomainEvent payload) {
 }

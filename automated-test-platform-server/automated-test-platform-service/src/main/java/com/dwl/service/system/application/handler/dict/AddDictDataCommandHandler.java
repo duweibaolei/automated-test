@@ -6,7 +6,6 @@ import com.dwl.model.domain.system.aggregate.DictType;
 import com.dwl.model.domain.system.entity.DictData;
 import com.dwl.model.domain.system.repository.DictTypeRepository;
 import com.dwl.service.system.application.command.dict.SaveDictDataCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -23,13 +22,6 @@ import java.util.Objects;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        新增字典数据命令处理器
-        
-        应用层写操作处理器，负责编排领域对象完成新增字典数据用例
-        流程：加载聚合根 -> 聚合根新增数据项 -> 补齐可选字段 -> 仓储保存
-        注意：业务规则在聚合根内，Handler 只做编排，不写业务逻辑
-        """)
 @Slf4j
 @Component
 @RequiredArgsConstructor

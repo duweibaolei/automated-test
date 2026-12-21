@@ -3,7 +3,6 @@ package com.dwl.service.execution.application.handler.node;
 import com.dwl.model.domain.execution.aggregate.ExecNode;
 import com.dwl.model.domain.execution.repository.ExecNodeRepository;
 import com.dwl.service.execution.application.command.node.RegisterExecNodeCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -21,11 +20,6 @@ import java.util.Objects;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        注册执行节点命令处理器
-        
-        同一节点名称重复注册时复用原记录，更新地址与能力并刷新心跳，避免产生僵尸节点
-        """)
 public class RegisterExecNodeCommandHandler {
 
     private final ExecNodeRepository execNodeRepository;

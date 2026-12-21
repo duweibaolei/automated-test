@@ -10,7 +10,6 @@ import com.dwl.model.domain.test_management.repository.TestCaseRepository;
 import com.dwl.security.util.SecurityUtil;
 import com.dwl.service.test_management.application.command.testcase.merge.MergeCaseStepCommand;
 import com.dwl.service.test_management.application.command.testcase.merge.MergeGeneratedCaseCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -31,11 +30,6 @@ import java.util.Objects;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        合并 AI 建议用例命令处理器
-        
-        流程：加载聚合根 -> 校验人工维护来源与版本 -> 更新基础信息 -> 保存 -> 整体替换步骤；人工维护来源含 manual/hybrid/imported，纯自动用例仍按重复跳过，不进入合并
-        """)
 public class MergeGeneratedCaseCommandHandler {
 
     private final TestCaseRepository testCaseRepository;

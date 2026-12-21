@@ -3,6 +3,7 @@ package com.dwl.dao.code_analysis.infrastructure.repository;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.dwl.common.enums.code_analysis.AiSummaryStatus;
+import com.dwl.common.enums.code_analysis.impact.ImpactKind;
 import com.dwl.dao.code_analysis.mapper.AffectedScopeMapper;
 import com.dwl.dao.code_analysis.mapper.ChangeAnalysisCommitMapper;
 import com.dwl.dao.code_analysis.mapper.ChangeAnalysisMapper;
@@ -10,7 +11,6 @@ import com.dwl.model.domain.code_analysis.aggregate.ChangeAnalysis;
 import com.dwl.model.domain.code_analysis.entity.AffectedScope;
 import com.dwl.model.domain.code_analysis.entity.ChangeAnalysisCommit;
 import com.dwl.model.domain.code_analysis.repository.ChangeAnalysisRepository;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
@@ -22,8 +22,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import static com.dwl.common.constant.code_analysis.CodeAnalysisConstant.*;
-
 /**
  * 变更分析仓储实现
  * <p>
@@ -32,12 +30,6 @@ import static com.dwl.common.constant.code_analysis.CodeAnalysisConstant.*;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        变更分析仓储实现
-        
-        基础设施层，实现领域层定义的 ChangeAnalysisRepository 接口。
-        保存聚合根时同步持久化聚合内的影响范围与关联提交两个子集合。
-        """)
 @Slf4j
 @Repository
 @RequiredArgsConstructor
@@ -191,8 +183,8 @@ public class ChangeAnalysisRepositoryImpl implements ChangeAnalysisRepository {
                         .and(wrapper -> wrapper.isNull(AffectedScope::getImpactKind)
                                 .or()
                                 .notIn(AffectedScope::getImpactKind,
-                                        List.of(IMPACT_KIND_SYMBOL,
-                                                IMPACT_KIND_CHANGED_SYMBOL))));
+                                        List.of(ImpactKind.SYMBOL.getCode(),
+                                                ImpactKind.CHANGED_SYMBOL.getCode()))));
         return Objects.isNull(count) ? 0L : count;
     }
 
@@ -207,7 +199,7 @@ public class ChangeAnalysisRepositoryImpl implements ChangeAnalysisRepository {
         return affectedScopeMapper.selectList(
                         new LambdaQueryWrapper<AffectedScope>()
                                 .eq(AffectedScope::getAnalysisId, analysisId)
-                                .eq(AffectedScope::getImpactKind, IMPACT_KIND_CHANGED_FILE)
+                                .eq(AffectedScope::getImpactKind, ImpactKind.CHANGED_FILE.getCode())
                                 .orderByAsc(AffectedScope::getId))
                 .stream()
                 .map(AffectedScope::getScopePath)

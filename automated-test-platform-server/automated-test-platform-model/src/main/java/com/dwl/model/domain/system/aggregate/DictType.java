@@ -1,6 +1,5 @@
 package com.dwl.model.domain.system.aggregate;
 
-
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.dwl.common.ddd.StatusAggregateRoot;
 import com.dwl.common.enums.EnableStatus;
@@ -71,6 +70,7 @@ public class DictType extends StatusAggregateRoot<Long> {
     /**
      * 字典数据项列表
      */
+    @Schema(description = "字典数据项列表")
     @Builder.Default
     private transient List<DictData> dictDataList = new ArrayList<>();
 

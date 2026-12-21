@@ -11,7 +11,6 @@ import com.dwl.security.util.SecurityUtil;
 import com.dwl.service.code_analysis.application.command.AddManualScopeCommand;
 import com.dwl.service.code_analysis.application.command.ScopeSelectionTargetCommand;
 import com.dwl.service.code_analysis.application.command.UpdateScopeSelectionCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -32,11 +31,6 @@ import java.util.Objects;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        影响范围圈选命令处理器
-        
-        处理人工覆盖、新增、删除与恢复自动四类写操作。自动基线不覆盖，生效值按人工覆盖优先；每次写操作后发布圈选变更事件，由同步消费按当前范围重算用例关联，本处理器不创建自动任务。
-        """)
 public class AffectedScopeSelectionCommandHandler {
 
     private final ChangeAnalysisRepository changeAnalysisRepository;

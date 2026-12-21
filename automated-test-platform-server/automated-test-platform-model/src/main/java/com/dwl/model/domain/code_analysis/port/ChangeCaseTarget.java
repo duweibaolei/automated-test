@@ -23,6 +23,11 @@ import java.util.List;
         变更分析完成后为自动生成用例解析出的单个页面目标，由 ACL 从圈选结果与
         用例声明的 frontend_page 范围映射；解析不到页面时不产生目标
         """)
-public record ChangeCaseTarget(String pageUrl, String pageDescription, String moduleName,
-                               String requirement, List<String> changedPaths) {
+public record ChangeCaseTarget(
+        @Schema(description = "页面 URL 或路径") String pageUrl,
+        @Schema(description = "页面描述") String pageDescription,
+        @Schema(description = "归属模块") String moduleName,
+        @Schema(description = "生成需求") String requirement,
+        @Schema(description = "受影响变更路径") List<String> changedPaths
+) {
 }

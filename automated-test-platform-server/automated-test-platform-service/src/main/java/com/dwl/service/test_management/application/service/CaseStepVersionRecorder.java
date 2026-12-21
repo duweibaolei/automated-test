@@ -7,8 +7,8 @@ import com.dwl.model.domain.test_management.aggregate.TestCase;
 import com.dwl.model.domain.test_management.entity.CaseStep;
 import com.dwl.model.domain.test_management.entity.CaseVersion;
 import com.dwl.model.domain.test_management.repository.TestCaseRepository;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.NonNull;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,14 +24,26 @@ import java.util.*;
  */
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        用例步骤版本记录器
-        
-        步骤写操作的公共收尾：推进用例版本、刷新最后修改人，并把当前用例与步骤写入case_version 快照，保证每次步骤变更都留一版
-        """)
 public class CaseStepVersionRecorder {
 
     private final TestCaseRepository testCaseRepository;
+
+    private static @NonNull List<Map<String, Object>> getMaps(List<CaseStep> steps) {
+        List<Map<String, Object>> stepList = new ArrayList<>(steps.size());
+        for (CaseStep step : steps) {
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("stepOrder", step.getStepOrder());
+            item.put("elementId", step.getElementId());
+            item.put("actionType", step.getActionType());
+            item.put("actionValue", step.getActionValue());
+            item.put("assertType", step.getAssertType());
+            item.put("assertValue", step.getAssertValue());
+            item.put("waitTimeout", step.getWaitTimeout());
+            item.put("description", step.getDescription());
+            stepList.add(item);
+        }
+        return stepList;
+    }
 
     /**
      * 记录一次步骤变更的版本快照
@@ -98,19 +110,7 @@ public class CaseStepVersionRecorder {
         snapshot.put("preCondition", testCase.getPreCondition());
         snapshot.put("envId", testCase.getEnvId());
 
-        List<Map<String, Object>> stepList = new ArrayList<>(steps.size());
-        for (CaseStep step : steps) {
-            Map<String, Object> item = new LinkedHashMap<>();
-            item.put("stepOrder", step.getStepOrder());
-            item.put("elementId", step.getElementId());
-            item.put("actionType", step.getActionType());
-            item.put("actionValue", step.getActionValue());
-            item.put("assertType", step.getAssertType());
-            item.put("assertValue", step.getAssertValue());
-            item.put("waitTimeout", step.getWaitTimeout());
-            item.put("description", step.getDescription());
-            stepList.add(item);
-        }
+        List<Map<String, Object>> stepList = getMaps(steps);
         snapshot.put("steps", stepList);
 
         try {

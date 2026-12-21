@@ -13,6 +13,8 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Objects;
 
+import static com.dwl.common.constant.agent.AgentConstant.*;
+
 /**
  * Agent 长期记忆聚合根
  * <p>
@@ -38,21 +40,8 @@ import java.util.Objects;
         """)
 public class AgentMemory extends AggregateRoot<Long> {
 
-    /**
-     * 初始置信度：中性先验，不假设单次结论可直接采纳
-     */
-    public static final BigDecimal INITIAL_CONFIDENCE = new BigDecimal("0.50");
     @Serial
     private static final long serialVersionUID = 1L;
-    /**
-     * 每次同键复现的置信度增量
-     */
-    private static final BigDecimal CONFIDENCE_STEP = new BigDecimal("0.10");
-
-    /**
-     * 置信度上限：保留结论被后续推翻的余地
-     */
-    private static final BigDecimal MAX_CONFIDENCE = new BigDecimal("0.95");
 
     /**
      * 记忆类型
@@ -129,7 +118,6 @@ public class AgentMemory extends AggregateRoot<Long> {
     @Schema(description = "向量：小端 float32 原始字节，长度 = dim * 4")
     private byte[] embedding;
 
-
     /* ================================================================
      * 业务方法
      * ================================================================ */
@@ -150,7 +138,7 @@ public class AgentMemory extends AggregateRoot<Long> {
         return AgentMemory.builder()
                 .memoryType(memoryType).sourceType(sourceType).sourceId(sourceId)
                 .patternKey(patternKey).patternValue(patternValue)
-                .confidence(Objects.isNull(confidence) ? INITIAL_CONFIDENCE : confidence).hitCount(1).build();
+                .confidence(Objects.isNull(confidence) ? MEMORY_INITIAL_CONFIDENCE : confidence).hitCount(1).build();
     }
 
     /**
@@ -215,8 +203,8 @@ public class AgentMemory extends AggregateRoot<Long> {
      */
     private BigDecimal nextConfidence() {
         int repeats = Math.max(0, this.hitCount - 1);
-        return INITIAL_CONFIDENCE.add(CONFIDENCE_STEP.multiply(BigDecimal.valueOf(repeats)))
-                .min(MAX_CONFIDENCE)
+        return MEMORY_INITIAL_CONFIDENCE.add(MEMORY_CONFIDENCE_STEP.multiply(BigDecimal.valueOf(repeats)))
+                .min(MEMORY_MAX_CONFIDENCE)
                 .setScale(2, RoundingMode.HALF_UP);
     }
 

@@ -9,16 +9,11 @@
 #define ATP_ENGINE_IMPACT_RESULT_H
 
 #include "types/impact_types.h"
+#include "impact_constants.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
-
-/** 单条影响关联文件上限 */
-#define IMPACT_MAX_RELATED_FILES 50
-
-/** 结果条目总数上限 */
-#define IMPACT_MAX_IMPACTS 300
 
 /**
  * 结果构建器

@@ -22,6 +22,7 @@ import com.dwl.ai.client.dto.rootcause.RootCauseRequest;
 import com.dwl.ai.client.dto.rootcause.RootCauseResult;
 import com.dwl.ai.client.dto.summary.ChangeSummaryResult;
 import com.dwl.ai.client.dto.summary.SummaryRequest;
+import com.dwl.common.enums.ai.client.AiServiceResponseCode;
 import com.dwl.common.exception.ai.client.AiServiceResponseException;
 import com.dwl.common.util.json.JsonUtils;
 import lombok.extern.slf4j.Slf4j;
@@ -46,7 +47,6 @@ import static com.dwl.common.constant.ai.AiServiceConstant.*;
  */
 @Slf4j
 public class HttpAiServiceClient implements AiServiceClient {
-
 
     /**
      * 健康检查响应类型
@@ -210,11 +210,11 @@ public class HttpAiServiceClient implements AiServiceClient {
     public AgentRunResult getAgentRun(String runId) {
         AiResponse<AgentRunResult> response = invoker.getEnvelope(
                 "getAgentRun", AGENT_RUNS_PATH + "/" + runId, AGENT_RUN_TYPE);
-        if (response.getCode() == NOT_FOUND_CODE) {
+        if (response.getCode() == AiServiceResponseCode.NOT_FOUND.getValue()) {
             log.info("未找到 AI Agent 运行记录：runId={}", runId);
             return null;
         }
-        if (response.getCode() != SUCCESS_CODE) {
+        if (response.getCode() != AiServiceResponseCode.SUCCESS.getValue()) {
             throw new AiServiceResponseException("AI 服务业务码异常：operation=getAgentRun, runId="
                     + runId + ", code=" + response.getCode() + ", message=" + response.getMessage());
         }

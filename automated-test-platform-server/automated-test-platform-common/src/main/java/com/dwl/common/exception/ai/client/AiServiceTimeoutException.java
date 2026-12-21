@@ -1,6 +1,7 @@
 package com.dwl.common.exception.ai.client;
 
 import com.dwl.common.enums.ErrorCode;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serial;
 
@@ -11,7 +12,13 @@ import java.io.Serial;
  *
  * @Author ByDWL
  */
+@Schema(description = """
+        AI 服务调用超时异常
+        
+        连接或读取超时时抛出，错误码 5003，与「服务不可用」区分以便调用方决定重试或降级
+        """)
 public class AiServiceTimeoutException extends AiServiceException {
+
     @Serial
     private static final long serialVersionUID = 1L;
 

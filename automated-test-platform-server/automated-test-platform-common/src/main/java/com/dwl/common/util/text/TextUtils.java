@@ -1,7 +1,6 @@
 package com.dwl.common.util.text;
 
 import com.dwl.common.util.StringUtils;
-import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.util.Objects;
 
@@ -9,12 +8,11 @@ import static com.dwl.common.constant.CommonConstant.UTILITY_CLASS_INSTANTIATION
 
 /**
  * 通用文本空值与截断工具
- *
- * <p>只处理无业务含义的文本归一，不承担字段校验或业务状态判断。
+ * <p>
+ * 只处理无业务含义的文本归一，不承担字段校验或业务状态判断。
  *
  * @Author ByDWL
  */
-@Schema(description = "通用文本空值与截断工具")
 public final class TextUtils {
 
     private TextUtils() {

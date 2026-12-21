@@ -1,21 +1,18 @@
 package com.dwl.dao.code_analysis.infrastructure.acl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.dwl.common.enums.code_analysis.impact.ImpactKind;
 import com.dwl.common.util.StringUtils;
 import com.dwl.dao.code_analysis.mapper.AffectedScopeMapper;
 import com.dwl.model.domain.code_analysis.entity.AffectedScope;
 import com.dwl.model.domain.test_management.port.AffectedScopeQueryPort;
 import com.dwl.model.domain.test_management.port.AffectedScopeSnapshot;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Objects;
-
-import static com.dwl.common.constant.code_analysis.CodeAnalysisConstant.IMPACT_KIND_CHANGED_SYMBOL;
-import static com.dwl.common.constant.code_analysis.CodeAnalysisConstant.IMPACT_KIND_SYMBOL;
 
 /**
  * 影响范围查询防腐层
@@ -24,11 +21,6 @@ import static com.dwl.common.constant.code_analysis.CodeAnalysisConstant.IMPACT_
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        影响范围查询防腐层
-        
-        实现测试管理域声明的读取端口，把代码分析域的实体翻译为最小快照；只做读取与过滤，不修改代码分析域数据。
-        """)
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -66,7 +58,7 @@ public class AffectedScopeQueryAcl implements AffectedScopeQueryPort {
      * @return 符号级条目返回 true
      */
     private boolean isSymbolScope(AffectedScope scope) {
-        return IMPACT_KIND_SYMBOL.equals(scope.getImpactKind())
-                || IMPACT_KIND_CHANGED_SYMBOL.equals(scope.getImpactKind());
+        return ImpactKind.SYMBOL.getCode().equals(scope.getImpactKind())
+                || ImpactKind.CHANGED_SYMBOL.getCode().equals(scope.getImpactKind());
     }
 }

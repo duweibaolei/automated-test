@@ -19,6 +19,7 @@
  */
 
 #include "impact_analyzer.h"
+#include "impact_constants.h"
 #include "common/engine_status.h"
 #include "common/engine_messages.h"
 #include "common/string/engine_string.h"
@@ -38,15 +39,6 @@
 #include "impact_path_index.h"
 #include "impact_repo.h"
 #include "impact_result.h"
-
-/** 反向闭包最大深度 */
-#define IMPACT_MAX_DEPTH 3
-
-/** 反向闭包最大节点数 */
-#define IMPACT_MAX_CLOSURE 500
-
-/** 单次请求变更文件上限 */
-#define IMPACT_MAX_CHANGED 500
 
 /**
  * 规范化变更文件路径
@@ -332,7 +324,7 @@ ImpactResult impact_analyzer_analyze_cancelable(
 
     result.code = ENGINE_OK;
     {
-        char anchor_note[192];
+        char anchor_note[ATP_BUFFER_SIZE_FRAGMENT];
 
         anchor_note[0] = '\0';
         if (anchor_fallback) {
@@ -341,7 +333,7 @@ ImpactResult impact_analyzer_analyze_cancelable(
                            (end_commit != NULL && end_commit[0] != '\0') ? end_commit : "?",
                            (resolved_revision != NULL && resolved_revision[0] != '\0')
                                ? resolved_revision
-                               : "HEAD");
+                               : ATP_GIT_REF_HEAD);
         } else if (end_commit != NULL && end_commit[0] != '\0') {
             (void)snprintf(anchor_note, sizeof(anchor_note), " [结束提交锚点：%s]",
                            end_commit);

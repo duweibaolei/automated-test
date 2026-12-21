@@ -19,7 +19,6 @@ import com.dwl.model.domain.agent.repository.AgentToolCallRepository;
 import com.dwl.service.agent.application.command.AgentRunStartCommand;
 import com.dwl.service.agent.application.vo.AgentRunAcceptedVO;
 import com.dwl.service.agent.infrastructure.ai.AgentMemoryEmbeddingAdapter;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DuplicateKeyException;
@@ -46,22 +45,7 @@ import static com.dwl.common.util.text.TextUtils.trimAndTruncate;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        Agent 编排命令处理器
-        
-        写操作：触发异步编排并在终态时幂等回写三张表 (agent_conversation 汇总行、agent_memory、agent_tool_call)；runId 作为 AI 侧与本地回写的幂等键
-        """)
 public class AgentRunCommandHandler {
-
-    /**
-     * 终态回写最大尝试次数（含首次），冲突后整体重试
-     */
-    private static final int WRITE_BACK_MAX_ATTEMPTS = 2;
-
-    /**
-     * 模式值最大长度
-     */
-    private static final int MAX_PATTERN_VALUE_LENGTH = 2000;
 
     private final AiServiceClient aiServiceClient;
     private final AgentConversationRepository agentConversationRepository;
@@ -113,7 +97,7 @@ public class AgentRunCommandHandler {
         if (Objects.isNull(result) || !TERMINAL_RUN_STATUSES.contains(result.getStatus())) {
             return;
         }
-        for (int attempt = 1; attempt <= WRITE_BACK_MAX_ATTEMPTS; attempt++) {
+        for (int attempt = 1; attempt <= RUN_WRITE_BACK_MAX_ATTEMPTS; attempt++) {
             try {
                 boolean written = independentTransactionExecutor.execute(
                         () -> writeBackInTransaction(runId, result));
@@ -122,7 +106,7 @@ public class AgentRunCommandHandler {
                 }
                 return;
             } catch (DuplicateKeyException exception) {
-                if (attempt >= WRITE_BACK_MAX_ATTEMPTS) {
+                if (attempt >= RUN_WRITE_BACK_MAX_ATTEMPTS) {
                     log.error("Agent 运行结果回写冲突，重试次数已耗尽：runId={}，attempts={}",
                             runId, attempt, exception);
                     throw exception;
@@ -238,7 +222,7 @@ public class AgentRunCommandHandler {
         }
         String sourceType = candidate.getSourceType().trim();
         String patternKey = candidate.getPatternKey().trim();
-        String patternValue = trimAndTruncate(candidate.getPatternValue(), MAX_PATTERN_VALUE_LENGTH);
+        String patternValue = trimAndTruncate(candidate.getPatternValue(), RUN_MAX_PATTERN_VALUE_LENGTH);
 
         Optional<AgentMemory> existing = agentMemoryRepository.findOne(sourceType, patternKey);
         if (existing.isPresent()) {

@@ -16,6 +16,8 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 
+import static com.dwl.common.constant.CommonConstant.IDS_PROPERTY_SUFFIX;
+import static com.dwl.common.constant.CommonConstant.ID_PROPERTY_SUFFIX;
 import static com.dwl.common.constant.common.DaoConstant.FIELD_ID;
 
 /**
@@ -28,18 +30,6 @@ import static com.dwl.common.constant.common.DaoConstant.FIELD_ID;
  * @Author ByDWL
  */
 public class BusinessIdToStringSerializerModifier extends ValueSerializerModifier {
-
-    /**
-     * 外键属性名后缀
-     *
-     */
-    private static final String ID_SUFFIX = "Id";
-
-    /**
-     * 外键集合属性名后缀
-     *
-     */
-    private static final String IDS_SUFFIX = "Ids";
 
     /**
      * 按属性名与类型替换序列化器
@@ -77,7 +67,7 @@ public class BusinessIdToStringSerializerModifier extends ValueSerializerModifie
             return false;
         }
         String name = writer.getName();
-        return FIELD_ID.equals(name) || name.endsWith(ID_SUFFIX);
+        return FIELD_ID.equals(name) || name.endsWith(ID_PROPERTY_SUFFIX);
     }
 
     /**
@@ -89,7 +79,7 @@ public class BusinessIdToStringSerializerModifier extends ValueSerializerModifie
     private boolean isIdCollectionProperty(BeanPropertyWriter writer) {
         Class<?> rawType = rawType(writer);
         if (Objects.isNull(rawType) || !Collection.class.isAssignableFrom(rawType)
-                || !writer.getName().endsWith(IDS_SUFFIX)) {
+                || !writer.getName().endsWith(IDS_PROPERTY_SUFFIX)) {
             return false;
         }
         JavaType contentType = writer.getType().getContentType();

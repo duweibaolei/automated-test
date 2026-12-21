@@ -8,6 +8,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.regex.Pattern;
 
+import static com.dwl.common.constant.code_analysis.CodeAnalysisConstant.*;
+
 /**
  * Diff 补丁值对象
  * <p>
@@ -34,35 +36,26 @@ public record DiffPatch(
     private static final long serialVersionUID = 1L;
 
     /**
-     * 脱敏占位符
-     */
-    private static final String MASK = "***";
-
-    /**
      * 授权头与 Bearer 令牌
      */
-    private static final Pattern BEARER_PATTERN =
-            Pattern.compile("(?i)(\\bBearer\\s+)[A-Za-z0-9._~+/=-]+");
+    private static final Pattern BEARER_PATTERN = Pattern.compile(DIFF_PATCH_BEARER_REGEX);
 
     /**
      * 键值形态的口令与令牌，含 "Bearer 令牌" 整体写法
      */
-    private static final Pattern SECRET_ASSIGNMENT_PATTERN = Pattern.compile(
-            "(?i)(password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key|"
-                    + "client[_-]?secret|authorization)(\\s*[:=]\\s*)"
-                    + "(\"[^\"]*\"|'[^']*'|Bearer\\s+[^\\s,;]+|[^\\s,;]+)");
+    private static final Pattern SECRET_ASSIGNMENT_PATTERN =
+            Pattern.compile(DIFF_PATCH_SECRET_ASSIGNMENT_REGEX);
 
     /**
      * URL 中的账号口令
      */
     private static final Pattern URL_CREDENTIAL_PATTERN =
-            Pattern.compile("(?i)([a-z][a-z0-9+.-]*://[^\\s:/@]+:)([^\\s/@]+)(@)");
+            Pattern.compile(DIFF_PATCH_URL_CREDENTIAL_REGEX);
 
     /**
      * PEM 私钥块
      */
-    private static final Pattern PRIVATE_KEY_PATTERN = Pattern.compile(
-            "-----BEGIN [A-Z ]*PRIVATE KEY-----[\\s\\S]*?-----END [A-Z ]*PRIVATE KEY-----");
+    private static final Pattern PRIVATE_KEY_PATTERN = Pattern.compile(DIFF_PATCH_PRIVATE_KEY_REGEX);
 
     /**
      * 规则按顺序应用：先处理键值形态（含授权头里的 Bearer），再兜底独立的 Bearer 令牌
@@ -96,9 +89,9 @@ public record DiffPatch(
         if (Objects.isNull(patch) || patch.isBlank()) {
             return patch;
         }
-        String masked = PATTERNS.get(0).matcher(patch).replaceAll("$1$2" + MASK);
-        masked = PATTERNS.get(1).matcher(masked).replaceAll("$1" + MASK);
-        masked = PATTERNS.get(2).matcher(masked).replaceAll("$1" + MASK + "$3");
+        String masked = PATTERNS.get(0).matcher(patch).replaceAll("$1$2" + DIFF_PATCH_MASK);
+        masked = PATTERNS.get(1).matcher(masked).replaceAll("$1" + DIFF_PATCH_MASK);
+        masked = PATTERNS.get(2).matcher(masked).replaceAll("$1" + DIFF_PATCH_MASK + "$3");
         masked = PATTERNS.get(3).matcher(masked).replaceAll("[私钥已脱敏]");
         return masked;
     }

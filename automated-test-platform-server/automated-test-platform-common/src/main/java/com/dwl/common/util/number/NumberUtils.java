@@ -1,19 +1,16 @@
 package com.dwl.common.util.number;
 
-import io.swagger.v3.oas.annotations.media.Schema;
-
 import java.util.Objects;
 
 import static com.dwl.common.constant.CommonConstant.UTILITY_CLASS_INSTANTIATION_MESSAGE;
 
 /**
  * 通用数值空值转换工具
- *
- * <p>只处理 null 归一，不负责负数归零、范围校验或非法字符串解析。
+ * <p>
+ * 只处理 null 归一，不负责负数归零、范围校验或非法字符串解析。
  *
  * @Author ByDWL
  */
-@Schema(description = "通用数值空值转换工具")
 public final class NumberUtils {
 
     private NumberUtils() {

@@ -47,7 +47,6 @@ public class ChangeAnalysisCommit extends Entity<Long> {
             example = "1")
     private Long commitId;
 
-
     /**
      * 工厂方法：创建变更分析与提交关联
      *

@@ -9,7 +9,6 @@ import com.dwl.model.domain.test_management.repository.BusinessLinkRepository;
 import com.dwl.security.util.SecurityUtil;
 import com.dwl.service.test_management.application.command.link.BusinessLinkCreateCommand;
 import com.dwl.service.test_management.application.command.link.CreateLinkNodeCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -27,11 +26,6 @@ import java.util.Objects;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        创建业务链路命令处理器
-        
-        流程：生成链路编号 -> 校验编号唯一 -> 聚合根工厂方法 -> 逐个添加节点 -> 仓储保存
-        """)
 public class CreateBusinessLinkCommandHandler {
 
     private final BusinessLinkRepository businessLinkRepository;

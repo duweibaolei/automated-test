@@ -21,7 +21,6 @@ import com.dwl.model.domain.code_analysis.port.AffectedCaseStatistics;
 import com.dwl.service.code_analysis.application.assembler.RiskAssessmentAssembler;
 import com.dwl.service.code_analysis.application.query.RiskAssessmentPageQuery;
 import com.dwl.service.code_analysis.application.vo.RiskAssessmentVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -43,11 +42,6 @@ import static com.dwl.common.constant.code_analysis.CodeAnalysisConstant.INVALID
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        风险评估分页查询处理器
-        
-        CQRS 读操作处理器，风险分数与风险因素直接读取写入侧落库的结果，查询侧不再重复计算：数据库按 risk_score 倒序分页 (MySQL 中 NULL 排最后，历史未评分数据自然沉底)，再补齐提交信息、影响范围数量与受影响用例统计
-        """)
 public class RiskAssessmentPageQueryHandler {
 
     private final ChangeAnalysisMapper changeAnalysisMapper;

@@ -12,7 +12,6 @@ import com.dwl.model.domain.system.entity.RolePermission;
 import com.dwl.service.system.application.query.role.RoleDetailQuery;
 import com.dwl.service.system.application.vo.permission.PermissionVO;
 import com.dwl.service.system.application.vo.role.RoleVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -31,12 +30,6 @@ import java.util.stream.Collectors;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        角色详情查询处理器
-        
-        CQRS 读操作处理器，直接查数据库组装 VO, 不经过领域模型
-        读侧可以独立优化 (缓存、宽表、ES), 不影响写侧
-        """)
 @Slf4j
 @Component
 @RequiredArgsConstructor

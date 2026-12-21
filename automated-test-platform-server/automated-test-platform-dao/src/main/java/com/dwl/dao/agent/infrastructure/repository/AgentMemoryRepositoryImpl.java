@@ -4,7 +4,6 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.dwl.dao.agent.mapper.AgentMemoryMapper;
 import com.dwl.model.domain.agent.aggregate.AgentMemory;
 import com.dwl.model.domain.agent.repository.AgentMemoryRepository;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
@@ -26,12 +25,6 @@ import static com.dwl.common.constant.common.DaoConstant.LIMIT_ONE;
 @Slf4j
 @Repository
 @RequiredArgsConstructor
-@Schema(description = """
-        Agent 长期记忆仓储实现
-        
-        基础设施层，实现领域层定义的 AgentMemoryRepository 接口。
-        支持逐条写入、批量写入与按去重键查询。
-        """)
 public class AgentMemoryRepositoryImpl implements AgentMemoryRepository {
 
     private final AgentMemoryMapper agentMemoryMapper;

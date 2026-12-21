@@ -13,11 +13,7 @@
 
 #include <stddef.h>
 
-/** 路径缓冲区容量 */
-#define IMPACT_PATH_CAPACITY 1024
-
-/** 单条说明符最多解析目标数 */
-#define IMPACT_MAX_RESOLVED_TARGETS 32
+#include "impact_constants.h"
 
 #ifdef __cplusplus
 extern "C" {

@@ -6,6 +6,7 @@ LLM 变更摘要分析器
 """
 
 from app.clients.llm_client import LLMClient
+from app.core.constants.prompts import LLM_INPUT_PREVIEW_MAX_CHARS
 from app.models.enums.result_source import ResultSource
 from app.models.knowledge.context import KnowledgeContextItem
 from app.models.memory.context import MemoryContextItem
@@ -51,7 +52,7 @@ class SummaryLLMAnalyzer:
         """
         prompt = SUMMARY_USER_PROMPT.format(
             changed_files="\n".join(f"- {path}" for path in changed_files),
-            diff_content=diff_content[:8000] or "(无)",
+            diff_content=diff_content[:LLM_INPUT_PREVIEW_MAX_CHARS] or "(无)",
             knowledge_context=format_knowledge_context(knowledge_context),
             memory_context=format_memory_context(memory_context),
         )

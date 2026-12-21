@@ -5,7 +5,6 @@ import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.quality.aggregate.TestReport;
 import com.dwl.model.domain.quality.repository.TestReportRepository;
 import com.dwl.service.quality.application.command.PublishReportCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -23,11 +22,6 @@ import java.util.Objects;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        发布报告命令处理器
-        
-        流程：校验报告存在 -> 仅草稿可发布 -> 置为已发布
-        """)
 public class PublishReportCommandHandler {
 
     private final TestReportRepository testReportRepository;

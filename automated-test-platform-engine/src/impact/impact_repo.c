@@ -12,6 +12,7 @@
 
 #include "common/engine_status.h"
 #include "common/engine_messages.h"
+#include "common/engine_constants.h"
 
 #if defined(ATP_HAVE_LIBGIT2)
 
@@ -25,12 +26,10 @@
 #include "common/string/engine_string.h"
 #include "git/git_error.h"
 #include "git/repo_cache.h"
+#include "impact_constants.h"
 #include "impact_error.h"
 #include "impact_internal.h"
 #include "impact_repo_scan.h"
-
-/** 单文件解析大小上限（字节） */
-#define IMPACT_MAX_FILE_BYTES (512U * 1024U)
 
 /**
  * 仓库结构
@@ -42,7 +41,7 @@ struct ImpactRepo {
     char temp_path[DIFF_TEMP_PATH_SIZE];/**< 临时目录 */
     int has_temp_path;                  /**< 是否已创建临时目录 */
     int libgit2_ready;                  /**< 是否已初始化 libgit2 */
-    char resolved_revision[128];        /**< 实际解析到的修订 */
+    char resolved_revision[ATP_BUFFER_SIZE_REVISION];  /**< 实际解析到的修订 */
     int anchor_fallback;                /**< end_commit 未命中而回退 */
 };
 
@@ -59,7 +58,7 @@ static int resolve_branch_tree(git_repository* repository, const char* branch,
                                const char* end_commit, git_tree** out_tree,
                                char* resolved_revision, size_t resolved_size,
                                int* out_anchor_fallback) {
-    char candidate[512];
+    char candidate[ATP_BUFFER_SIZE_SMALL];
     int attempt;
 
     if (resolved_revision != NULL && resolved_size > 0U) {
@@ -69,7 +68,7 @@ static int resolve_branch_tree(git_repository* repository, const char* branch,
         *out_anchor_fallback = 0;
     }
 
-    for (attempt = 0; attempt < 4; ++attempt) {
+    for (attempt = 0; attempt < IMPACT_MAX_REVISION_ATTEMPTS; ++attempt) {
         const char* revision = NULL;
         git_object* object = NULL;
 
@@ -77,12 +76,12 @@ static int resolve_branch_tree(git_repository* repository, const char* branch,
             // 结束提交优先，保证行号与解析的版本一致
             revision = end_commit;
         } else if (attempt == 1 && branch != NULL && branch[0] != '\0') {
-            (void)snprintf(candidate, sizeof(candidate), "refs/remotes/origin/%s", branch);
+            (void)snprintf(candidate, sizeof(candidate), ATP_GIT_REF_REMOTE_ORIGIN_FMT, branch);
             revision = candidate;
         } else if (attempt == 2 && branch != NULL && branch[0] != '\0') {
             revision = branch;
         } else if (attempt == 3) {
-            revision = "HEAD";
+            revision = ATP_GIT_REF_HEAD;
         }
 
         if (revision == NULL) {
@@ -202,7 +201,7 @@ int impact_repo_open(const char* repo_url, const char* branch, const char* end_c
             "分支或修订不存在：%s",
             (end_commit != NULL && end_commit[0] != '\0')
                 ? end_commit
-                : ((branch != NULL && branch[0] != '\0') ? branch : "HEAD"));
+                : ((branch != NULL && branch[0] != '\0') ? branch : ATP_GIT_REF_HEAD));
 
         impact_repo_close(repo);
         *out_code = ENGINE_NOT_FOUND;

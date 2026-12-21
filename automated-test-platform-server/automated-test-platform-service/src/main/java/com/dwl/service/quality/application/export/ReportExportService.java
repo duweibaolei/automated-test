@@ -1,6 +1,8 @@
 package com.dwl.service.quality.application.export;
 
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.enums.quality.report.ReportExportFormat;
+import com.dwl.common.enums.quality.report.ReportExportSheet;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.quality.aggregate.QualityDailyStats;
 import com.dwl.model.domain.quality.aggregate.TestReport;
@@ -23,6 +25,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+import static com.dwl.common.constant.quality.QualityConstant.*;
+
 /**
  * 报告导出服务
  * <p>
@@ -44,25 +48,7 @@ public class ReportExportService {
     /**
      * 文件名日期格式
      */
-    private static final DateTimeFormatter FILE_DATE = DateTimeFormatter.ofPattern("yyyyMMdd");
-
-    /**
-     * 报告概览表头
-     */
-    private static final List<String> SUMMARY_HEADERS = List.of("指标", "值");
-
-    /**
-     * 失败用例表头
-     */
-    private static final List<String> FAILED_CASE_HEADERS = List.of(
-            "用例编号", "用例名称", "执行状态", "失败步骤", "错误信息", "截图");
-
-    /**
-     * 质量趋势表头
-     */
-    private static final List<String> TREND_HEADERS = List.of(
-            "日期", "环境ID", "环境名称", "浏览器", "总用例数", "执行记录数", "通过数", "失败数",
-            "通过率(%)", "新增缺陷", "解决缺陷", "自动用例", "手动用例", "混合用例");
+    private static final DateTimeFormatter FILE_DATE = DateTimeFormatter.ofPattern(EXPORT_FILE_DATE_PATTERN);
 
     private final ReportDetailQueryHandler reportDetailQueryHandler;
     private final ReportFailedCaseQueryHandler reportFailedCaseQueryHandler;
@@ -77,25 +63,26 @@ public class ReportExportService {
      * @return 导出文件载荷
      */
     public ExportPayload exportReport(Long reportId, String formatCode) {
-        ExportFormat format = resolveFormat(formatCode);
+        ReportExportFormat format = resolveFormat(formatCode);
         TestReportVO report = reportDetailQueryHandler.handle(reportId);
         List<FailedCaseVO> failedCases = reportFailedCaseQueryHandler.handle(reportId);
 
         List<List<String>> summaryRows = buildSummaryRows(report);
         List<List<String>> failedRows = buildFailedCaseRows(failedCases);
         byte[] content;
-        if (format == ExportFormat.CSV) {
+        if (format == ReportExportFormat.CSV) {
             List<List<String>> rows = new ArrayList<>(summaryRows);
             rows.add(List.of());
-            rows.add(FAILED_CASE_HEADERS);
+            rows.add(EXPORT_FAILED_CASE_HEADERS);
             rows.addAll(failedRows);
             content = tabularExportWriter.csv(rows);
         } else {
             content = tabularExportWriter.excel(List.of(
-                    new Sheet("报告概览", SUMMARY_HEADERS, summaryRows),
-                    new Sheet("失败用例", FAILED_CASE_HEADERS, failedRows)));
+                    new Sheet(ReportExportSheet.SUMMARY.getCode(), EXPORT_SUMMARY_HEADERS, summaryRows),
+                    new Sheet(ReportExportSheet.FAILED_CASE.getCode(), EXPORT_FAILED_CASE_HEADERS, failedRows)));
         }
-        String fileName = safeFileName(report.get(TestReport::getReportNo)) + "-report." + format.getExtension();
+        String fileName = safeFileName(report.get(TestReport::getReportNo))
+                + EXPORT_REPORT_FILE_SUFFIX + format.getExtension();
         log.info("报告已导出：reportId={}，format={}，failedCases={}",
                 reportId, format.getCode(), failedCases.size());
         return new ExportPayload(fileName, format.getContentType(), content);
@@ -109,14 +96,14 @@ public class ReportExportService {
      * @return 导出文件载荷
      */
     public ExportPayload exportTrend(int days, String formatCode) {
-        ExportFormat format = resolveFormat(formatCode);
+        ReportExportFormat format = resolveFormat(formatCode);
         List<QualityTrendVO> points = qualityTrendQueryHandler.handle(
                 QualityTrendQuery.builder().days(days).build());
         List<List<String>> rows = points.stream().map(this::buildTrendRow).toList();
-        byte[] content = format == ExportFormat.CSV
-                ? tabularExportWriter.csv(joinWithHeader(TREND_HEADERS, rows))
-                : tabularExportWriter.excel(List.of(new Sheet("质量趋势", TREND_HEADERS, rows)));
-        String fileName = "quality-trend-" + LocalDate.now().format(FILE_DATE)
+        byte[] content = format == ReportExportFormat.CSV
+                ? tabularExportWriter.csv(joinWithHeader(EXPORT_TREND_HEADERS, rows))
+                : tabularExportWriter.excel(List.of(new Sheet(ReportExportSheet.TREND.getCode(), EXPORT_TREND_HEADERS, rows)));
+        String fileName = EXPORT_TREND_FILE_PREFIX + LocalDate.now().format(FILE_DATE)
                 + "." + format.getExtension();
         log.info("质量趋势已导出：days={}，format={}，rows={}",
                 days, format.getCode(), rows.size());
@@ -129,9 +116,9 @@ public class ReportExportService {
      * @param formatCode 格式编码
      * @return 导出格式
      */
-    private ExportFormat resolveFormat(String formatCode) {
-        String code = Objects.isNull(formatCode) || formatCode.isBlank() ? ExportFormat.CSV.getCode() : formatCode;
-        ExportFormat format = ExportFormat.of(code);
+    private ReportExportFormat resolveFormat(String formatCode) {
+        String code = Objects.isNull(formatCode) || formatCode.isBlank() ? ReportExportFormat.CSV.getCode() : formatCode;
+        ReportExportFormat format = ReportExportFormat.of(code);
         if (Objects.isNull(format)) {
             throw new BusinessException(ErrorCode.BAD_REQUEST, "不支持的导出格式：" + formatCode);
         }

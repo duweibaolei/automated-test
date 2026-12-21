@@ -1,6 +1,5 @@
 package com.dwl.model.domain.system.event;
 
-
 import com.dwl.common.enums.EnableStatus;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;

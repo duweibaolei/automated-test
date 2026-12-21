@@ -1,8 +1,6 @@
 package com.dwl.dao.common.crypto;
 
-
 import com.dwl.common.util.StringUtils;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
@@ -25,13 +23,6 @@ import static com.dwl.common.constant.system.CryptoConstant.*;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        环境变量加解密器
-        
-        使用 AES-256-GCM 对敏感环境变量加密存储，密钥来自配置项 {@code ATP_ENV_VAR_KEY}。
-        密文格式为 {@code v1:} 前缀 + Base64(12 字节 IV + 密文 + 16 字节 GCM Tag)，历史明文不带头，读取时原样返回。
-        未配置密钥时退化为明文直通并告警。
-        """)
 @Slf4j
 @Component
 public class EnvVariableCipher {

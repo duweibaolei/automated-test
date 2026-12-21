@@ -1,7 +1,5 @@
 package com.dwl.common.constant.common;
 
-import io.swagger.v3.oas.annotations.media.Schema;
-
 import static com.dwl.common.constant.CommonConstant.CONSTANT_CLASS_INSTANTIATION_MESSAGE;
 
 /**
@@ -11,11 +9,6 @@ import static com.dwl.common.constant.CommonConstant.CONSTANT_CLASS_INSTANTIATIO
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        版本号常量
-        
-        统一维护业务数据的初始版本值。
-        """)
 public final class VersionConstant {
 
     /**

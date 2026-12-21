@@ -7,7 +7,6 @@ import com.dwl.model.domain.system.aggregate.User;
 import com.dwl.model.domain.system.event.UserDeletedEvent;
 import com.dwl.model.domain.system.repository.UserRepository;
 import com.dwl.service.system.application.command.user.DeleteUserCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -20,7 +19,6 @@ import java.util.Objects;
  *
  * @Author ByDWL
  */
-@Schema(description = "删除用户命令处理器")
 @Slf4j
 @Component
 @RequiredArgsConstructor

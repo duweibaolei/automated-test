@@ -1,6 +1,5 @@
 package com.dwl.mq.domain.publisher;
 
-
 import com.dwl.common.ddd.DomainEvent;
 import com.dwl.common.ddd.DomainEventPublisher;
 import com.dwl.mq.support.MqTransactionSupport;

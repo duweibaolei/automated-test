@@ -7,7 +7,6 @@ import com.dwl.model.domain.execution.aggregate.DebugSession;
 import com.dwl.model.domain.execution.port.debug.DebugControlPort;
 import com.dwl.model.domain.execution.repository.DebugSessionRepository;
 import com.dwl.service.execution.application.command.debug.StopDebugSessionCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -27,11 +26,6 @@ import static com.dwl.common.constant.execution.ExecutionConstant.DEBUG_SESSION_
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        停止单步调试会话命令处理器
-        
-        非终态会话置为 STOPPED 并落库后向节点投递 STOP；终态会话直接幂等返回，不重复投递
-        """)
 public class StopDebugSessionCommandHandler {
 
     private final DebugSessionRepository debugSessionRepository;

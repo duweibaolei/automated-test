@@ -10,7 +10,6 @@ import com.dwl.model.domain.quality.port.ReportSourcePort;
 import com.dwl.service.quality.application.assembler.ReportVoAssembler;
 import com.dwl.service.quality.application.query.ReportPageQuery;
 import com.dwl.service.quality.application.vo.TestReportVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -29,11 +28,6 @@ import java.util.Objects;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        测试报告分页查询处理器
-        
-        CQRS 读操作；报告按编号关键字与类型/状态筛选，任务名称经报告数据源端口补充
-        """)
 public class ReportPageQueryHandler {
 
     private final TestReportMapper testReportMapper;

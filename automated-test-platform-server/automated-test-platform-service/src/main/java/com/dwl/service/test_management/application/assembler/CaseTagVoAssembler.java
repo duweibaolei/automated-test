@@ -3,7 +3,6 @@ package com.dwl.service.test_management.application.assembler;
 import com.dwl.common.util.BeanCopyUtils;
 import com.dwl.model.domain.test_management.aggregate.CaseTag;
 import com.dwl.service.test_management.application.vo.tag.CaseTagVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.util.Objects;
 
@@ -16,11 +15,6 @@ import static com.dwl.common.constant.CommonConstant.UTILITY_CLASS_INSTANTIATION
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        用例标签装配器
-        
-        只做领域对象与视图对象之间的字段映射，不含业务规则
-        """)
 public final class CaseTagVoAssembler {
 
     /**

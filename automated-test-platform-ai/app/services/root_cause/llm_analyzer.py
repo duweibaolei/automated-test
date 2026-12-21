@@ -6,6 +6,7 @@ LLM 根因分析器
 """
 
 from app.clients.llm_client import LLMClient
+from app.core.constants.prompts import LLM_INPUT_PREVIEW_MAX_CHARS
 from app.models.enums.result_source import ResultSource
 from app.models.root_cause.result import RootCauseResult
 from app.prompts.root_cause import ROOT_CAUSE_SYSTEM_PROMPT, ROOT_CAUSE_USER_PROMPT
@@ -46,7 +47,7 @@ class RootCauseLLMAnalyzer:
         prompt = ROOT_CAUSE_USER_PROMPT.format(
             case_name=case_name,
             error_message=error_message,
-            execution_log=execution_log[:8000] or "(无)",
+            execution_log=execution_log[:LLM_INPUT_PREVIEW_MAX_CHARS] or "(无)",
         )
         return await analyze_json(
             self._client,

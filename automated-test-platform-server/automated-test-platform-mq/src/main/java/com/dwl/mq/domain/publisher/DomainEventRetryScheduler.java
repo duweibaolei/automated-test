@@ -1,6 +1,5 @@
 package com.dwl.mq.domain.publisher;
 
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -19,11 +18,6 @@ import java.util.List;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        领域事件补发任务
-        
-        周期重投本地补发队列中的失败事件：MQ 恢复后任务完成事件与令牌驱逐事件可自动补齐，无需人工重放；每轮记录补发成功数与剩余数，便于发现持续失败
-        """)
 public class DomainEventRetryScheduler {
 
     private final DomainEventRetryBuffer retryBuffer;

@@ -16,7 +16,7 @@
               "id": "local-default",
               "key": "<YOUR_MODELSCOPE_API_KEY>",
               "owner": "占位负责人",
-              "remark": "占位示例；真实密钥只放在 llm.local.json，多密钥结构见 wiki 04"
+              "remark": "占位示例；真实密钥只放在 llm.local.json"
             }
           ]
         }

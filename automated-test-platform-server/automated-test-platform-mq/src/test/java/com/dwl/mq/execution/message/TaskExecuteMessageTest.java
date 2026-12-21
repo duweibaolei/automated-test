@@ -3,7 +3,6 @@ package com.dwl.mq.execution.message;
 import com.dwl.model.domain.execution.port.context.ExecutableStep;
 import com.dwl.model.domain.execution.port.result.ExecutionVariable;
 import com.dwl.model.domain.execution.port.task.TaskExecutionCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -16,7 +15,6 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * @Author ByDWL
  */
-@Schema(description = "任务执行消息转换测试")
 class TaskExecuteMessageTest {
 
     /**

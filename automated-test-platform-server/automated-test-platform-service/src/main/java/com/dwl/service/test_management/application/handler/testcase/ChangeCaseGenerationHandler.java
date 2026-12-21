@@ -9,13 +9,15 @@ import com.dwl.model.domain.code_analysis.port.ChangeCaseTargetQueryPort;
 import com.dwl.service.test_management.application.command.testcase.generate.GenerateTestCasesCommand;
 import com.dwl.service.test_management.application.dto.CaseScopeDTO;
 import com.dwl.service.test_management.application.vo.testcase.generation.TestCaseGenerationVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Objects;
+
+import static com.dwl.common.constant.testmanagement.TestManagementConstant.CHANGE_CASE_MAX_CASES_PER_TARGET;
+import static com.dwl.common.constant.testmanagement.TestManagementConstant.CHANGE_CASE_MAX_TARGETS_PER_ANALYSIS;
 
 /**
  * 变更分析自动生成用例处理器
@@ -29,24 +31,7 @@ import java.util.Objects;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        变更分析自动生成用例处理器
-        
-        实现模型层 ChangeCaseGenerationPort: 按分析 ID 解析页面目标，复用GenerateTestCasesCommandHandler 的生成与落库编排；单次分析最多 5 个页面，每个页面最多 5 条用例；单个页面失败只记录并继续，不影响事件确认
-        """)
 public class ChangeCaseGenerationHandler implements ChangeCaseGenerationPort {
-
-    /**
-     * 单次分析的页面目标上限
-     *
-     */
-    private static final int MAX_TARGETS_PER_ANALYSIS = 5;
-
-    /**
-     * 单个页面的用例数量上限
-     *
-     */
-    private static final int MAX_CASES_PER_TARGET = 5;
 
     private final ChangeCaseTargetQueryPort changeCaseTargetQueryPort;
     private final ChangeCaseGenerationStatePort changeCaseGenerationStatePort;
@@ -99,7 +84,7 @@ public class ChangeCaseGenerationHandler implements ChangeCaseGenerationPort {
         int created = 0;
         int processed = 0;
         for (ChangeCaseTarget target : targets) {
-            if (processed >= MAX_TARGETS_PER_ANALYSIS) {
+            if (processed >= CHANGE_CASE_MAX_TARGETS_PER_ANALYSIS) {
                 break;
             }
             processed++;
@@ -132,7 +117,7 @@ public class ChangeCaseGenerationHandler implements ChangeCaseGenerationPort {
 
         return BeanCopyUtils.copy(target, GenerateTestCasesCommand.class, (source, command) -> {
             command.setScopes(List.of(scope));
-            command.setMaxCases(MAX_CASES_PER_TARGET);
+            command.setMaxCases(CHANGE_CASE_MAX_CASES_PER_TARGET);
             command.setPreview(false);
         });
     }

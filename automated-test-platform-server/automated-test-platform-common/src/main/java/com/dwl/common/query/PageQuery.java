@@ -1,6 +1,5 @@
 package com.dwl.common.query;
 
-
 import com.dwl.common.constant.common.PageConstant;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;

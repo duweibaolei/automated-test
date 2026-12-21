@@ -6,6 +6,7 @@
  */
 
 #include "impact_error.h"
+#include "impact_constants.h"
 
 #include "common/engine_platform.h"
 
@@ -16,11 +17,8 @@
 #include <git2.h>
 #endif
 
-/** 错误消息缓冲区大小 */
-#define IMPACT_ERROR_BUFFER_SIZE 512
-
 /** 线程局部错误缓冲区 */
-static ATP_THREAD_LOCAL char g_impact_error_buffer[IMPACT_ERROR_BUFFER_SIZE];
+static ATP_THREAD_LOCAL char g_impact_error_buffer[ATP_BUFFER_SIZE_SMALL];
 
 /**
  * 格式化错误消息到线程局部缓冲区

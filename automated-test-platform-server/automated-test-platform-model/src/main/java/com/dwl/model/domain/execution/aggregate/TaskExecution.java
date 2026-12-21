@@ -132,6 +132,7 @@ public class TaskExecution extends AggregateRoot<Long> {
     /**
      * 步骤结果列表
      */
+    @Schema(description = "步骤结果列表")
     @Builder.Default
     private transient List<ExecutionStepResult> stepResults = new ArrayList<>();
 

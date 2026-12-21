@@ -7,7 +7,6 @@ import com.dwl.model.domain.code_analysis.aggregate.ChangeAnalysis;
 import com.dwl.model.domain.quality.aggregate.DefectRecord;
 import com.dwl.model.domain.quality.port.AnalysisBriefSnapshot;
 import com.dwl.model.domain.quality.port.DefectBriefSnapshot;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
@@ -24,7 +23,6 @@ import java.util.Objects;
  */
 @Repository
 @RequiredArgsConstructor
-@Schema(description = "报告缺陷与变更分析数据源读取器")
 public class QualitySourceReader {
 
     private final DefectRecordMapper defectRecordMapper;

@@ -12,7 +12,6 @@ import com.dwl.model.domain.code_analysis.port.AffectedCaseRecord;
 import com.dwl.model.domain.code_analysis.port.AffectedCaseStatistics;
 import com.dwl.model.domain.test_management.aggregate.TestCase;
 import com.dwl.model.domain.test_management.entity.CaseAnalysisRelation;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
@@ -28,11 +27,6 @@ import java.util.stream.Collectors;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        测试管理域 ACL
-        
-        实现代码分析域定义的 AffectedCaseQueryPort，在本域内读取用例与分析关联及用例信息，对外只暴露代码分析域的读模型，避免应用层跨域直接依赖测试管理域 Mapper。
-        """)
 @Slf4j
 @Repository
 @RequiredArgsConstructor

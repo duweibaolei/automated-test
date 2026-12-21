@@ -11,8 +11,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.Objects;
 
-import static com.dwl.common.constant.mq.MqConstant.EXECUTION_RESULT_RETRY_COUNT_HEADER;
-import static com.dwl.common.constant.mq.MqConstant.EXECUTION_RESULT_RETRY_DELAY_QUEUE_PREFIX;
+import static com.dwl.common.constant.mq.MqConstant.*;
 
 /**
  * 执行结果重试投递器
@@ -27,11 +26,6 @@ import static com.dwl.common.constant.mq.MqConstant.EXECUTION_RESULT_RETRY_DELAY
 @Component
 @RequiredArgsConstructor
 public class ExecutionResultRetryPublisher {
-
-    /**
-     * 默认交换机（按队列名直接路由）
-     */
-    private static final String DEFAULT_EXCHANGE = "";
 
     private final RabbitTemplate rabbitTemplate;
     private final ExecutionResultRetryProperties properties;

@@ -3,7 +3,6 @@ package com.dwl.service.execution.infrastructure.cache;
 import com.dwl.model.domain.execution.port.execution.ExecutionLogEntry;
 import com.dwl.model.domain.execution.port.execution.log.ExecutionLogStore;
 import com.dwl.service.execution.config.ExecutionProperties;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -27,11 +26,6 @@ import static com.dwl.common.constant.system.RedisKey.EXECUTION_LOG;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-@Schema(description = """
-        Redis 执行日志存储
-        
-        每个执行记录一个列表键，追加日志后裁剪到最大条数并刷新过期时间；不做持久化建表
-        """)
 public class RedisExecutionLogStore implements ExecutionLogStore {
 
     private final StringRedisTemplate stringRedisTemplate;

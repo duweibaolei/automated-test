@@ -173,18 +173,21 @@ public class TestReport extends AggregateRoot<Long> {
     /**
      * 执行记录关联列表
      */
+    @Schema(description = "执行记录关联列表")
     @Builder.Default
     private transient List<ReportExecutionRelation> executionRelations = new ArrayList<>();
 
     /**
      * AI 根因分析列表
      */
+    @Schema(description = "AI 根因分析列表")
     @Builder.Default
     private transient List<AiRootCause> aiRootCauses = new ArrayList<>();
 
     /**
      * 手动失败标记列表
      */
+    @Schema(description = "手动失败标记列表")
     @Builder.Default
     private transient List<ManualFailureMark> manualFailureMarks = new ArrayList<>();
 

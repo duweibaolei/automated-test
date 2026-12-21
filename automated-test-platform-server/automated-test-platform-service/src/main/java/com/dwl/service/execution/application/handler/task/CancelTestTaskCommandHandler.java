@@ -11,7 +11,6 @@ import com.dwl.model.domain.execution.repository.ExecNodeRepository;
 import com.dwl.model.domain.execution.repository.TaskExecutionRepository;
 import com.dwl.model.domain.execution.repository.TestTaskRepository;
 import com.dwl.service.execution.application.command.task.CancelTestTaskCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -35,11 +34,6 @@ import static com.dwl.common.constant.execution.ExecutionConstant.*;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        取消测试任务命令处理器
-        
-        聚合根校验状态流转，仓储以「ID + 允许状态」条件更新兜底并发；条件更新影响 0 行说明状态已被其他请求推进，返回 3003。任务取消后同步取消当前执行轮次仍处于非终态的执行记录，正在执行的记录向所属节点投递取消指令，避免节点继续执行并回传通过结果
-        """)
 public class CancelTestTaskCommandHandler {
 
     private final TestTaskRepository testTaskRepository;

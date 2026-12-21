@@ -9,7 +9,6 @@ import com.dwl.dao.agent.mapper.AgentMemoryMapper;
 import com.dwl.model.domain.agent.aggregate.AgentMemory;
 import com.dwl.service.agent.application.query.AgentMemoryPageQuery;
 import com.dwl.service.agent.application.vo.AgentMemoryVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -24,11 +23,6 @@ import org.springframework.stereotype.Component;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        Agent 记忆查询处理器
-        
-        CQRS 读操作：直接使用本域 Mapper 分页查询记忆并组装 VO，不写库也不触发语义召回
-        """)
 public class AgentMemoryQueryHandler {
 
     private final AgentMemoryMapper agentMemoryMapper;

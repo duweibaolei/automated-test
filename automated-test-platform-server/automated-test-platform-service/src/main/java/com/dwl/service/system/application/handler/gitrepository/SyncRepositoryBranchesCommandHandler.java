@@ -13,7 +13,6 @@ import com.dwl.model.domain.system.repository.RepositoryBranchRepository;
 import com.dwl.service.system.application.command.gitrepository.SyncRepositoryBranchesCommand;
 import com.dwl.service.system.application.vo.gitrepository.RepositoryBranchListVO;
 import com.dwl.service.system.application.vo.gitrepository.RepositoryBranchVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -32,11 +31,6 @@ import java.util.Objects;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        同步仓库分支命令处理器
-        
-        应用层写操作处理器，流程：校验仓库 -> 调用引擎枚举远端分支 -> 整批替换缓存；引擎失败时不改动已有缓存，避免用失败结果覆盖上一次成功数据
-        """)
 @Slf4j
 @Component
 @RequiredArgsConstructor

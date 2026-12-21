@@ -6,29 +6,27 @@
  */
 import {COLOR_DANGER, COLOR_SUCCESS, COLOR_WARNING} from './theme'
 
-// 报告导出格式
-export const REPORT_EXPORT_FORMAT = {
-    CSV: 'csv',
-    EXCEL: 'excel',
-} as const
+// 报告导出格式枚举
+export enum REPORT_EXPORT_FORMAT {
+    CSV = 'csv',
+    EXCEL = 'excel',
+}
 
-export type ReportExportFormat = (typeof REPORT_EXPORT_FORMAT)[keyof typeof REPORT_EXPORT_FORMAT]
-
-// 报告导出文件扩展名
+// 报告导出文件扩展名（computed key 映射，保留 as const）
 export const REPORT_EXPORT_EXTENSION = {
     [REPORT_EXPORT_FORMAT.CSV]: 'csv',
     [REPORT_EXPORT_FORMAT.EXCEL]: 'xls',
 } as const
 
-// 趋势范围编码
-export const TREND_RANGE = {
-    DAYS_7: '7d',
-    DAYS_30: '30d',
-    DAYS_90: '90d',
-    CUSTOM: 'custom',
-} as const
+// 趋势范围编码枚举
+export enum TREND_RANGE {
+    DAYS_7 = '7d',
+    DAYS_30 = '30d',
+    DAYS_90 = '90d',
+    CUSTOM = 'custom',
+}
 
-// 各趋势范围对应的统计天数
+// 各趋势范围对应的统计天数（computed key 映射，保留 as const）
 export const TREND_RANGE_DAYS = {
     [TREND_RANGE.DAYS_7]: 7,
     [TREND_RANGE.DAYS_30]: 30,

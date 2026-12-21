@@ -42,6 +42,7 @@ public class DefectController implements ApiActionProvider {
      * @param operation 操作类型：resolve、close、reopen
      * @return 空响应
      */
+    // 待迁移：注解值因编译期常量限制暂保持 ActionConstant.TRANSITION
     @ApiAction(TRANSITION)
     @PreAuthorize(PermissionConstant.HAS_REPORT_WRITE)
     @Operation(summary = "缺陷状态流转")

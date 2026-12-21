@@ -7,7 +7,6 @@ import com.dwl.model.domain.quality.aggregate.TestReport;
 import com.dwl.model.domain.quality.port.ReportSourcePort;
 import com.dwl.service.quality.application.assembler.ReportVoAssembler;
 import com.dwl.service.quality.application.vo.TestReportVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -24,7 +23,6 @@ import java.util.Objects;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = "测试报告详情查询处理器")
 public class ReportDetailQueryHandler {
 
     private final TestReportMapper testReportMapper;

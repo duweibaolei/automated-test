@@ -2,7 +2,6 @@ package com.dwl.dao.quality.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.dwl.model.domain.quality.entity.LinkNodeQualityStat;
-import io.swagger.v3.oas.annotations.media.Schema;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -12,7 +11,6 @@ import org.apache.ibatis.annotations.Param;
  *
  * @Author ByDWL
  */
-@Schema(description = "链路节点质量统计 Mapper 接口")
 @Mapper
 public interface LinkNodeQualityStatMapper extends BaseMapper<LinkNodeQualityStat> {
 

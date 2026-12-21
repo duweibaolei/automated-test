@@ -17,6 +17,8 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.*;
 
+import static com.dwl.common.constant.execution.ExecutionConstant.*;
+
 /**
  * 测试任务聚合根
  * <p>
@@ -41,26 +43,6 @@ import java.util.*;
 public class TestTask extends AggregateRoot<Long> {
     @Serial
     private static final long serialVersionUID = 1L;
-    /**
-     * 任务允许的触发来源
-     */
-    private static final Set<String> TRIGGER_SOURCES = Set.of(
-            SourceType.AUTO.getCode(), SourceType.MANUAL.getCode(), SourceType.SCHEDULED.getCode());
-
-    /**
-     * 可取消的任务状态
-     */
-    private static final Set<String> CANCELLABLE_STATUSES = Set.of(
-            ExecutionTaskStatus.PENDING.getCode(),
-            ExecutionTaskStatus.RUNNING.getCode(),
-            ExecutionTaskStatus.PAUSED.getCode());
-
-    /**
-     * 可重跑的任务状态
-     */
-    private static final Set<String> RERUNNABLE_STATUSES = Set.of(
-            ExecutionTaskStatus.COMPLETED.getCode(),
-            ExecutionTaskStatus.FAILED.getCode());
 
     /**
      * 任务编号
@@ -224,6 +206,7 @@ public class TestTask extends AggregateRoot<Long> {
     /**
      * 任务与用例关联列表
      */
+    @Schema(description = "任务与用例关联列表")
     @Builder.Default
     private transient List<TaskCaseRelation> caseRelations = new ArrayList<>();
 
@@ -233,7 +216,7 @@ public class TestTask extends AggregateRoot<Long> {
      * @return 不可变状态集合
      */
     public static Set<String> cancellableStatuses() {
-        return CANCELLABLE_STATUSES;
+        return TASK_CANCELLABLE_STATUSES;
     }
 
     /**
@@ -242,7 +225,7 @@ public class TestTask extends AggregateRoot<Long> {
      * @return 不可变状态集合
      */
     public static Set<String> rerunnableStatuses() {
-        return RERUNNABLE_STATUSES;
+        return TASK_RERUNNABLE_STATUSES;
     }
 
     /* ================================================================
@@ -271,7 +254,7 @@ public class TestTask extends AggregateRoot<Long> {
             throw new BusinessException(ErrorCode.BAD_REQUEST, "任务名称不能为空");
         }
         String source = Objects.isNull(triggerSource) ? SourceType.MANUAL.getCode() : triggerSource;
-        if (!TRIGGER_SOURCES.contains(source)) {
+        if (!TASK_TRIGGER_SOURCES.contains(source)) {
             throw new BusinessException(ErrorCode.BAD_REQUEST, "任务触发来源不合法：" + source);
         }
         String browser = Objects.isNull(browserType) ? BrowserType.CHROMIUM.getCode() : browserType;
@@ -435,7 +418,7 @@ public class TestTask extends AggregateRoot<Long> {
      * 历史执行记录与历史报告保持不变
      */
     public void prepareRerun() {
-        if (!RERUNNABLE_STATUSES.contains(this.status)) {
+        if (!TASK_RERUNNABLE_STATUSES.contains(this.status)) {
             throw new BusinessException(ErrorCode.TASK_STATUS_NOT_ALLOWED,
                     "仅已完成或执行失败的任务可重新执行：" + this.status);
         }
@@ -484,7 +467,7 @@ public class TestTask extends AggregateRoot<Long> {
      * pending/running/paused 可取消，终态不可再变更
      */
     public void cancel() {
-        if (!CANCELLABLE_STATUSES.contains(this.status)) {
+        if (!TASK_CANCELLABLE_STATUSES.contains(this.status)) {
             throw new BusinessException(ErrorCode.TASK_STATUS_NOT_ALLOWED,
                     "任务当前状态不允许取消：" + this.status);
         }

@@ -3,7 +3,6 @@ package com.dwl.service.test_management.application.assembler;
 import com.dwl.common.util.BeanCopyUtils;
 import com.dwl.model.domain.test_management.aggregate.PageElement;
 import com.dwl.service.test_management.application.vo.element.PageElementVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 
 import static com.dwl.common.constant.CommonConstant.UTILITY_CLASS_INSTANTIATION_MESSAGE;
 
@@ -14,11 +13,6 @@ import static com.dwl.common.constant.CommonConstant.UTILITY_CLASS_INSTANTIATION
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        页面元素装配器
-        
-        只做领域对象与视图对象之间的字段映射，不含业务规则
-        """)
 public final class PageElementVoAssembler {
 
     /**

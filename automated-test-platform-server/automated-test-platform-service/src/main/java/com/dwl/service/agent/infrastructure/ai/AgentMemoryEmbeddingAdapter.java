@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+import static com.dwl.common.constant.agent.AgentConstant.MEMORY_MAX_TEXT_LENGTH;
 import static com.dwl.common.util.digest.DigestUtils.sha256Hex;
 import static com.dwl.common.util.text.TextUtils.truncate;
 
@@ -36,11 +37,6 @@ import static com.dwl.common.util.text.TextUtils.truncate;
         """)
 public class AgentMemoryEmbeddingAdapter {
 
-    /**
-     * 向量化请求文本上限 (字符)
-     */
-    private static final int MAX_TEXT_LENGTH = 2000;
-
     private final AiServiceClient aiServiceClient;
 
     private final AgentMemoryProperties agentMemoryProperties;
@@ -55,7 +51,7 @@ public class AgentMemoryEmbeddingAdapter {
         if (!agentMemoryProperties.isEnabled() || !StringUtils.isNotNull(text)) {
             return Optional.empty();
         }
-        String normalized = truncate(text, MAX_TEXT_LENGTH);
+        String normalized = truncate(text, MEMORY_MAX_TEXT_LENGTH);
         MemoryEmbedRequest request = new MemoryEmbedRequest();
         request.setTexts(List.of(normalized));
         MemoryEmbedResult result = aiServiceClient.embedMemories(request);

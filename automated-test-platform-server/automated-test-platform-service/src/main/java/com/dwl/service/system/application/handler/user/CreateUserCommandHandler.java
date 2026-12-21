@@ -7,7 +7,6 @@ import com.dwl.model.domain.system.aggregate.User;
 import com.dwl.model.domain.system.event.UserCreatedEvent;
 import com.dwl.model.domain.system.repository.UserRepository;
 import com.dwl.service.system.application.command.user.CreateUserCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -23,13 +22,6 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        创建用户命令处理器
-        
-        应用层写操作处理器，负责编排领域对象完成创建用户用例
-        流程：用户名唯一性校验 -> 密码 BCrypt 加密 -> 调用聚合根工厂方法 -> 仓储保存 -> 发布领域事件
-        注意：业务规则在聚合根内，Handler 只做编排，不写业务逻辑
-        """)
 @Slf4j
 @Component
 @RequiredArgsConstructor

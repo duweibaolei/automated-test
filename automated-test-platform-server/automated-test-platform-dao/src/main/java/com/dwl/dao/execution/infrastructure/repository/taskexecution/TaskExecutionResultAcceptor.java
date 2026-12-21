@@ -86,7 +86,7 @@ public class TaskExecutionResultAcceptor {
                 .set(TaskExecution::getErrorMessage, execution.getErrorMessage())
                 .set(TaskExecution::getScreenshotUrl, execution.getScreenshotUrl())
                 .set(TaskExecution::getVideoUrl, execution.getVideoUrl());
-        if (taskExecutionMapper.update(null, wrapper) == 0) {
+        if (taskExecutionMapper.update(wrapper) == 0) {
             return false;
         }
         if (!stepResultWriter.exists(execution.getId())) {

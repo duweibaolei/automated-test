@@ -5,7 +5,6 @@ import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.quality.aggregate.TestReport;
 import com.dwl.model.domain.quality.repository.TestReportRepository;
 import com.dwl.service.quality.application.command.UpdateReportConclusionCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -23,11 +22,6 @@ import java.util.Objects;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        更新报告手动结论命令处理器
-        
-        流程：校验报告存在 -> 写入人工结论与备注
-        """)
 public class UpdateReportConclusionCommandHandler {
 
     private final TestReportRepository testReportRepository;

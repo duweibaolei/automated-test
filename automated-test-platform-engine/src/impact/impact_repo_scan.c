@@ -9,6 +9,7 @@
  */
 
 #include "impact_repo_scan.h"
+#include "impact_constants.h"
 
 #if defined(ATP_HAVE_LIBGIT2)
 
@@ -16,9 +17,6 @@
 #include <string.h>
 
 #include "impact_language.h"
-
-/** 支持文件数量上限 */
-#define IMPACT_MAX_FILES 5000
 
 /**
  * 树遍历上下文
@@ -39,7 +37,7 @@ typedef struct {
 static int collect_tree_entry(const char* root, const git_tree_entry* entry, void* payload) {
     WalkContext* context = (WalkContext*)payload;
     const char* name;
-    char path[1024];
+    char path[ATP_BUFFER_SIZE_MEDIUM];
 
     if (context == NULL || context->paths == NULL || entry == NULL) {
         return 0;

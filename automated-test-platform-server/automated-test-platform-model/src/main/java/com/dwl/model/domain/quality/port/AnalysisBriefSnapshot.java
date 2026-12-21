@@ -14,10 +14,10 @@ import io.swagger.v3.oas.annotations.media.Schema;
  */
 @Schema(description = "变更分析简要快照")
 public record AnalysisBriefSnapshot(
-        Long analysisId,
-        String analysisNo,
-        String branch,
-        Integer additions,
-        Integer deletions
+        @Schema(description = "分析 ID") Long analysisId,
+        @Schema(description = "分析编号") String analysisNo,
+        @Schema(description = "分支名") String branch,
+        @Schema(description = "新增行数") Integer additions,
+        @Schema(description = "删除行数") Integer deletions
 ) {
 }

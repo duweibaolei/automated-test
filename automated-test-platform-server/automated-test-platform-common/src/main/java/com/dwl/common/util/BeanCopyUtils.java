@@ -1,9 +1,7 @@
 package com.dwl.common.util;
 
-
 import com.dwl.common.ddd.Entity;
 import com.dwl.common.dynamic.DynamicFields;
-import io.swagger.v3.oas.annotations.media.Schema;
 import org.springframework.beans.BeanUtils;
 
 import java.util.List;
@@ -20,12 +18,6 @@ import static com.dwl.common.constant.CommonConstant.UTILITY_CLASS_INSTANTIATION
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        Bean 对象复制工具
-        
-        基于 Spring BeanUtils 按同名属性复制，支持新对象、已有对象、列表及额外字段映射，
-        主要用于领域对象到视图对象的转换。
-        """)
 public final class BeanCopyUtils {
 
     /**

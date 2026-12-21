@@ -1,6 +1,5 @@
 package com.dwl.service.system.application.vo.environment;
 
-
 import com.dwl.common.dynamic.DynamicFieldSource;
 import com.dwl.common.util.BeanCopyUtils;
 import com.dwl.common.vo.StatusVO;

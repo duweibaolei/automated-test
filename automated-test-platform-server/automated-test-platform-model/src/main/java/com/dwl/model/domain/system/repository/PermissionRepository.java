@@ -1,6 +1,5 @@
 package com.dwl.model.domain.system.repository;
 
-
 import com.dwl.common.ddd.Repository;
 import com.dwl.model.domain.system.aggregate.Permission;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -20,7 +19,6 @@ import java.util.Optional;
         定义在领域层，实现在基础设施层 PermissionRepositoryImpl，仓储只操作 Permission 聚合根，负责聚合根的持久化和检索。
         """)
 public interface PermissionRepository extends Repository<Permission, Long> {
-
 
     /**
      * 根据权限编码查找权限

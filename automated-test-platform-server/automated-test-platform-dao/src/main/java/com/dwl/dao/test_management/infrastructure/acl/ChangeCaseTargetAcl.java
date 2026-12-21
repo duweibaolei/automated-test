@@ -14,7 +14,6 @@ import com.dwl.model.domain.code_analysis.port.ChangeCaseTarget;
 import com.dwl.model.domain.code_analysis.port.ChangeCaseTargetQueryPort;
 import com.dwl.model.domain.test_management.aggregate.TestCase;
 import com.dwl.model.domain.test_management.entity.CaseScopeRelation;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
@@ -33,11 +32,6 @@ import static com.dwl.common.util.text.TextUtils.firstNonBlankTrimmed;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        自动生成用例目标查询 ACL
-        
-        实现代码分析域定义的 ChangeCaseTargetQueryPort：复用受影响用例圈选结果，读取受影响用例自身声明的 frontend_page 范围作为页面目标；页面解析不到（无声明、通配模式、模块缺失）直接跳过，不伪造 URL。
-        """)
 @Slf4j
 @Repository
 @RequiredArgsConstructor

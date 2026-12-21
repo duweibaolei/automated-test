@@ -9,7 +9,6 @@ import com.dwl.service.test_management.application.dto.TestCaseImportParseResult
 import com.dwl.service.test_management.application.dto.TestCaseImportRow;
 import com.dwl.service.test_management.application.port.dto.AiGeneratedStep;
 import com.dwl.service.test_management.application.vo.testcase.importing.TestCaseImportTemplateVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.JsonNode;
@@ -31,50 +30,7 @@ import static com.dwl.common.constant.testmanagement.TestManagementConstant.*;
  * @Author ByDWL
  */
 @Component
-@Schema(description = """
-        外部用例导入解析器
-        
-        只支持 JSON 与 CSV，不依赖第三方表格库。JSON 为用例对象数组；CSV 表头固定为caseName，moduleName，priority，description，steps，assertions，其中 steps 是 JSON 数组字符串，assertions 用竖线分隔。解析器负责逐行校验，单行失败不影响其他行
-        """)
 public class TestCaseImportParser {
-
-    /**
-     * CSV 固定表头
-     *
-     */
-    private static final List<String> CSV_HEADER = List.of(
-            "caseName", "moduleName", "priority", "description", "steps", "assertions");
-
-    /**
-     * CSV 模板内容，含 UTF-8 BOM
-     *
-     */
-    private static final String CSV_TEMPLATE = UTF8_BOM
-            + "caseName,moduleName,priority,description,steps,assertions\n"
-            + "用户登录-正常流程,用户中心,P1,验证登录主流程,"
-            + "\"[{\"\"action\"\":\"\"navigate\"\",\"\"target\"\":\"\"https://example.com/login\"\"},"
-            + "{\"\"action\"\":\"\"fill\"\",\"\"target\"\":\"\"#username\"\",\"\"value\"\":\"\"admin\"\"}]\","
-            + "登录成功|跳转到首页\n";
-
-    /**
-     * JSON 模板内容
-     *
-     */
-    private static final String JSON_TEMPLATE = """
-            [
-              {
-                "caseName": "用户登录-正常流程",
-                "moduleName": "用户中心",
-                "priority": "P1",
-                "description": "验证登录主流程",
-                "steps": [
-                  {"action": "navigate", "target": "https://example.com/login"},
-                  {"action": "fill", "target": "#username", "value": "admin"}
-                ],
-                "assertions": ["登录成功", "跳转到首页"]
-              }
-            ]
-            """;
 
     /**
      * 解析导入文件
@@ -108,10 +64,10 @@ public class TestCaseImportParser {
         String resolvedFormat = StringUtils.isNotNull(format) ? normalizeFormat(format) : FORMAT_CSV;
         if (FORMAT_JSON.equals(resolvedFormat)) {
             return new TestCaseImportTemplateVO("case-import-template.json",
-                    JSON_CONTENT_TYPE, JSON_TEMPLATE.getBytes(StandardCharsets.UTF_8));
+                    JSON_CONTENT_TYPE, IMPORT_JSON_TEMPLATE.getBytes(StandardCharsets.UTF_8));
         }
         return new TestCaseImportTemplateVO("case-import-template.csv",
-                CSV_CONTENT_TYPE, CSV_TEMPLATE.getBytes(StandardCharsets.UTF_8));
+                CSV_CONTENT_TYPE, IMPORT_CSV_TEMPLATE.getBytes(StandardCharsets.UTF_8));
     }
 
     /**
@@ -210,14 +166,14 @@ public class TestCaseImportParser {
      */
     private void validateHeader(CsvRecord header) {
         List<String> fields = header.fields().stream().map(String::trim).toList();
-        if (fields.size() != CSV_HEADER.size()) {
+        if (fields.size() != IMPORT_CSV_HEADER.size()) {
             throw new BusinessException(ErrorCode.BAD_REQUEST,
-                    "CSV 表头必须为：" + String.join(",", CSV_HEADER));
+                    "CSV 表头必须为：" + String.join(",", IMPORT_CSV_HEADER));
         }
-        for (int index = 0; index < CSV_HEADER.size(); index++) {
-            if (!CSV_HEADER.get(index).equalsIgnoreCase(fields.get(index))) {
+        for (int index = 0; index < IMPORT_CSV_HEADER.size(); index++) {
+            if (!IMPORT_CSV_HEADER.get(index).equalsIgnoreCase(fields.get(index))) {
                 throw new BusinessException(ErrorCode.BAD_REQUEST,
-                        "CSV 表头必须为：" + String.join(",", CSV_HEADER));
+                        "CSV 表头必须为：" + String.join(",", IMPORT_CSV_HEADER));
             }
         }
     }
@@ -235,7 +191,7 @@ public class TestCaseImportParser {
         }
         try {
             List<AiGeneratedStep> steps = JsonUtils.defaultMapper().readValue(raw,
-                    new TypeReference<List<AiGeneratedStep>>() {
+                    new TypeReference<>() {
                     });
             return Objects.isNull(steps) ? List.of() : steps;
         } catch (Exception exception) {
@@ -256,7 +212,7 @@ public class TestCaseImportParser {
         }
         return Arrays.stream(raw.split("\\" + ASSERTION_SEPARATOR, -1))
                 .map(String::trim)
-                .filter(value -> StringUtils.isNotNull(value))
+                .filter(StringUtils::isNotNull)
                 .toList();
     }
 
@@ -442,7 +398,7 @@ public class TestCaseImportParser {
         if (inQuotes) {
             throw new BusinessException(ErrorCode.BAD_REQUEST, "CSV 引号未闭合");
         }
-        if (field.length() > 0 || !fields.isEmpty()) {
+        if (!field.isEmpty() || !fields.isEmpty()) {
             fields.add(field.toString());
             records.add(new CsvRecord(recordStartLine, List.copyOf(fields)));
         }

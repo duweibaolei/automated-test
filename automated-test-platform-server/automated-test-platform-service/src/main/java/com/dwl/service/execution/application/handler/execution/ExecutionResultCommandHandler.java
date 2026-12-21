@@ -12,7 +12,6 @@ import com.dwl.model.domain.execution.repository.TestTaskRepository;
 import com.dwl.service.execution.application.service.dispatch.TaskExecutionDispatcher;
 import com.dwl.service.execution.application.service.task.TestTaskProgressAggregator;
 import com.dwl.service.execution.config.ExecutionProperties;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -37,11 +36,6 @@ import static com.dwl.common.constant.execution.ExecutionConstant.TIMEOUT_RECOVE
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        执行结果受理命令处理器
-        
-        受理节点回传的执行结果：幂等落库执行记录与步骤结果，再交由进度聚合器重算进度与计数；全部执行记录进入终态后任务置 completed 或 failed 并发布 TaskCompletedEvent，未结束时按聚合器返回的剩余额度继续派发待执行记录。超时回收误判后真实终态结果迟到时，只覆盖扫描器写入的超时错误并重新收敛任务，非超时错误与已受理终态不覆盖；迟到结果不再安排重试，避免重复执行
-        """)
 public class ExecutionResultCommandHandler implements ExecutionResultPort {
 
     private final TaskExecutionRepository taskExecutionRepository;

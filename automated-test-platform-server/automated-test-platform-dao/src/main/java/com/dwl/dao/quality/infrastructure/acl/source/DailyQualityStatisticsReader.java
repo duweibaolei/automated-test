@@ -14,7 +14,6 @@ import com.dwl.model.domain.quality.aggregate.DefectRecord;
 import com.dwl.model.domain.quality.port.DailyQualitySnapshot;
 import com.dwl.model.domain.system.aggregate.Environment;
 import com.dwl.model.domain.test_management.aggregate.TestCase;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
@@ -37,7 +36,6 @@ import static com.dwl.common.constant.quality.QualityConstant.UNSPECIFIED_ENV_ID
  */
 @Repository
 @RequiredArgsConstructor
-@Schema(description = "质量日统计数据源读取器")
 public class DailyQualityStatisticsReader {
 
     private final TestTaskMapper testTaskMapper;

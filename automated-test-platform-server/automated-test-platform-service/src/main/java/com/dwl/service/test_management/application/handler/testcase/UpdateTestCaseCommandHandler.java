@@ -8,7 +8,6 @@ import com.dwl.model.domain.test_management.repository.TestCaseRepository;
 import com.dwl.security.util.SecurityUtil;
 import com.dwl.service.test_management.application.assembler.TestCaseVoAssembler;
 import com.dwl.service.test_management.application.command.testcase.UpdateTestCaseCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -27,11 +26,6 @@ import java.util.Objects;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        更新测试用例命令处理器
-        
-        流程：加载聚合根 -> 部分更新基本信息 -> 可选状态变更 -> 保存 ->按需按差异同步覆盖范围 (scopes 为 null 时不改动)
-        """)
 public class UpdateTestCaseCommandHandler {
 
     private final TestCaseRepository testCaseRepository;

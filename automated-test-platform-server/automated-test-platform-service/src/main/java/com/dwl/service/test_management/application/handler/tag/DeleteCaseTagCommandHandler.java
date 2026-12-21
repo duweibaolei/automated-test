@@ -4,7 +4,6 @@ import com.dwl.common.enums.ErrorCode;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.test_management.aggregate.CaseTag;
 import com.dwl.model.domain.test_management.repository.CaseTagRepository;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -22,11 +21,6 @@ import java.util.Objects;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        删除用例标签命令处理器
-        
-        逻辑删除：先校验标签存在，再交由仓储执行 MyBatis-Plus 逻辑删除
-        """)
 public class DeleteCaseTagCommandHandler {
 
     private final CaseTagRepository caseTagRepository;

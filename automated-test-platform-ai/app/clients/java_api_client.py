@@ -13,9 +13,11 @@ from app.core.constants.api import ResponseCode
 from app.models.change_analysis_diff import ChangeAnalysisDiff
 
 """
-单次只读请求超时（秒）
+单次只读请求的 HTTP 超时（秒）
+与 Settings.JAVA_READ_TIMEOUT_SECONDS 不同：后者是 AI 服务校验 Java 侧整体读超时预算用，
+本常量仅控制本客户端对 Java 单个只读接口的单次请求等待时间。
 """
-JAVA_READ_TIMEOUT_SECONDS = 8.0
+JAVA_API_HTTP_TIMEOUT_SECONDS = 8.0
 
 
 class JavaApiError(RuntimeError):
@@ -49,7 +51,7 @@ async def fetch_change_analysis_diff(analysis_id: int) -> ChangeAnalysisDiff:
     settings = get_settings()
     url = f"{settings.JAVA_SERVICE_URL.rstrip('/')}/api/analysis/changes/{analysis_id}/diff"
     try:
-        async with httpx.AsyncClient(timeout=httpx.Timeout(JAVA_READ_TIMEOUT_SECONDS)) as client:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(JAVA_API_HTTP_TIMEOUT_SECONDS)) as client:
             response = await client.get(url)
     except httpx.TimeoutException as exc:
         raise JavaApiError(f"读取变更分析差异超时：{exc}") from exc

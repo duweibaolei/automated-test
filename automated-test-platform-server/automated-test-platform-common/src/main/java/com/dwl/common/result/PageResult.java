@@ -1,6 +1,5 @@
 package com.dwl.common.result;
 
-
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -26,7 +25,6 @@ import java.util.List;
 public class PageResult<T> implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
-
 
     /**
      * 通用数据类型
@@ -79,4 +77,3 @@ public class PageResult<T> implements Serializable {
     }
 
 }
-

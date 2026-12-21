@@ -6,7 +6,6 @@ import com.dwl.service.execution.application.service.dispatch.TaskExecutionDispa
 import com.dwl.service.execution.application.service.liveness.ExecutionLivenessEvaluator;
 import com.dwl.service.execution.application.service.task.TestTaskProgressAggregator;
 import com.dwl.service.execution.config.ExecutionProperties;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -33,11 +32,6 @@ import static com.dwl.common.constant.execution.ExecutionConstant.TIMEOUT_RECOVE
  */
 @Slf4j
 @Component
-@Schema(description = """
-        执行记录超时回收扫描器
-        
-        周期扫描「任务运行中 + 当前执行轮次 running 记录超过阈值」的执行记录并置为 error：结果或指令消息丢失、消费者停机超过消息存活时间、节点离线后，记录会永久停在 running，进度不收敛、报告不生成，本扫描器负责兜底回收。回收前由存活判定器结合执行日志活跃标记、节点心跳与在飞任务数确认记录确实失活，正常长任务不会被固定阈值误回收；回收使用状态条件更新，与补派发互斥；回收后由进度聚合器重算任务进度，必要时继续派发剩余待执行记录。迟到真实结果可覆盖本次回收写入的错误并重新收敛任务
-        """)
 public class ExecutionTimeoutRecoveryScanner {
 
     private final TaskExecutionRepository taskExecutionRepository;

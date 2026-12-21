@@ -7,7 +7,6 @@ import com.dwl.model.domain.execution.port.testcase.TestCaseInfo;
 import com.dwl.model.domain.execution.port.testcase.TestCaseInfoPort;
 import com.dwl.model.domain.execution.repository.TestTaskRepository;
 import com.dwl.service.execution.application.command.task.UpdateTestTaskCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.support.CronExpression;
@@ -31,11 +30,6 @@ import static com.dwl.common.constant.execution.ExecutionConstant.TASK_CASE_MISS
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        更新测试任务命令处理器
-        
-        流程：加载聚合根 -> 部分更新基本信息 -> 可选重算 CRON 下次触发时间 -> 可选整体替换关联用例-> 仓储保存。CRON 非法时抛 400，空串表示清空；不改动触发来源
-        """)
 public class UpdateTestTaskCommandHandler {
 
     private final TestTaskRepository testTaskRepository;

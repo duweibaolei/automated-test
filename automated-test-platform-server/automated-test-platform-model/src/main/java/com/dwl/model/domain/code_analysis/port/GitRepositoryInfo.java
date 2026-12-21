@@ -26,12 +26,12 @@ import java.io.Serializable;
         避免分析域直接依赖系统管理域的聚合根与仓储
         """)
 public record GitRepositoryInfo(
-        Long repoId,
-        String repoUrl,
-        String branchDefault,
-        String credentialType,
-        String credentialKey,
-        String webhookSecret
+        @Schema(description = "仓库 ID") Long repoId,
+        @Schema(description = "仓库地址") String repoUrl,
+        @Schema(description = "默认分支") String branchDefault,
+        @Schema(description = "认证方式") String credentialType,
+        @Schema(description = "认证密钥") String credentialKey,
+        @Schema(description = "Webhook 签名密钥") String webhookSecret
 ) implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;

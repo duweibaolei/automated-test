@@ -106,19 +106,6 @@ public interface TestTaskRepository extends Repository<TestTask, Long> {
     boolean claimNextFireTime(Long id, LocalDateTime expected, LocalDateTime next);
 
     /**
-     * 回退定时模板的下一次触发时间
-     * <p>
-     * 抢占后触发失败且未能留下可复用实例时调用，仅当 `next_fire_time` 仍等于抢占后的值
-     * 才写回旧值，使下一轮扫描重新触发；多实例并发时不会覆盖其他实例的推进结果
-     *
-     * @param id       任务 ID
-     * @param expected 抢占后写入的下次触发时间
-     * @param previous 回退后的下次触发时间
-     * @return 回退成功返回 true
-     */
-    boolean releaseNextFireTime(Long id, LocalDateTime expected, LocalDateTime previous);
-
-    /**
      * 判断指定来源与分析 ID 的任务是否已存在
      * <p>
      * 用于自动来源任务的按分析幂等，避免重复投递创建多个任务

@@ -24,8 +24,8 @@ import java.util.List;
         避免分析域依赖系统管理域的分支聚合根与表结构
         """)
 public record GitRepositoryBranchInfo(
-        List<String> branchNames,
-        LocalDateTime syncedAt
+        @Schema(description = "分支名列表") List<String> branchNames,
+        @Schema(description = "最近同步时间") LocalDateTime syncedAt
 ) implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;

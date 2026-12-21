@@ -2,7 +2,6 @@ package com.dwl.dao.agent.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.dwl.model.domain.agent.aggregate.AgentMemory;
-import io.swagger.v3.oas.annotations.media.Schema;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
@@ -14,7 +13,6 @@ import java.util.List;
  *
  * @Author ByDWL
  */
-@Schema(description = "Agent 长期记忆 Mapper 接口")
 @Mapper
 public interface AgentMemoryMapper extends BaseMapper<AgentMemory> {
 

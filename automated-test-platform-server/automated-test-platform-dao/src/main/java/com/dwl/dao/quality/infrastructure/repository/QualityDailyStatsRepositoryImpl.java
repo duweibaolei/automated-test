@@ -4,7 +4,6 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.dwl.dao.quality.mapper.QualityDailyStatsMapper;
 import com.dwl.model.domain.quality.aggregate.QualityDailyStats;
 import com.dwl.model.domain.quality.repository.QualityDailyStatsRepository;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
@@ -21,11 +20,6 @@ import static com.dwl.common.constant.common.DaoConstant.LIMIT_ONE;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        质量日统计仓储实现
-        
-        基础设施层，实现领域层定义的 QualityDailyStatsRepository 接口。
-        """)
 @Slf4j
 @Repository
 @RequiredArgsConstructor

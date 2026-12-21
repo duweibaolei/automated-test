@@ -1,6 +1,5 @@
 package com.dwl.dao.system.infrastructure.repository;
 
-
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.dwl.dao.system.mapper.user.UserMapper;
@@ -8,7 +7,6 @@ import com.dwl.dao.system.mapper.user.UserRoleMapper;
 import com.dwl.model.domain.system.aggregate.User;
 import com.dwl.model.domain.system.entity.UserRole;
 import com.dwl.model.domain.system.repository.UserRepository;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,11 +27,6 @@ import java.util.Optional;
  */
 @Repository
 @RequiredArgsConstructor
-@Schema(description = """
-        用户仓储实现
-        
-        基础设施层，实现领域层定义的 UserRepository 接口。
-        """)
 public class UserRepositoryImpl implements UserRepository {
 
     private final UserMapper userMapper;

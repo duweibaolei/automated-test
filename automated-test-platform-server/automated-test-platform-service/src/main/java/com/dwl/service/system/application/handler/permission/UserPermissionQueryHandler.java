@@ -8,7 +8,6 @@ import com.dwl.dao.system.mapper.user.UserRoleMapper;
 import com.dwl.model.domain.system.aggregate.Permission;
 import com.dwl.model.domain.system.entity.RolePermission;
 import com.dwl.model.domain.system.entity.UserRole;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -25,12 +24,6 @@ import java.util.Objects;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        用户权限查询处理器
-        
-        CQRS 读操作处理器，按 用户 -> 角色 -> 权限 的关联链路查询权限编码
-        仅返回启用状态的权限，供方法级鉴权装载 GrantedAuthority
-        """)
 @Slf4j
 @Component
 @RequiredArgsConstructor

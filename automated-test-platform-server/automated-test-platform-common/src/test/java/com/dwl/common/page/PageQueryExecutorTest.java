@@ -5,7 +5,6 @@ import com.dwl.common.constant.common.PageConstant;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.common.query.PageQuery;
 import com.dwl.common.result.PageResult;
-import io.swagger.v3.oas.annotations.media.Schema;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -19,7 +18,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  *
  * @Author ByDWL
  */
-@Schema(description = "分页查询执行器测试")
 class PageQueryExecutorTest {
 
     /**
@@ -43,7 +41,7 @@ class PageQueryExecutorTest {
     void shouldExecuteQueryAndConvertRecords() {
         TestPageQuery query = new TestPageQuery(0, 2);
 
-        PageResult<String> result = PageQueryExecutor.<Integer, String>execute(query, (Page<Integer> page) -> {
+        PageResult<String> result = PageQueryExecutor.execute(query, (Page<Integer> page) -> {
             assertThat(page.getCurrent()).isEqualTo(1);
             assertThat(page.getSize()).isEqualTo(2);
             Page<Integer> resultPage = new Page<>(page.getCurrent(), page.getSize(), 5);
@@ -66,7 +64,7 @@ class PageQueryExecutorTest {
         AtomicBoolean assembled = new AtomicBoolean(false);
         TestPageQuery query = new TestPageQuery(1, 10);
 
-        PageResult<String> result = PageQueryExecutor.<Integer, String>executeBatch(query, (Page<Integer> page) -> {
+        PageResult<String> result = PageQueryExecutor.executeBatch(query, (Page<Integer> page) -> {
             Page<Integer> resultPage = new Page<>(1, 10, 0);
             resultPage.setRecords(List.of());
             return resultPage;

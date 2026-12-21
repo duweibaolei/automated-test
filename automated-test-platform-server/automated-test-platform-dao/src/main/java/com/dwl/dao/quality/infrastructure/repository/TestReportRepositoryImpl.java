@@ -6,7 +6,6 @@ import com.dwl.dao.quality.mapper.TestReportMapper;
 import com.dwl.model.domain.quality.aggregate.TestReport;
 import com.dwl.model.domain.quality.entity.ReportExecutionRelation;
 import com.dwl.model.domain.quality.repository.TestReportRepository;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
@@ -26,11 +25,6 @@ import static com.dwl.common.constant.quality.QualityConstant.REPORT_NO_PREFIX;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        测试报告仓储实现
-        
-        基础设施层，实现领域层的 TestReportRepository 接口；保存聚合根时同步写入报告与执行记录关联。
-        """)
 @Slf4j
 @Repository
 @RequiredArgsConstructor

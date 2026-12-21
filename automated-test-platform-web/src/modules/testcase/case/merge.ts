@@ -4,8 +4,19 @@
  * @Author ByDWL
  */
 
+import {ACTION_TYPE, ASSERT_TYPE} from '@/constants/testcase'
+
 // 前端可识别的动作类型，与后端 ActionType 保持一致
-const KNOWN_ACTIONS = new Set(['click', 'fill', 'select', 'waitFor', 'hover', 'scroll', 'navigate', 'assert'])
+const KNOWN_ACTIONS = new Set([
+    ACTION_TYPE.CLICK,
+    ACTION_TYPE.FILL,
+    ACTION_TYPE.SELECT,
+    ACTION_TYPE.WAIT_FOR,
+    ACTION_TYPE.HOVER,
+    ACTION_TYPE.SCROLL,
+    ACTION_TYPE.NAVIGATE,
+    ACTION_TYPE.ASSERT,
+])
 
 // 冲突类型展示文案
 export const CONFLICT_LABELS: Record<string, string> = {
@@ -38,8 +49,8 @@ export function toAiStepPayloads(draft: GeneratedCaseDraft): MergeCaseStepPayloa
     const payloads: MergeCaseStepPayload[] = []
     for (const step of draft.steps ?? []) {
         const action = (step.action ?? '').trim()
-        if (action.toLowerCase() === 'navigate') {
-            payloads.push({actionType: 'navigate', actionValue: step.target || step.value || undefined})
+        if (action.toLowerCase() === ACTION_TYPE.NAVIGATE) {
+            payloads.push({actionType: ACTION_TYPE.NAVIGATE, actionValue: step.target || step.value || undefined})
             continue
         }
         if (KNOWN_ACTIONS.has(action)) {
@@ -47,8 +58,8 @@ export function toAiStepPayloads(draft: GeneratedCaseDraft): MergeCaseStepPayloa
             continue
         }
         payloads.push({
-            actionType: 'assert',
-            assertType: 'text_match',
+            actionType: ACTION_TYPE.ASSERT,
+            assertType: ASSERT_TYPE.TEXT_MATCH,
             assertValue: step.value || step.target || undefined,
         })
     }
@@ -56,7 +67,7 @@ export function toAiStepPayloads(draft: GeneratedCaseDraft): MergeCaseStepPayloa
         if (!assertion?.trim()) {
             continue
         }
-        payloads.push({actionType: 'assert', assertType: 'text_match', assertValue: assertion})
+        payloads.push({actionType: ACTION_TYPE.ASSERT, assertType: ASSERT_TYPE.TEXT_MATCH, assertValue: assertion})
     }
     return payloads
 }

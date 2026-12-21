@@ -1,5 +1,7 @@
 package com.dwl.web.system.resource;
 
+import com.dwl.common.enums.action.ActionOperation;
+import com.dwl.common.enums.system.resource.SystemResourceType;
 import com.dwl.service.system.application.command.environment.CreateEnvironmentCommand;
 import com.dwl.service.system.application.command.environment.DeleteEnvironmentCommand;
 import com.dwl.service.system.application.command.environment.UpdateEnvironmentCommand;
@@ -11,10 +13,8 @@ import com.dwl.web.system.action.SystemActionRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
-import static com.dwl.common.constant.common.ActionConstant.*;
 import static com.dwl.common.constant.system.PermissionConstant.SYSTEM_ENV_READ;
 import static com.dwl.common.constant.system.PermissionConstant.SYSTEM_ENV_WRITE;
-import static com.dwl.common.constant.system.SystemResourceConstant.ENVIRONMENT;
 
 /**
  * 环境资源处理器
@@ -35,7 +35,7 @@ public class EnvironmentResourceHandler implements SystemResourceHandler {
      */
     @Override
     public String resource() {
-        return ENVIRONMENT;
+        return SystemResourceType.ENVIRONMENT.getCode();
     }
 
     /**
@@ -66,12 +66,13 @@ public class EnvironmentResourceHandler implements SystemResourceHandler {
      */
     @Override
     public Object query(SystemActionRequest request) {
-        return switch (request.operation()) {
+        ActionOperation op = ActionOperation.fromCode(request.operation());
+        return switch (op) {
             case PAGE -> environmentApplicationService.page(
                     binder.bindPage(request, EnvironmentPageQuery.class));
             case DETAIL -> environmentApplicationService.getDetail(
                     EnvironmentDetailQuery.builder().envId(binder.requireId(request)).build());
-            default -> throw binder.unsupported("环境查询", request.operation());
+            case null, default -> throw binder.unsupported("环境查询", request.operation());
         };
     }
 
@@ -83,7 +84,8 @@ public class EnvironmentResourceHandler implements SystemResourceHandler {
      */
     @Override
     public Object command(SystemActionRequest request) {
-        return switch (request.operation()) {
+        ActionOperation op = ActionOperation.fromCode(request.operation());
+        return switch (op) {
             case CREATE -> String.valueOf(environmentApplicationService.create(
                     binder.bind(request, CreateEnvironmentCommand.class)));
             case UPDATE -> {
@@ -97,7 +99,7 @@ public class EnvironmentResourceHandler implements SystemResourceHandler {
                         .envId(binder.requireId(request)).build());
                 yield null;
             }
-            default -> throw binder.unsupported("环境操作", request.operation());
+            case null, default -> throw binder.unsupported("环境操作", request.operation());
         };
     }
 }

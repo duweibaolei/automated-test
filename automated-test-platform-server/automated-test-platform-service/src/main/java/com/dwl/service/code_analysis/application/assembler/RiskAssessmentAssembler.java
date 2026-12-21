@@ -8,7 +8,6 @@ import com.dwl.model.domain.code_analysis.aggregate.GitCommit;
 import com.dwl.model.domain.code_analysis.port.AffectedCaseStatistics;
 import com.dwl.service.code_analysis.application.vo.RiskAssessmentVO;
 import com.dwl.service.code_analysis.application.vo.RiskFactorVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.extern.slf4j.Slf4j;
 import tools.jackson.core.type.TypeReference;
 
@@ -28,11 +27,6 @@ import static com.dwl.common.util.number.NumberUtils.nullToZero;
  * @Author ByDWL
  */
 @Slf4j
-@Schema(description = """
-        风险评估装配器
-        
-        查询侧只读取库内已落库的风险分数与风险因素并组装为 VO，风险评分与因素计算由领域层风险评估值对象在写入侧完成一次
-        """)
 public final class RiskAssessmentAssembler {
 
     private RiskAssessmentAssembler() {
@@ -96,7 +90,7 @@ public final class RiskAssessmentAssembler {
         }
         try {
             List<RiskFactorVO> factors = JsonUtils.lenientMapper().readValue(riskFactorsJson,
-                    new TypeReference<List<RiskFactorVO>>() {
+                    new TypeReference<>() {
                     });
             return Objects.isNull(factors) ? Collections.emptyList() : factors;
         } catch (Exception exception) {

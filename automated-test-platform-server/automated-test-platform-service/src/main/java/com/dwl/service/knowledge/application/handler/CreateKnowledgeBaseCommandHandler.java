@@ -5,7 +5,6 @@ import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.knowledge.aggregate.KnowledgeBase;
 import com.dwl.model.domain.knowledge.repository.KnowledgeBaseRepository;
 import com.dwl.service.knowledge.application.command.CreateKnowledgeBaseCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -18,7 +17,6 @@ import org.springframework.stereotype.Component;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = "创建知识库命令处理器")
 public class CreateKnowledgeBaseCommandHandler {
 
     private final KnowledgeBaseRepository knowledgeBaseRepository;

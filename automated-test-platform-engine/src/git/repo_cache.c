@@ -20,6 +20,7 @@
 
 #include <git2.h>
 #include "common/engine_platform.h"
+#include "common/engine_constants.h"
 
 #include "git_credentials.h"
 
@@ -52,19 +53,13 @@ static pthread_mutex_t g_repo_cache_lock = PTHREAD_MUTEX_INITIALIZER;
 
 #endif
 
-/** 缓存目录名 */
-#define REPO_CACHE_DIRECTORY_NAME "atp-engine-repo-cache"
-
-/** 拉取时间标记文件名 */
-#define REPO_CACHE_MARKER_NAME ".atp-cache-fetched-at"
-
 /** 默认拉取间隔（秒） */
 #define REPO_CACHE_DEFAULT_TTL_SECONDS 300
 
-/** FNV-1a 64 位初始值 */
+/** FNV-1a 64 位初始值（repo_cache 算法内部，仅本文件使用） */
 #define REPO_CACHE_FNV_OFFSET 14695981039346656037ULL
 
-/** FNV-1a 64 位质数 */
+/** FNV-1a 64 位质数（repo_cache 算法内部，仅本文件使用） */
 #define REPO_CACHE_FNV_PRIME 1099511628211ULL
 
 /**
@@ -105,8 +100,8 @@ static int repo_cache_enabled(void) {
     if (flag == NULL || flag[0] == '\0') {
         return 1;
     }
-    if (strcmp(flag, "0") == 0 || strcmp(flag, "off") == 0 ||
-        strcmp(flag, "false") == 0) {
+    if (strcmp(flag, ATP_BOOL_FALSE_NUM) == 0 || strcmp(flag, ATP_BOOL_FALSE_OFF) == 0 ||
+        strcmp(flag, ATP_BOOL_FALSE_STR) == 0) {
         return 0;
     }
     return 1;
@@ -151,7 +146,7 @@ static int repo_cache_path(const char* repo_url, const char* credential_type,
     if (root == NULL || root[0] == '\0') {
         root = ATP_ENGINE_DEFAULT_TEMP_DIR;
     }
-    written = snprintf(base, sizeof(base), "%s/%s", root, REPO_CACHE_DIRECTORY_NAME);
+    written = snprintf(base, sizeof(base), "%s/%s", root, ATP_REPO_CACHE_DIR_NAME);
     if (written < 0 || (size_t)written >= sizeof(base)) {
         return -1;
     }
@@ -215,7 +210,7 @@ static int repo_cache_marker_fresh(const char* cache_path, int ttl_seconds) {
     struct stat status;
     time_t now = time(NULL);
     int written = snprintf(marker, sizeof(marker), "%s/%s", cache_path,
-                           REPO_CACHE_MARKER_NAME);
+                           ATP_REPO_CACHE_MARKER_NAME);
 
     if (written < 0 || (size_t)written >= sizeof(marker)) {
         return 0;
@@ -235,7 +230,7 @@ static void repo_cache_touch_marker(const char* cache_path) {
     char marker[REPO_CACHE_PATH_SIZE];
     FILE* file;
     int written = snprintf(marker, sizeof(marker), "%s/%s", cache_path,
-                           REPO_CACHE_MARKER_NAME);
+                           ATP_REPO_CACHE_MARKER_NAME);
 
     if (written < 0 || (size_t)written >= sizeof(marker)) {
         return;

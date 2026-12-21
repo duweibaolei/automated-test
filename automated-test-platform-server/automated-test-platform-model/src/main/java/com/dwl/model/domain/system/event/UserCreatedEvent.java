@@ -1,6 +1,5 @@
 package com.dwl.model.domain.system.event;
 
-
 import com.dwl.model.domain.system.aggregate.User;
 import com.dwl.model.domain.system.entity.UserRole;
 import com.fasterxml.jackson.annotation.JsonCreator;

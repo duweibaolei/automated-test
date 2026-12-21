@@ -8,7 +8,6 @@ import com.dwl.model.domain.execution.repository.TestTaskRepository;
 import com.dwl.service.execution.application.command.lifecycle.TriggerTestTaskCommand;
 import com.dwl.service.execution.application.command.rerun.RerunTestTaskCommand;
 import com.dwl.service.execution.application.handler.execution.TriggerTestTaskCommandHandler;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -31,11 +30,6 @@ import static com.dwl.common.constant.execution.ExecutionConstant.TASK_STATUS_CO
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        重新执行测试任务命令处理器
-        
-        流程：加载任务 -> 校验终态（completed/failed） -> 重置为 pending 并递增执行次数-> 条件更新 -> 复用触发流程生成新一轮执行记录。历史执行记录与报告全部保留，新一轮完成时会生成新报告
-        """)
 public class RerunTestTaskCommandHandler {
 
     private final TestTaskRepository testTaskRepository;

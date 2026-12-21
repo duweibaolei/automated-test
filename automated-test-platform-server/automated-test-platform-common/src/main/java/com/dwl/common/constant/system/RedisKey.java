@@ -1,7 +1,5 @@
 package com.dwl.common.constant.system;
 
-import io.swagger.v3.oas.annotations.media.Schema;
-
 import static com.dwl.common.constant.CommonConstant.CONSTANT_CLASS_INSTANTIATION_MESSAGE;
 
 /**
@@ -9,7 +7,6 @@ import static com.dwl.common.constant.CommonConstant.CONSTANT_CLASS_INSTANTIATIO
  *
  * @Author ByDWL
  */
-@Schema(description = "系统业务 Redis 键常量")
 public final class RedisKey {
 
     /**
@@ -28,7 +25,6 @@ public final class RedisKey {
      * 执行活跃标记键前缀，完整键为前缀加执行记录 ID
      */
     public static final String EXECUTION_ACTIVITY = "atp:exec:activity:";
-
 
     /* ============================================================
      *  字典管理
@@ -53,7 +49,6 @@ public final class RedisKey {
      */
     public static final String TASK_STATUS_KEY = "task:status:";
 
-
     /* ============================================================
      *  领域事件消费去重
      * ============================================================ */
@@ -63,7 +58,6 @@ public final class RedisKey {
      * 完整的键格式：domain:event:dedup:{eventId}
      */
     public static final String DOMAIN_EVENT_DEDUP_KEY = "domain:event:dedup:";
-
 
     private RedisKey() {
         throw new UnsupportedOperationException(CONSTANT_CLASS_INSTANTIATION_MESSAGE);

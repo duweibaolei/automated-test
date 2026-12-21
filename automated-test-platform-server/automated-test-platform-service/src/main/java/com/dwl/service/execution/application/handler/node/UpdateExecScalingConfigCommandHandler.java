@@ -3,7 +3,6 @@ package com.dwl.service.execution.application.handler.node;
 import com.dwl.model.domain.execution.aggregate.ExecScalingConfig;
 import com.dwl.model.domain.execution.repository.ExecScalingConfigRepository;
 import com.dwl.service.execution.application.command.node.config.UpdateExecScalingConfigCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -21,11 +20,6 @@ import java.util.Objects;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        更新节点弹性伸缩配置命令处理器
-        
-        配置不存在时按默认值初始化，非法实例数由实体校验抛 400
-        """)
 public class UpdateExecScalingConfigCommandHandler {
 
     private final ExecScalingConfigRepository execScalingConfigRepository;

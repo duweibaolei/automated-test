@@ -14,6 +14,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "common/engine_platform.h"
+#include "common/engine_constants.h"
 
 #if defined(_WIN32)
 #include <process.h>
@@ -33,20 +34,14 @@ static const char HEALTH_REASON_NO_LIBGIT2[] = "引擎未启用 libgit2，差异
 /** 健康原因：临时目录不可写（静态字符串） */
 static const char HEALTH_REASON_TEMP_DIR[] = "临时目录不可写，仓库克隆与差异计算将失败";
 
-/** 临时目录基路径缓冲区大小 */
-#define HEALTH_BASE_PATH_SIZE 512
-
-/** 探针文件路径缓冲区大小 */
-#define HEALTH_PROBE_PATH_SIZE 640
-
 /**
  * 检查临时目录是否可写
  *
  * @return 1 可写，0 不可写
  */
 static int health_temp_dir_writable(void) {
-    char base[HEALTH_BASE_PATH_SIZE];
-    char probe[HEALTH_PROBE_PATH_SIZE];
+    char base[ATP_BUFFER_SIZE_SMALL];
+    char probe[ATP_BUFFER_SIZE_LARGE];
     FILE* file;
     int written;
     long process_id;
@@ -58,7 +53,7 @@ static int health_temp_dir_writable(void) {
         return 0;
     }
     process_id = (long)_getpid();
-    written = snprintf(probe, sizeof(probe), "%satp-engine-health-%ld", base, process_id);
+    written = snprintf(probe, sizeof(probe), "%s" ATP_TEMP_DIR_HEALTH_FMT, base, process_id);
 #else
     const char* environment = getenv(ATP_ENGINE_ENV_TMPDIR);
 
@@ -71,7 +66,7 @@ static int health_temp_dir_writable(void) {
         return 0;
     }
     process_id = (long)getpid();
-    written = snprintf(probe, sizeof(probe), "%s/atp-engine-health-%ld", base, process_id);
+    written = snprintf(probe, sizeof(probe), "%s/" ATP_TEMP_DIR_HEALTH_FMT, base, process_id);
 #endif
 
     if (written < 0 || (size_t)written >= sizeof(probe)) {

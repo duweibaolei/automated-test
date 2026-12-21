@@ -3,7 +3,6 @@ package com.dwl.dao.execution.infrastructure.repository;
 import com.dwl.dao.execution.mapper.node.ExecScalingConfigMapper;
 import com.dwl.model.domain.execution.aggregate.ExecScalingConfig;
 import com.dwl.model.domain.execution.repository.ExecScalingConfigRepository;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
@@ -19,12 +18,6 @@ import static com.dwl.common.constant.execution.ExecutionConstant.SCALING_CONFIG
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        执行节点弹性伸缩配置仓储实现
-        
-        基础设施层，实现领域层的 ExecScalingConfigRepository 接口，
-        单行配置按固定主键读写。
-        """)
 @Slf4j
 @Repository
 @RequiredArgsConstructor

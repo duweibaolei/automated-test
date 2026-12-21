@@ -11,7 +11,6 @@ import com.dwl.model.domain.quality.entity.AiRootCause;
 import com.dwl.model.domain.quality.entity.ReportExecutionRelation;
 import com.dwl.service.quality.application.query.RootCauseQuery;
 import com.dwl.service.quality.application.vo.RootCauseVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -30,11 +29,6 @@ import static com.dwl.common.constant.common.DaoConstant.LIMIT_ONE;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        AI 根因分析查询处理器
-        
-        CQRS 读操作；校验报告与执行关联后返回该执行记录最新的 AI 分析结果
-        """)
 public class RootCauseQueryHandler {
 
     private final TestReportMapper testReportMapper;

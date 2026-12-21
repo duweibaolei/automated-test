@@ -1,6 +1,5 @@
 package com.dwl.model.domain.system.aggregate;
 
-
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.dwl.common.ddd.StatusAggregateRoot;
 import com.dwl.common.enums.EnableStatus;
@@ -88,6 +87,7 @@ public class User extends StatusAggregateRoot<Long> {
     /**
      * 用户角色关联列表
      */
+    @Schema(description = "用户角色关联列表")
     @Builder.Default
     private transient List<UserRole> roles = new ArrayList<>();
 
@@ -134,7 +134,6 @@ public class User extends StatusAggregateRoot<Long> {
             roleIds.forEach(roleId -> this.roles.add(UserRole.create(this.id, roleId)));
         }
     }
-
 
     /**
      * 更新最后登录时间

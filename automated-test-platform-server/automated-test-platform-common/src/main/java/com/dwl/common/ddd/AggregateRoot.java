@@ -1,6 +1,5 @@
 package com.dwl.common.ddd;
 
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 
@@ -20,21 +19,13 @@ import java.util.Objects;
  */
 @SuperBuilder
 @NoArgsConstructor
-@Schema(description = """
-        DDD 聚合根基类
-        
-        聚合根是聚合的入口，外部对象只能引用聚合根，不能直接引用聚合内的实体，聚合根是维护聚合内的
-        业务规则一致性，是事物的边界，一个事务只能修改一个聚合根。
-        """)
 public abstract class AggregateRoot<ID extends Serializable> extends Entity<ID> {
     @Serial
     private static final long serialVersionUID = 1L;
 
-
     /**
      * 聚合根产生的领域事件列表
      */
-    @Schema(description = "聚合根产生的领域事件列表")
     private final transient List<DomainEvent> domainEventList = new ArrayList<>();
 
     /**

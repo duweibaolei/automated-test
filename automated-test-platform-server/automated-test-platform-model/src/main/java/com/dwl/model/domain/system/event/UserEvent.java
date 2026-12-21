@@ -1,6 +1,5 @@
 package com.dwl.model.domain.system.event;
 
-
 import com.dwl.common.ddd.DomainEvent;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;

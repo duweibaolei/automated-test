@@ -10,6 +10,7 @@
 
 #include "impact_path_index.h"
 #include "common/string/engine_string.h"
+#include "impact_constants.h"
 #include "impact_internal.h"
 
 #include <stdlib.h>
@@ -79,7 +80,7 @@ int impact_path_index_add(ImpactPathIndex* index, const char* path) {
     }
 
     if (index->count == index->capacity) {
-        const int next_capacity = (index->capacity == 0) ? 128 : index->capacity * 2;
+        const int next_capacity = (index->capacity == 0) ? IMPACT_PATH_INDEX_INITIAL_CAPACITY : index->capacity * 2;
         char** grown = (char**)realloc(index->paths, (size_t)next_capacity * sizeof(char*));
 
         if (grown == NULL) {

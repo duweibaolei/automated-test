@@ -1,6 +1,5 @@
 package com.dwl.common.result;
 
-
 import com.dwl.common.enums.ErrorCode;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;

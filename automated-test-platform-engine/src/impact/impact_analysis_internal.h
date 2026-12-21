@@ -20,7 +20,7 @@ extern "C" {
 #if defined(ATP_HAVE_LIBGIT2)
 
 /** 证据缓冲区大小 */
-#define IMPACT_EVIDENCE_BUFFER 512
+#define IMPACT_EVIDENCE_BUFFER ATP_BUFFER_SIZE_SMALL
 
 /**
  * 依赖种类对应的可读动词

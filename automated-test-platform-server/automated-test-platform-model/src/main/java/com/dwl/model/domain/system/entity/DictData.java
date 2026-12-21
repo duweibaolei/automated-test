@@ -1,6 +1,5 @@
 package com.dwl.model.domain.system.entity;
 
-
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.dwl.common.ddd.StatusEntity;
 import com.dwl.common.enums.EnableStatus;

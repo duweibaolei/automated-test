@@ -7,6 +7,7 @@ import type {ResourceType} from '@/modules/system/role/types'
 import type {PassRateLevel} from '@/constants/report'
 import {PASS_RATE_COLORS, PASS_RATE_THRESHOLDS} from '@/constants/report'
 import {ENABLE_STATUS} from '@/constants/status'
+import {ACTION_TYPE, ASSERT_TYPE, LOCATOR_TYPE} from '@/constants/testcase'
 
 // 标签展示元数据
 export interface StatusMeta {
@@ -183,30 +184,30 @@ export const DEFECT_STATUS_META: Record<DefectStatus, StatusMeta> = {
 }
 
 export const ACTION_TYPE_META: Record<ActionType, StatusMeta> = {
-    click: {label: '点击', color: 'blue'},
-    fill: {label: '输入', color: 'cyan'},
-    select: {label: '选择', color: 'purple'},
-    waitFor: {label: '等待', color: 'gold'},
-    hover: {label: '悬停', color: 'geekblue'},
-    scroll: {label: '滚动', color: 'default'},
-    navigate: {label: '跳转', color: 'green'},
-    assert: {label: '断言', color: 'orange'},
+    [ACTION_TYPE.CLICK]: {label: '点击', color: 'blue'},
+    [ACTION_TYPE.FILL]: {label: '输入', color: 'cyan'},
+    [ACTION_TYPE.SELECT]: {label: '选择', color: 'purple'},
+    [ACTION_TYPE.WAIT_FOR]: {label: '等待', color: 'gold'},
+    [ACTION_TYPE.HOVER]: {label: '悬停', color: 'geekblue'},
+    [ACTION_TYPE.SCROLL]: {label: '滚动', color: 'default'},
+    [ACTION_TYPE.NAVIGATE]: {label: '跳转', color: 'green'},
+    [ACTION_TYPE.ASSERT]: {label: '断言', color: 'orange'},
 }
 
 export const ASSERT_TYPE_META: Record<AssertType, StatusMeta> = {
-    url_contains: {label: '地址包含', color: 'blue'},
-    visible: {label: '元素可见', color: 'green'},
-    text_match: {label: '文本匹配', color: 'purple'},
-    value_contains: {label: '值包含', color: 'cyan'},
-    attribute: {label: '属性断言', color: 'gold'},
+    [ASSERT_TYPE.URL_CONTAINS]: {label: '地址包含', color: 'blue'},
+    [ASSERT_TYPE.VISIBLE]: {label: '元素可见', color: 'green'},
+    [ASSERT_TYPE.TEXT_MATCH]: {label: '文本匹配', color: 'purple'},
+    [ASSERT_TYPE.VALUE_CONTAINS]: {label: '值包含', color: 'cyan'},
+    [ASSERT_TYPE.ATTRIBUTE]: {label: '属性断言', color: 'gold'},
 }
 
 export const LOCATOR_TYPE_META: Record<LocatorType, StatusMeta> = {
-    css: {label: 'CSS', color: 'blue'},
-    xpath: {label: 'XPath', color: 'purple'},
-    id: {label: 'ID', color: 'green'},
-    'data-testid': {label: 'data-testid 属性', color: 'cyan'},
-    name: {label: 'name 属性', color: 'gold'},
+    [LOCATOR_TYPE.CSS]: {label: 'CSS', color: 'blue'},
+    [LOCATOR_TYPE.XPATH]: {label: 'XPath', color: 'purple'},
+    [LOCATOR_TYPE.ID]: {label: 'ID', color: 'green'},
+    [LOCATOR_TYPE.DATA_TESTID]: {label: 'data-testid 属性', color: 'cyan'},
+    [LOCATOR_TYPE.NAME]: {label: 'name 属性', color: 'gold'},
 }
 
 export const LINK_NODE_TYPE_META: Record<LinkNodeType, StatusMeta> = SCOPE_TYPE_META

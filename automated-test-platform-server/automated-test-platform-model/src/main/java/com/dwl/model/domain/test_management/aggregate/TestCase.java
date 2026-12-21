@@ -19,7 +19,7 @@ import lombok.experimental.SuperBuilder;
 import java.io.Serial;
 import java.util.*;
 
-import static com.dwl.common.constant.testmanagement.TestManagementConstant.STEP_ACTION_TYPE_REQUIRED_MESSAGE;
+import static com.dwl.common.constant.testmanagement.TestManagementConstant.*;
 
 /**
  * 测试用例聚合根
@@ -45,27 +45,6 @@ import static com.dwl.common.constant.testmanagement.TestManagementConstant.STEP
 public class TestCase extends AggregateRoot<Long> {
     @Serial
     private static final long serialVersionUID = 1L;
-    /**
-     * 更新接口允许设置的用例状态。
-     * <p>
-     * published 属于报告语义，不属于用例状态；暂不做流转矩阵，仅校验取值。
-     */
-    private static final Set<String> EDITABLE_STATUSES = Set.of(
-            CaseStatus.ACTIVE.getCode(), CaseStatus.UNSTABLE.getCode(),
-            CaseStatus.DISABLED.getCode(), CaseStatus.DRAFT.getCode());
-
-    /**
-     * 全部合法状态，供历史快照回滚校验（含 published）。
-     */
-    private static final Set<String> KNOWN_STATUSES = Set.of(
-            CaseStatus.ACTIVE.getCode(), CaseStatus.UNSTABLE.getCode(),
-            CaseStatus.DISABLED.getCode(), CaseStatus.PUBLISHED.getCode(),
-            CaseStatus.DRAFT.getCode());
-
-    /**
-     * 覆盖范围路径模式最大长度。
-     */
-    private static final int SCOPE_PATH_PATTERN_MAX_LENGTH = 512;
 
     /**
      * 用例编号
@@ -186,36 +165,42 @@ public class TestCase extends AggregateRoot<Long> {
     /**
      * 用例步骤列表
      */
+    @Schema(description = "用例步骤列表")
     @Builder.Default
     private transient List<CaseStep> steps = new ArrayList<>();
 
     /**
      * 版本快照列表
      */
+    @Schema(description = "版本快照列表")
     @Builder.Default
     private transient List<CaseVersion> versions = new ArrayList<>();
 
     /**
      * 标签关联列表
      */
+    @Schema(description = "标签关联列表")
     @Builder.Default
     private transient List<CaseTagRelation> tagRelations = new ArrayList<>();
 
     /**
      * 链路关联列表
      */
+    @Schema(description = "链路关联列表")
     @Builder.Default
     private transient List<CaseLinkRelation> linkRelations = new ArrayList<>();
 
     /**
      * 分析关联列表
      */
+    @Schema(description = "分析关联列表")
     @Builder.Default
     private transient List<CaseAnalysisRelation> analysisRelations = new ArrayList<>();
 
     /**
      * 覆盖范围关联列表
      */
+    @Schema(description = "覆盖范围关联列表")
     @Builder.Default
     private transient List<CaseScopeRelation> scopeRelations = new ArrayList<>();
 
@@ -477,7 +462,7 @@ public class TestCase extends AggregateRoot<Long> {
         if (Objects.nonNull(priority) && !CasePriority.exists(priority)) {
             throw new BusinessException(ErrorCode.BAD_REQUEST, "用例优先级不合法：" + priority);
         }
-        if (Objects.nonNull(status) && !KNOWN_STATUSES.contains(status)) {
+        if (Objects.nonNull(status) && !CASE_KNOWN_STATUSES.contains(status)) {
             throw new BusinessException(ErrorCode.BAD_REQUEST, "用例状态不合法：" + status);
         }
         this.caseName = caseName;
@@ -503,7 +488,7 @@ public class TestCase extends AggregateRoot<Long> {
         if (Objects.isNull(status)) {
             return;
         }
-        if (!EDITABLE_STATUSES.contains(status)) {
+        if (!CASE_EDITABLE_STATUSES.contains(status)) {
             throw new BusinessException(ErrorCode.BAD_REQUEST, "用例状态不合法：" + status);
         }
         this.status = status;

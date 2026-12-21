@@ -12,7 +12,6 @@ import com.dwl.security.cache.LoginTokenCache;
 import com.dwl.security.jwt.JwtUtil;
 import com.dwl.service.system.application.command.user.LoginUserCommand;
 import com.dwl.service.system.application.vo.auth.LoginVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -34,15 +33,6 @@ import static com.dwl.common.constant.system.SecurityConstant.BEARER_TOKEN_TYPE;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        用户登录命令处理器
-        
-        应用层写操作处理器，负责编排领域对象完成用户登录用例
-        流程：用户存在性校验 -> 状态校验 -> 聚合根 login() 校验密码并产生登录事件
-        -> 持久化最后登录时间 -> 生成 JWT(与 Redis TTL 同生命周期)并回填事件
-        -> 令牌写入 Redis 缓存（8 小时自动过期） -> 发布领域事件
-        注意：业务规则在聚合根内，Handler 只做编排，不写业务逻辑
-        """)
 @Slf4j
 @Component
 @RequiredArgsConstructor

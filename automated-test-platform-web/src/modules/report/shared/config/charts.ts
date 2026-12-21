@@ -3,7 +3,16 @@
  *
  * @Author ByDWL
  */
-import {COLOR_DANGER, COLOR_SUCCESS, COLOR_WARNING} from '@/constants/theme'
+import {
+    COLOR_CHART_AXIS,
+    COLOR_CHART_SPLIT,
+    COLOR_DANGER,
+    COLOR_PRIMARY,
+    COLOR_PRIMARY_AREA,
+    COLOR_SUCCESS,
+    COLOR_WARNING
+} from '@/constants/theme'
+import {LINK_NODE_STATUS} from '@/constants/status'
 
 // 趋势图 Y 轴下限按数据自适应：取最小值向下落到 10 的倍数，低于固定下限的数据点不再被裁掉；空数据交给 ECharts 自适应
 function trendYMin(values: number[]): number | undefined {
@@ -23,14 +32,14 @@ export function buildPassRateTrendOption(trend: PassRateTrendPoint[]): EChartsOp
             type: 'category',
             boundaryGap: false,
             data: trend.map((item) => item.date),
-            axisLine: {lineStyle: {color: '#e2e8f0'}},
+            axisLine: {lineStyle: {color: COLOR_CHART_AXIS}},
         },
         yAxis: {
             type: 'value',
             min: trendYMin(trend.map((item) => item.passRate)),
             max: 100,
             axisLabel: {formatter: '{value}%'},
-            splitLine: {lineStyle: {color: '#f1f5f9'}},
+            splitLine: {lineStyle: {color: COLOR_CHART_SPLIT}},
         },
         series: [
             {
@@ -39,9 +48,9 @@ export function buildPassRateTrendOption(trend: PassRateTrendPoint[]): EChartsOp
                 smooth: true,
                 symbolSize: 6,
                 data: trend.map((item) => item.passRate),
-                itemStyle: {color: '#2563eb'},
+                itemStyle: {color: COLOR_PRIMARY},
                 lineStyle: {width: 2},
-                areaStyle: {color: 'rgba(37, 99, 235, 0.12)'},
+                areaStyle: {color: COLOR_PRIMARY_AREA},
             },
         ],
     }
@@ -57,7 +66,7 @@ export function buildQualityTrendOption(trend: QualityTrendPoint[]): EChartsOpti
             type: 'category',
             boundaryGap: false,
             data: trend.map((item) => item.statDate.slice(5)),
-            axisLine: {lineStyle: {color: '#e2e8f0'}},
+            axisLine: {lineStyle: {color: COLOR_CHART_AXIS}},
         },
         yAxis: {
             type: 'value',
@@ -67,7 +76,7 @@ export function buildQualityTrendOption(trend: QualityTrendPoint[]): EChartsOpti
             ]),
             max: 100,
             axisLabel: {formatter: '{value}%'},
-            splitLine: {lineStyle: {color: '#f1f5f9'}},
+            splitLine: {lineStyle: {color: COLOR_CHART_SPLIT}},
         },
         series: [
             {
@@ -75,14 +84,14 @@ export function buildQualityTrendOption(trend: QualityTrendPoint[]): EChartsOpti
                 type: 'line',
                 smooth: true,
                 data: trend.map((item) => item.passRate),
-                itemStyle: {color: '#2563eb'},
+                itemStyle: {color: COLOR_PRIMARY},
             },
             {
                 name: '自动化率',
                 type: 'line',
                 smooth: true,
                 data: trend.map((item) => percentOf(item.autoCases, item.executedCases)),
-                itemStyle: {color: '#16a34a'},
+                itemStyle: {color: COLOR_SUCCESS},
             },
         ],
     }
@@ -108,8 +117,8 @@ export function buildSourceDistributionOption(sources: CaseSourceDistribution[])
 
 // 链路节点颜色
 export function nodeColor(node: LinkAnalysisNode): string {
-    if (node.status === EXECUTION_STATUS.PASSED) {
+    if (node.status === LINK_NODE_STATUS.PASSED) {
         return COLOR_SUCCESS
     }
-    return node.status === 'warning' ? COLOR_WARNING : COLOR_DANGER
+    return node.status === LINK_NODE_STATUS.WARNING ? COLOR_WARNING : COLOR_DANGER
 }

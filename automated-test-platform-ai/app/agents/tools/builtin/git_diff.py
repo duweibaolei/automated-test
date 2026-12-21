@@ -14,17 +14,12 @@ from pydantic import BaseModel, Field
 from app.agents.contracts.enums.agent_type import AgentType
 from app.agents.tools.decorator import register_tool
 from app.clients.java_api_client import fetch_change_analysis_diff
-
-"""
-默认补丁字符上限
-"""
-DEFAULT_MAX_CHARS = 4000
-
-"""
-补丁字符上限的允许区间
-"""
-MIN_MAX_CHARS = 200
-MAX_MAX_CHARS = 20000
+from app.core.constants.tools import (
+    GIT_DIFF_DEFAULT_MAX_CHARS,
+    GIT_DIFF_MAX_MAX_CHARS,
+    GIT_DIFF_MIN_MAX_CHARS,
+    GIT_DIFF_TOOL_TIMEOUT_SECONDS,
+)
 
 
 class GitDiffInput(BaseModel):
@@ -39,9 +34,9 @@ class GitDiffInput(BaseModel):
     """补丁字符上限
     """
     max_chars: int = Field(
-        default=DEFAULT_MAX_CHARS,
-        ge=MIN_MAX_CHARS,
-        le=MAX_MAX_CHARS,
+        default=GIT_DIFF_DEFAULT_MAX_CHARS,
+        ge=GIT_DIFF_MIN_MAX_CHARS,
+        le=GIT_DIFF_MAX_MAX_CHARS,
         description="返回补丁的最大字符数",
     )
 
@@ -74,7 +69,7 @@ class GitDiffOutput(BaseModel):
     description="读取某次变更分析已落库的脱敏 git 补丁，并按字符上限截断；仅只读，不访问远端仓库",
     input_model=GitDiffInput,
     output_model=GitDiffOutput,
-    timeout_seconds=8.0,
+    timeout_seconds=GIT_DIFF_TOOL_TIMEOUT_SECONDS,
 )
 async def git_diff(payload: Mapping[str, Any]) -> dict[str, Any]:
     """

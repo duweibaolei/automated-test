@@ -138,10 +138,9 @@ class RabbitTaskExecutionDispatchPortTest {
     /**
      * 19 位雪花 ID 必须以字符串序列化，避免节点按数值解析后丢精度匹配失败
      *
-     * @throws Exception 序列化异常
      */
     @Test
-    void shouldSerializeSnowflakeExecutionIdAsString() throws Exception {
+    void shouldSerializeSnowflakeExecutionIdAsString() {
         long executionId = 2133620277064216578L;
 
         port.cancel(2133620277064216578L, executionId, "node-01", "任务已取消");

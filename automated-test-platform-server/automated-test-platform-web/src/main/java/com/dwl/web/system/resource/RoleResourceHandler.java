@@ -1,5 +1,7 @@
 package com.dwl.web.system.resource;
 
+import com.dwl.common.enums.action.ActionOperation;
+import com.dwl.common.enums.system.resource.SystemResourceType;
 import com.dwl.service.system.application.command.role.CreateRoleCommand;
 import com.dwl.service.system.application.command.role.DeleteRoleCommand;
 import com.dwl.service.system.application.command.role.UpdateRoleCommand;
@@ -10,10 +12,8 @@ import com.dwl.web.system.action.SystemActionRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
-import static com.dwl.common.constant.common.ActionConstant.*;
 import static com.dwl.common.constant.system.PermissionConstant.SYSTEM_ROLE_READ;
 import static com.dwl.common.constant.system.PermissionConstant.SYSTEM_ROLE_WRITE;
-import static com.dwl.common.constant.system.SystemResourceConstant.ROLE;
 
 /**
  * 角色资源处理器
@@ -34,7 +34,7 @@ public class RoleResourceHandler implements SystemResourceHandler {
      */
     @Override
     public String resource() {
-        return ROLE;
+        return SystemResourceType.ROLE.getCode();
     }
 
     /**
@@ -65,11 +65,12 @@ public class RoleResourceHandler implements SystemResourceHandler {
      */
     @Override
     public Object query(SystemActionRequest request) {
-        return switch (request.operation()) {
+        ActionOperation op = ActionOperation.fromCode(request.operation());
+        return switch (op) {
             case LIST -> roleApplicationService.listRoles();
             case DETAIL -> roleApplicationService.getRoleDetail(
                     RoleDetailQuery.builder().roleId(binder.requireId(request)).build());
-            default -> throw binder.unsupported("角色查询", request.operation());
+            case null, default -> throw binder.unsupported("角色查询", request.operation());
         };
     }
 
@@ -81,7 +82,8 @@ public class RoleResourceHandler implements SystemResourceHandler {
      */
     @Override
     public Object command(SystemActionRequest request) {
-        return switch (request.operation()) {
+        ActionOperation op = ActionOperation.fromCode(request.operation());
+        return switch (op) {
             case CREATE -> String.valueOf(roleApplicationService.createRole(
                     binder.bind(request, CreateRoleCommand.class)));
             case UPDATE -> {
@@ -94,7 +96,7 @@ public class RoleResourceHandler implements SystemResourceHandler {
                         .roleId(binder.requireId(request)).build());
                 yield null;
             }
-            default -> throw binder.unsupported("角色操作", request.operation());
+            case null, default -> throw binder.unsupported("角色操作", request.operation());
         };
     }
 }

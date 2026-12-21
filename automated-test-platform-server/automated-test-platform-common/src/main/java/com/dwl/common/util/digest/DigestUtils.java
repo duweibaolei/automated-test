@@ -1,7 +1,5 @@
 package com.dwl.common.util.digest;
 
-import io.swagger.v3.oas.annotations.media.Schema;
-
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -9,16 +7,14 @@ import java.util.HexFormat;
 import java.util.Objects;
 
 import static com.dwl.common.constant.CommonConstant.UTILITY_CLASS_INSTANTIATION_MESSAGE;
+import static com.dwl.common.constant.system.CryptoConstant.SHA_256_ALGORITHM;
 
 /**
  * 通用摘要工具
  *
  * @Author ByDWL
  */
-@Schema(description = "通用摘要工具")
 public final class DigestUtils {
-
-    private static final String SHA_256 = "SHA-256";
 
     private DigestUtils() {
         throw new UnsupportedOperationException(UTILITY_CLASS_INSTANTIATION_MESSAGE);
@@ -33,7 +29,7 @@ public final class DigestUtils {
     public static String sha256Hex(String text) {
         try {
             byte[] content = Objects.isNull(text) ? new byte[0] : text.getBytes(StandardCharsets.UTF_8);
-            MessageDigest digest = MessageDigest.getInstance(SHA_256);
+            MessageDigest digest = MessageDigest.getInstance(SHA_256_ALGORITHM);
             return HexFormat.of().formatHex(digest.digest(content));
         } catch (NoSuchAlgorithmException exception) {
             throw new IllegalStateException("SHA-256 不可用", exception);

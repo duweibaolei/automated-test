@@ -86,10 +86,6 @@ public class ExecNode extends AggregateRoot<Long> {
     @Schema(description = "最后心跳时间")
     private LocalDateTime lastHeartbeat;
 
-    /**
-     * 更新时间
-     */
-
     /* ================================================================
      * 业务方法
      * ================================================================ */

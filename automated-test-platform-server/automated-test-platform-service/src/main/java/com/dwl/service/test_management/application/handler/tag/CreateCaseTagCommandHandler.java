@@ -5,7 +5,6 @@ import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.test_management.aggregate.CaseTag;
 import com.dwl.model.domain.test_management.repository.CaseTagRepository;
 import com.dwl.service.test_management.application.command.tag.CaseTagCreateCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -21,11 +20,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        创建用例标签命令处理器
-        
-        流程：校验名称唯一 -> 聚合根工厂方法 -> 仓储保存
-        """)
 public class CreateCaseTagCommandHandler {
 
     private final CaseTagRepository caseTagRepository;

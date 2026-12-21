@@ -13,9 +13,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
  */
 @Schema(description = "执行记录质量快照")
 public record ExecutionQualitySnapshot(
-        Long executionId,
-        Long caseId,
-        String status,
-        Long durationMs
+        @Schema(description = "执行记录 ID") Long executionId,
+        @Schema(description = "用例 ID") Long caseId,
+        @Schema(description = "执行状态") String status,
+        @Schema(description = "执行耗时") Long durationMs
 ) {
 }

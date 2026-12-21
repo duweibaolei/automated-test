@@ -1,6 +1,5 @@
 package com.dwl.common.dynamic;
 
-
 import java.lang.annotation.*;
 
 /**

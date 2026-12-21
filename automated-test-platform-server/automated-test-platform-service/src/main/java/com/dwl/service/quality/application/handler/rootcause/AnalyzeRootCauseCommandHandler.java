@@ -17,7 +17,6 @@ import com.dwl.service.quality.application.port.RootCauseAnalysisPort;
 import com.dwl.service.quality.application.port.dto.RootCauseAnalysisRequest;
 import com.dwl.service.quality.application.port.dto.RootCauseAnalysisResult;
 import com.dwl.service.quality.application.vo.RootCauseVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -28,6 +27,8 @@ import java.util.List;
 import java.util.Objects;
 
 import static com.dwl.common.constant.common.DaoConstant.LIMIT_ONE;
+import static com.dwl.common.constant.quality.QualityConstant.ROOT_CAUSE_MAX_CONFIDENCE;
+import static com.dwl.common.constant.quality.QualityConstant.ROOT_CAUSE_SUGGESTION_JOINER;
 
 /**
  * AI 根因分析命令处理器
@@ -40,24 +41,7 @@ import static com.dwl.common.constant.common.DaoConstant.LIMIT_ONE;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        AI 根因分析命令处理器
-        
-        流程：校验报告与执行关联 -> 读取失败上下文 -> 调用 AI -> 按执行记录落库；AI 异常保留 5002/5003/5004 语义且不写库，不降级也不伪造结果
-        """)
 public class AnalyzeRootCauseCommandHandler {
-
-    /**
-     * 置信度上限
-     *
-     */
-    private static final int MAX_CONFIDENCE = 100;
-
-    /**
-     * 修复建议拼接分隔符
-     *
-     */
-    private static final String SUGGESTION_JOINER = "；";
 
     private final TestReportMapper testReportMapper;
     private final ReportExecutionRelationMapper reportExecutionRelationMapper;
@@ -92,8 +76,8 @@ public class AnalyzeRootCauseCommandHandler {
 
         RootCauseAnalysisResult result = rootCauseAnalysisPort.analyze(new RootCauseAnalysisRequest(
                 context.caseName(), context.errorMessage(), context.executionLog(), context.taskId()));
-        int confidence = (int) Math.round(result.confidence() * MAX_CONFIDENCE);
-        confidence = Math.max(0, Math.min(MAX_CONFIDENCE, confidence));
+        int confidence = (int) Math.round(result.confidence() * ROOT_CAUSE_MAX_CONFIDENCE);
+        confidence = Math.max(0, Math.min(ROOT_CAUSE_MAX_CONFIDENCE, confidence));
         String fixSuggestion = joinSuggestions(result.suggestions());
 
         AiRootCause analysis = aiRootCauseMapper.selectOne(new LambdaQueryWrapper<AiRootCause>()
@@ -133,7 +117,7 @@ public class AnalyzeRootCauseCommandHandler {
         if (Objects.isNull(suggestions) || suggestions.isEmpty()) {
             return null;
         }
-        return String.join(SUGGESTION_JOINER, suggestions);
+        return String.join(ROOT_CAUSE_SUGGESTION_JOINER, suggestions);
     }
 
     /**

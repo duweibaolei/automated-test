@@ -1,6 +1,7 @@
 package com.dwl.dao.execution.infrastructure.acl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.dwl.common.enums.execution.warning.ExecutionWarningType;
 import com.dwl.common.util.StringUtils;
 import com.dwl.dao.common.crypto.EnvVariableCipher;
 import com.dwl.dao.system.mapper.environment.EnvironmentMapper;
@@ -16,7 +17,6 @@ import com.dwl.model.domain.system.aggregate.Environment;
 import com.dwl.model.domain.test_management.aggregate.TestCase;
 import com.dwl.model.domain.test_management.aggregate.TestDataSet;
 import com.dwl.model.domain.test_management.entity.CaseDataSetRelation;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
@@ -26,7 +26,7 @@ import tools.jackson.databind.ObjectMapper;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static com.dwl.common.constant.execution.ExecutionConstant.*;
+import static com.dwl.common.constant.execution.ExecutionConstant.BASE_URL_KEY;
 
 /**
  * 执行环境上下文 ACL
@@ -36,12 +36,6 @@ import static com.dwl.common.constant.execution.ExecutionConstant.*;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        执行环境上下文 ACL
-        
-        实现执行管控域的 ExecutionEnvironmentPort，跨域读取系统域环境与测试管理域的变量、用例前置与数据集，
-        只返回读模型，不暴露任何聚合根；敏感变量在组装上下文时解密。
-        """)
 @Slf4j
 @Repository
 @RequiredArgsConstructor
@@ -117,8 +111,7 @@ public class ExecutionEnvironmentAcl implements ExecutionEnvironmentPort {
 
         List<Long> existingCaseIds = cases.stream().map(TestCase::getId).toList();
         Map<Long, List<Long>> dataSetIdsByCase = caseDataSetRelationMapper.selectList(
-                        new LambdaQueryWrapper<CaseDataSetRelation>()
-                                .in(CaseDataSetRelation::getCaseId, existingCaseIds)
+                        new LambdaQueryWrapper<CaseDataSetRelation>().in(CaseDataSetRelation::getCaseId, existingCaseIds)
                                 .orderByAsc(CaseDataSetRelation::getId))
                 .stream().collect(Collectors.groupingBy(CaseDataSetRelation::getCaseId,
                         Collectors.mapping(CaseDataSetRelation::getDataSetId, Collectors.toList())));
@@ -131,12 +124,12 @@ public class ExecutionEnvironmentAcl implements ExecutionEnvironmentPort {
             Long dataSetId = dataSetIds.isEmpty() ? null : dataSetIds.getFirst();
             if (dataSetIds.size() > 1) {
                 // 多份数据集只取最早绑定的一份，其余通过告警提示
-                warnings.add(WARNING_MULTIPLE_DATA_SETS);
+                warnings.add(ExecutionWarningType.MULTIPLE_DATA_SETS.getCode());
             }
 
             TestDataSet dataSet = Objects.isNull(dataSetId) ? null : dataSetMap.get(dataSetId);
             if (Objects.nonNull(dataSetId) && Objects.isNull(dataSet)) {
-                warnings.add(WARNING_DATA_SET_MISSING);
+                warnings.add(ExecutionWarningType.DATA_SET_MISSING.getCode());
             }
             Map<String, Object> caseData = parseCaseData(dataSet, warnings);
 
@@ -183,7 +176,7 @@ public class ExecutionEnvironmentAcl implements ExecutionEnvironmentPort {
             return Objects.isNull(parsed) ? Map.of() : parsed;
         } catch (Exception exception) {
             log.warn("测试数据集 JSON 格式无效：dataSetId={}", dataSet.getId(), exception);
-            warnings.add(WARNING_DATA_SET_INVALID_JSON);
+            warnings.add(ExecutionWarningType.DATA_SET_INVALID_JSON.getCode());
             return Map.of();
         }
     }

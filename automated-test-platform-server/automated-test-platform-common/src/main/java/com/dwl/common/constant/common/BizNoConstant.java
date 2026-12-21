@@ -1,7 +1,5 @@
 package com.dwl.common.constant.common;
 
-import io.swagger.v3.oas.annotations.media.Schema;
-
 import java.time.format.DateTimeFormatter;
 
 import static com.dwl.common.constant.CommonConstant.CONSTANT_CLASS_INSTANTIATION_MESSAGE;
@@ -13,11 +11,6 @@ import static com.dwl.common.constant.CommonConstant.CONSTANT_CLASS_INSTANTIATIO
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        业务编号常量
-        
-        统一维护各类业务编号的流水号格式。
-        """)
 public final class BizNoConstant {
 
     /**

@@ -4,7 +4,6 @@ import com.dwl.common.enums.execution.ActionType;
 import com.dwl.common.enums.execution.AssertType;
 import com.dwl.model.domain.test_management.aggregate.TestCase;
 import com.dwl.service.test_management.application.port.dto.AiGeneratedStep;
-import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.util.List;
 import java.util.Objects;
@@ -20,11 +19,6 @@ import static com.dwl.common.util.text.TextUtils.firstNonBlankOrEmpty;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        用例草稿步骤装配器
-        
-        把带 action/target/value 的草稿步骤与断言文本映射为用例步骤，AI 生成与外部导入共用同一套映射规则，避免两处维护
-        """)
 public final class CaseStepDraftAssembler {
 
     /**

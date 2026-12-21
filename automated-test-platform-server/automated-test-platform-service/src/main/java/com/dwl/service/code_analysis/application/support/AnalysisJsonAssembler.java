@@ -2,7 +2,6 @@ package com.dwl.service.code_analysis.application.support;
 
 import com.dwl.common.util.StringUtils;
 import com.dwl.common.util.json.JsonUtils;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.extern.slf4j.Slf4j;
 import tools.jackson.core.type.TypeReference;
 
@@ -20,12 +19,6 @@ import java.util.Objects;
  * @Author ByDWL
  */
 @Slf4j
-@Schema(description = """
-        分析路径 JSON 装配器
-        
-        统一处理变更文件列表与影响范围关联文件的 JSON 编解码，
-        写入侧过滤空白并去重，读取侧解析失败按空列表处理
-        """)
 public final class AnalysisJsonAssembler {
 
     private AnalysisJsonAssembler() {
@@ -70,7 +63,7 @@ public final class AnalysisJsonAssembler {
         }
         try {
             List<String> paths = JsonUtils.lenientMapper().readValue(pathsJson,
-                    new TypeReference<List<String>>() {
+                    new TypeReference<>() {
                     });
             if (Objects.isNull(paths)) {
                 return Collections.emptyList();

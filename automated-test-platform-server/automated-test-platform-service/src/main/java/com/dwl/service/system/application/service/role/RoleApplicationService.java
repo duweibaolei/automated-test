@@ -1,6 +1,5 @@
 package com.dwl.service.system.application.service.role;
 
-
 import com.dwl.common.ddd.ApplicationService;
 import com.dwl.model.domain.system.aggregate.Role;
 import com.dwl.service.system.application.command.role.CreateRoleCommand;

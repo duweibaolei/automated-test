@@ -16,7 +16,6 @@ import com.dwl.service.test_management.application.service.CaseStepDraftAssemble
 import com.dwl.service.test_management.application.service.TestCaseImportParser;
 import com.dwl.service.test_management.application.vo.testcase.importing.TestCaseImportResultVO;
 import com.dwl.service.test_management.application.vo.testcase.importing.TestCaseImportRowVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -36,11 +35,6 @@ import java.util.*;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        外部用例导入命令处理器
-        
-        流程：解析与逐行校验 -> 按模块查询同名用例并分类 -> (预览返回 / 落库有效行) -> 组装结果报告。同名沿用 M6.3 口径：人工、混合或外部导入来源标记建议更新，纯自动来源标记自动重复，两类都不覆盖、不落库，但必须在结果中列出
-        """)
 public class ImportTestCasesCommandHandler {
 
     private final TestCaseRepository testCaseRepository;

@@ -10,7 +10,6 @@ import com.dwl.model.domain.execution.repository.TestTaskRepository;
 import com.dwl.service.execution.application.command.lifecycle.TriggerTestTaskCommand;
 import com.dwl.service.execution.application.command.rerun.RerunFailedCasesCommand;
 import com.dwl.service.execution.application.handler.execution.TriggerTestTaskCommandHandler;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -35,11 +34,6 @@ import static com.dwl.common.constant.execution.ExecutionConstant.TASK_STATUS_CO
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        重跑失败用例命令处理器
-        
-        流程：加载任务 -> 校验终态 -> 汇总当前执行次数下的失败用例 -> 重置为 pending 并递增执行次数-> 仅触发这些用例 -> 新一轮完成时生成新报告。未传执行记录 ID 时按用例聚合重试记录并取最终一条，避免把已重试通过的用例再次纳入；传入时只取该记录对应的失败用例。无失败用例返回 3011
-        """)
 public class RerunFailedCasesCommandHandler {
 
     private final TestTaskRepository testTaskRepository;

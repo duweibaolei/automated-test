@@ -23,9 +23,9 @@ import java.io.Serializable;
         避免测试管理域直接依赖代码分析域的实体与仓储。
         """)
 public record AffectedScopeSnapshot(
-        String scopeType,
-        String scopeName,
-        String scopePath
+        @Schema(description = "范围类型") String scopeType,
+        @Schema(description = "范围名称") String scopeName,
+        @Schema(description = "范围路径或标识") String scopePath
 ) implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;

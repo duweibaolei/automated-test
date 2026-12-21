@@ -11,6 +11,7 @@
  */
 
 #include "impact_extract.h"
+#include "impact_constants.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -192,7 +193,7 @@ static int vue_kebab_to_pascal(const char* name, size_t length, char* out, size_
  */
 static int vue_add_component(ImpactExtractContext* context, const char* name, size_t length,
                              int line) {
-    char canonical[256];
+    char canonical[ATP_BUFFER_SIZE_FRAGMENT];
 
     if (length == 0U) {
         return 0;

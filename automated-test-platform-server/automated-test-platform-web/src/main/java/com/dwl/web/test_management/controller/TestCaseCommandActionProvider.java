@@ -81,6 +81,7 @@ public class TestCaseCommandActionProvider implements ApiActionProvider {
      * @param command 创建命令
      * @return 新用例 ID，以字符串返回避免雪花 ID 精度丢失
      */
+    // 待迁移：注解值因编译期常量限制暂保持 ActionConstant.CREATE
     @ApiAction(CREATE)
     @AuditLog(module = "test_management", action = "case_create", targetType = "test_case")
     @Operation(summary = "创建测试用例", description = "创建用例并返回新用例 ID，以字符串返回避免雪花 ID 精度丢失")
@@ -97,6 +98,7 @@ public class TestCaseCommandActionProvider implements ApiActionProvider {
      *
      * @param command 更新命令
      */
+    // 待迁移：注解值因编译期常量限制暂保持 ActionConstant.UPDATE
     @ApiAction(UPDATE)
     @AuditLog(module = "test_management", action = "case_update", targetType = "test_case")
     @Operation(summary = "更新测试用例", description = "按用例 ID 更新用例主体信息，版本号不匹配时拒绝写入")
@@ -113,6 +115,7 @@ public class TestCaseCommandActionProvider implements ApiActionProvider {
      *
      * @param command 删除命令
      */
+    // 待迁移：注解值因编译期常量限制暂保持 ActionConstant.DELETE
     @ApiAction(DELETE)
     @AuditLog(module = "test_management", action = "case_delete", targetType = "test_case")
     @Operation(summary = "删除测试用例", description = "按用例 ID 逻辑删除用例，关联数据由应用层保证一致")

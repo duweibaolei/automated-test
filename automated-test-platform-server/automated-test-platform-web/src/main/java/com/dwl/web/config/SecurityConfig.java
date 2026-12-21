@@ -23,8 +23,7 @@ import tools.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
-import static com.dwl.common.constant.CommonConstant.HEALTH_PATH;
-import static com.dwl.common.constant.common.ActionConstant.OPEN_ACTION_PATH;
+import static com.dwl.common.constant.system.SecurityConstant.PERMIT_ALL_PATHS;
 
 /**
  * 安全配置
@@ -40,22 +39,6 @@ import static com.dwl.common.constant.common.ActionConstant.OPEN_ACTION_PATH;
 @EnableWebSecurity
 @EnableMethodSecurity
 public class SecurityConfig {
-
-    /**
-     * 无需认证的路径
-     */
-    private static final String[] WHITE_LIST = {
-            // 开放动作：仅 @ApiAction(open=true) 的动作可匿名调用，由分发器再次校验
-            OPEN_ACTION_PATH,
-            HEALTH_PATH,
-            // 仅健康检查匿名可读，指标等其余 Actuator 端点必须认证
-            "/actuator/health",
-            "/v3/api-docs/**",
-            "/swagger-ui/**",
-            "/swagger-ui.html",
-            "/doc.html",
-            "/error"
-    };
 
     /**
      * 输出统一格式的 JSON 错误响应
@@ -117,7 +100,7 @@ public class SecurityConfig {
                                 writeJson(response, HttpServletResponse.SC_FORBIDDEN,
                                         R.fail(ErrorCode.FORBIDDEN), objectMapper)))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(WHITE_LIST).permitAll()
+                        .requestMatchers(PERMIT_ALL_PATHS).permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();

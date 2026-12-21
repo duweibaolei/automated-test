@@ -1,5 +1,6 @@
 package com.dwl.dao.common.crypto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
@@ -12,6 +13,11 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  */
 @Data
 @ConfigurationProperties(prefix = "atp.crypto")
+@Schema(description = """
+        数据加密配置
+        
+        环境变量密钥通过原有 ATP_ENV_VAR_KEY 环境变量注入，不在代码中提供默认密钥。
+        """)
 public class CryptoProperties {
 
     /**

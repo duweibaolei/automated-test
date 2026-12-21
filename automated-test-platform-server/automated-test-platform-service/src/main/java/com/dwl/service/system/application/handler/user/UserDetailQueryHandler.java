@@ -11,7 +11,6 @@ import com.dwl.model.domain.system.aggregate.User;
 import com.dwl.model.domain.system.entity.UserRole;
 import com.dwl.service.system.application.query.user.UserDetailQuery;
 import com.dwl.service.system.application.vo.user.UserVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -27,7 +26,6 @@ import java.util.stream.Collectors;
  *
  * @Author ByDWL
  */
-@Schema(description = "用户详情查询处理器")
 @Slf4j
 @Component
 @RequiredArgsConstructor

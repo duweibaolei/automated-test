@@ -7,7 +7,6 @@ import com.dwl.dao.test_management.mapper.tag.CaseTagRelationMapper;
 import com.dwl.model.domain.test_management.aggregate.CaseTag;
 import com.dwl.service.test_management.application.assembler.CaseTagVoAssembler;
 import com.dwl.service.test_management.application.vo.tag.CaseTagVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -26,11 +25,6 @@ import java.util.stream.Collectors;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        用例标签列表查询处理器
-        
-        CQRS 读操作，直接使用本域 Mapper 组装 VO，不经过领域模型
-        """)
 public class CaseTagListQueryHandler {
 
     private final CaseTagMapper caseTagMapper;

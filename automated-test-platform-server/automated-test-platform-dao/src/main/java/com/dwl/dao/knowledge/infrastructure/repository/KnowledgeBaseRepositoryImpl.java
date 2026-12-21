@@ -4,7 +4,6 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.dwl.dao.knowledge.mapper.KnowledgeBaseMapper;
 import com.dwl.model.domain.knowledge.aggregate.KnowledgeBase;
 import com.dwl.model.domain.knowledge.repository.KnowledgeBaseRepository;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
@@ -20,11 +19,6 @@ import java.util.Optional;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        知识库仓储实现
-        
-        基础设施层，实现领域层定义的 KnowledgeBaseRepository 接口。
-        """)
 @Slf4j
 @Repository
 @RequiredArgsConstructor

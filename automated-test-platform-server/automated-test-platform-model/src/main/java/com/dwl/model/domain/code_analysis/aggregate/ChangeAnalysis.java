@@ -246,12 +246,14 @@ public class ChangeAnalysis extends AggregateRoot<Long> {
     /**
      * 影响范围列表
      */
+    @Schema(description = "影响范围列表")
     @Builder.Default
     private transient List<AffectedScope> affectedScopes = new ArrayList<>();
 
     /**
      * 关联提交列表
      */
+    @Schema(description = "关联提交列表")
     @Builder.Default
     private transient List<ChangeAnalysisCommit> analysisCommits = new ArrayList<>();
 
@@ -416,7 +418,7 @@ public class ChangeAnalysis extends AggregateRoot<Long> {
      * @param assessment 风险评估值对象
      */
     public void applyRiskAssessment(RiskAssessment assessment) {
-        this.riskScore = Math.max(0, Math.min(100, assessment.score()));
+        this.riskScore = Math.clamp(assessment.score(), 0, 100);
         this.riskFactors = assessment.factorsJson();
     }
 

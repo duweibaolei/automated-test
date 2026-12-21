@@ -1,6 +1,5 @@
 package com.dwl.service.system.application.command.audit;
 
-
 import com.dwl.common.dynamic.DynamicFieldSource;
 import com.dwl.common.dynamic.DynamicFieldSupport;
 import com.dwl.common.enums.system.AuditResult;
@@ -42,7 +41,6 @@ public class RecordAuditLogCommand extends DynamicFieldSupport {
     @Serial
     private static final long serialVersionUID = 1L;
 
-
     /**
      * 静态工厂方法
      *
@@ -57,7 +55,6 @@ public class RecordAuditLogCommand extends DynamicFieldSupport {
             target.set(AuditLog::getErrorMessage, truncateErrorMessage(target.getErrorMessage()));
         });
     }
-
 
     /**
      * 归一化结果，为空按 SUCCESS
@@ -81,6 +78,5 @@ public class RecordAuditLogCommand extends DynamicFieldSupport {
         }
         return truncate(errorMessage, MAX_ERROR_MESSAGE_LENGTH);
     }
-
 
 }

@@ -1,6 +1,5 @@
 package com.dwl.mq.config;
 
-
 import org.springframework.amqp.core.*;
 import org.springframework.amqp.rabbit.config.SimpleRabbitListenerContainerFactory;
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;
@@ -32,18 +31,6 @@ import static com.dwl.common.constant.mq.MqConstant.*;
  */
 @Configuration
 public class RabbitMqConfig {
-
-    /**
-     * 消息受信包
-     * <p>
-     * 消费端按消息头 {@code __TypeId__} 还原类型时逐包校验，且是精确包名匹配，
-     * 因此必须逐个列出领域事件所在包；新增业务域事件包时同步补充，
-     * {@code JacksonMessageConverterTest} 会扫描全部领域事件类校验是否有遗漏
-     */
-    static final List<String> TRUSTED_PACKAGES = List.of(
-            "com.dwl.model.domain.code_analysis.event",
-            "com.dwl.model.domain.execution.event",
-            "com.dwl.model.domain.system.event");
 
     /* ============================================================
      * 场景一：领域事件通信 (Domain Events, Java <-> Java)
@@ -529,7 +516,7 @@ public class RabbitMqConfig {
      */
     @Bean
     public MessageConverter jacksonMessageConverter() {
-        return new JacksonJsonMessageConverter(TRUSTED_PACKAGES.toArray(String[]::new));
+        return new JacksonJsonMessageConverter(JSON_TRUSTED_PACKAGES.toArray(String[]::new));
     }
 
     /**

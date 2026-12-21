@@ -31,3 +31,15 @@ export const COLOR_WARNING = '#f59e0b'
 
 // 通用危险色
 export const COLOR_DANGER = '#dc2626'
+
+// 图表坐标轴轴线颜色
+export const COLOR_CHART_AXIS = '#e2e8f0'
+
+// 图表分割线颜色
+export const COLOR_CHART_SPLIT = '#f1f5f9'
+
+// 影响图强调色（蓝色边框/节点）
+export const COLOR_ACCENT_BLUE = '#1d4ed8'
+
+// 品牌主色对应的 rgba 半透明色（用于面积图填充等）
+export const COLOR_PRIMARY_AREA = 'rgba(37, 99, 235, 0.12)'

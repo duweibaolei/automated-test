@@ -5,7 +5,6 @@ import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.system.aggregate.EnvVariable;
 import com.dwl.model.domain.system.repository.EnvVariableRepository;
 import com.dwl.service.system.application.command.envvariable.EnvVariableCreateCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -21,12 +20,6 @@ import java.util.Objects;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        创建环境变量命令处理器
-        
-        流程：同环境变量键唯一校验 -> 复活已逻辑删除的同名变量或新建 -> 返回变量 ID；
-        全局变量 (envId 为空) 与环境变量分别校验唯一性
-        """)
 @Slf4j
 @Component
 @RequiredArgsConstructor

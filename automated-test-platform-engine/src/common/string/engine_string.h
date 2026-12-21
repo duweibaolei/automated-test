@@ -10,12 +10,14 @@
 
 #include <stddef.h>
 
+#include "../engine_constants.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 /** URL 掩码输出缓冲区建议大小 */
-#define ATP_URL_MASK_BUFFER_SIZE 512
+#define ATP_URL_MASK_BUFFER_SIZE ATP_BUFFER_SIZE_SMALL
 
 /**
  * 复制字符串

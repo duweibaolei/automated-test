@@ -7,7 +7,6 @@ import com.dwl.dao.system.mapper.audit.AuditLogMapper;
 import com.dwl.model.domain.system.aggregate.AuditLog;
 import com.dwl.service.system.application.query.audit.AuditLogPageQuery;
 import com.dwl.service.system.application.vo.audit.AuditLogVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -19,11 +18,6 @@ import org.springframework.stereotype.Component;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        审计日志分页查询处理器
-        
-        CQRS 读操作，直接查库组装 VO; 按操作时间倒序、ID 倒序分页
-        """)
 @Slf4j
 @Component
 @RequiredArgsConstructor

@@ -10,6 +10,7 @@
  */
 
 #include "impact_result.h"
+#include "impact_constants.h"
 
 #include "common/engine_platform.h"
 #include "common/string/engine_string.h"
@@ -20,15 +21,8 @@
 
 #include "impact_internal.h"
 
-/** 类型/名称/路径字段长度上限 */
-#define IMPACT_SCOPE_TYPE_MAX 31
-#define IMPACT_SCOPE_NAME_MAX 255
-#define IMPACT_SCOPE_PATH_MAX 511
-#define IMPACT_IMPACT_KIND_MAX 31
-#define IMPACT_EVIDENCE_MAX 511
-
 /** 文件名缓冲区 */
-static ATP_THREAD_LOCAL char g_impact_name_buffer[512];
+static ATP_THREAD_LOCAL char g_impact_name_buffer[ATP_BUFFER_SIZE_SMALL];
 
 /**
  * 判断路径是否包含片段
@@ -204,7 +198,7 @@ int impact_result_builder_add(ImpactResultBuilder *builder,
 
   if (builder->count == builder->capacity) {
     const int next_capacity =
-        builder->capacity == 0 ? 16 : builder->capacity * 2;
+        builder->capacity == 0 ? IMPACT_ARRAY_INITIAL_CAPACITY : builder->capacity * 2;
     ScopeImpact *grown =
         realloc(builder->impacts, (size_t)next_capacity * sizeof(ScopeImpact));
 
@@ -249,41 +243,41 @@ void impact_result_builder_attach(ImpactResultBuilder *builder,
  */
 const char *impact_scope_type_for_path(const char *path) {
   if (path == NULL) {
-    return "backend_service";
+    return IMPACT_SCOPE_BACKEND_SERVICE;
   }
 
-  if (ends_with(path, ".sql") || contains_segment(path, "database/") ||
-      contains_segment(path, "db/migration")) {
-    return "database_table";
+  if (ends_with(path, IMPACT_PATH_PATTERN_SQL) || contains_segment(path, IMPACT_PATH_PATTERN_DATABASE) ||
+      contains_segment(path, IMPACT_PATH_PATTERN_DB_MIGRATE)) {
+    return IMPACT_SCOPE_DATABASE_TABLE;
   }
-  if (ends_with(path, ".vue")) {
+  if (ends_with(path, IMPACT_PATH_PATTERN_VUE)) {
     // 组件目录下的单文件组件归为组件，其余归为页面
-    if (contains_segment(path, "/components/") ||
-        atp_starts_with(path, "web/src/components/")) {
-      return "frontend_component";
+    if (contains_segment(path, IMPACT_PATH_PATTERN_COMPONENTS) ||
+        atp_starts_with(path, IMPACT_PATH_PATTERN_WEB_COMPONENTS)) {
+      return IMPACT_SCOPE_FRONTEND_COMPONENT;
     }
-    return "frontend_page";
+    return IMPACT_SCOPE_FRONTEND_PAGE;
   }
-  if (atp_starts_with(path, "web/") || contains_segment(path, "/web/") ||
-      atp_starts_with(path, "frontend/") ||
-      contains_segment(path, "/frontend/")) {
-    if (contains_segment(path, "/components/") ||
-        atp_starts_with(path, "web/src/components/")) {
-      return "frontend_component";
+  if (atp_starts_with(path, IMPACT_PATH_PATTERN_WEB) || contains_segment(path, IMPACT_PATH_PATTERN_WEB_INNER) ||
+      atp_starts_with(path, IMPACT_PATH_PATTERN_FRONTEND) ||
+      contains_segment(path, IMPACT_PATH_PATTERN_FRONTEND_INNER)) {
+    if (contains_segment(path, IMPACT_PATH_PATTERN_COMPONENTS) ||
+        atp_starts_with(path, IMPACT_PATH_PATTERN_WEB_COMPONENTS)) {
+      return IMPACT_SCOPE_FRONTEND_COMPONENT;
     }
-    if (contains_segment(path, "/views/") ||
-        contains_segment(path, "/pages/")) {
-      return "frontend_page";
+    if (contains_segment(path, IMPACT_PATH_PATTERN_VIEWS) ||
+        contains_segment(path, IMPACT_PATH_PATTERN_PAGES)) {
+      return IMPACT_SCOPE_FRONTEND_PAGE;
     }
-    return "frontend_component";
+    return IMPACT_SCOPE_FRONTEND_COMPONENT;
   }
-  if (ends_with(path, "Controller.java") || ends_with(path, "Resource.java") ||
-      ends_with(path, "Endpoint.java") ||
-      contains_segment(path, "/controller/")) {
-    return "backend_api";
+  if (ends_with(path, IMPACT_PATH_PATTERN_CONTROLLER) || ends_with(path, IMPACT_PATH_PATTERN_RESOURCE) ||
+      ends_with(path, IMPACT_PATH_PATTERN_ENDPOINT) ||
+      contains_segment(path, IMPACT_PATH_PATTERN_API_INNER)) {
+    return IMPACT_SCOPE_BACKEND_API;
   }
 
-  return "backend_service";
+  return IMPACT_SCOPE_BACKEND_SERVICE;
 }
 
 /**

@@ -1,7 +1,6 @@
 package com.dwl.service.test_management.application.service;
 
 import com.dwl.common.enums.SourceType;
-import com.dwl.common.enums.ai.client.AiResultSource;
 import com.dwl.common.enums.testmanagement.CasePriority;
 import com.dwl.common.transaction.IndependentTransactionExecutor;
 import com.dwl.model.domain.test_management.aggregate.TestCase;
@@ -11,13 +10,14 @@ import com.dwl.service.test_management.application.assembler.TestCaseVoAssembler
 import com.dwl.service.test_management.application.dto.CaseScopeDTO;
 import com.dwl.service.test_management.application.dto.GeneratedCaseWriteResult;
 import com.dwl.service.test_management.application.port.dto.AiGeneratedCaseDraft;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
+
+import static com.dwl.common.constant.testmanagement.TestManagementConstant.GENERATION_SOURCES;
 
 /**
  * 生成用例落库器
@@ -30,19 +30,7 @@ import java.util.*;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        生成用例落库器
-        
-        逐条在独立事务中完成编号、聚合根创建与步骤落库：单条唯一键冲突只回滚该条并按跳过处理，已落库的条目不受影响，保持「部分成功」语义；AI 调用发生在本方法之前，不占用数据库事务
-        """)
 public class GeneratedTestCaseWriter {
-
-    /**
-     * 允许落库的 AI 生成来源
-     *
-     */
-    private static final Set<String> GENERATION_SOURCES = Set.of(
-            AiResultSource.LLM.getCode(), AiResultSource.HEURISTIC.getCode());
 
     private final TestCaseRepository testCaseRepository;
     private final IndependentTransactionExecutor independentTransactionExecutor;

@@ -63,7 +63,7 @@ class SyncRepositoryBranchesCommandHandlerTest {
         verify(repositoryBranchRepository).replaceByRepositoryId(eq(1L), captor.capture());
         List<RepositoryBranch> saved = captor.getValue();
         assertThat(saved).hasSize(2);
-        assertThat(saved.get(0).getBranchName()).isEqualTo("main");
+        assertThat(saved.getFirst().getBranchName()).isEqualTo("main");
         assertThat(saved.get(0).getIsDefault()).isEqualTo(1);
         assertThat(saved.get(0).getSyncedAt()).isEqualTo(result.getSyncedAt());
         assertThat(saved.get(1).getIsDefault()).isZero();

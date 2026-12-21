@@ -5,6 +5,8 @@ import com.dwl.common.audit.AuditLog;
 import com.dwl.common.audit.AuditTargetId;
 import com.dwl.common.constant.system.PermissionConstant;
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.enums.action.ActionOperation;
+import com.dwl.common.enums.action.ActionTargetType;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.service.test_management.application.command.testcase.dataset.BindCaseDataSetsCommand;
 import com.dwl.service.test_management.application.command.testcase.dataset.UnbindCaseDataSetsCommand;
@@ -34,8 +36,6 @@ import tools.jackson.databind.node.ObjectNode;
 
 import java.util.Objects;
 import java.util.Set;
-
-import static com.dwl.common.constant.common.ActionConstant.*;
 
 /**
  * 测试用例关联关系动作提供器
@@ -80,11 +80,12 @@ public class TestCaseRelationActionProvider implements ApiActionProvider {
             @AuditActionParam @RequestParam String target,
             @AuditActionParam @RequestParam String operation,
             JsonNode payload) {
-        return switch (target) {
-            case TARGET_TAG -> maintainTags(caseId, operation, payload);
-            case TARGET_LINK -> maintainLinks(caseId, operation, payload);
-            case TARGET_DATA_SET -> maintainDataSets(caseId, operation, payload);
-            default -> throw new BusinessException(ErrorCode.BAD_REQUEST, "不支持的用例关联对象：" + target);
+        ActionTargetType targetType = ActionTargetType.fromCode(target);
+        return switch (targetType) {
+            case TAG -> maintainTags(caseId, operation, payload);
+            case LINK -> maintainLinks(caseId, operation, payload);
+            case DATA_SET -> maintainDataSets(caseId, operation, payload);
+            case null, default -> throw new BusinessException(ErrorCode.BAD_REQUEST, "不支持的用例关联对象：" + target);
         };
     }
 
@@ -97,7 +98,8 @@ public class TestCaseRelationActionProvider implements ApiActionProvider {
      * @return 批量绑定数量或空
      */
     private Object maintainTags(Long caseId, String operation, JsonNode payload) {
-        return switch (operation) {
+        ActionOperation action = ActionOperation.fromCode(operation);
+        return switch (Objects.requireNonNull(action)) {
             case BATCH_BIND -> testCaseTagService.batchBindTags(
                     convert(payload, BatchBindCaseTagsCommand.class, null));
             case BIND -> {
@@ -121,7 +123,8 @@ public class TestCaseRelationActionProvider implements ApiActionProvider {
      * @return 空结果
      */
     private Object maintainLinks(Long caseId, String operation, JsonNode payload) {
-        switch (operation) {
+        ActionOperation action = ActionOperation.fromCode(operation);
+        switch (Objects.requireNonNull(action)) {
             case BIND -> testCaseRelationService.bindLinks(convert(payload, BindCaseLinksCommand.class, caseId));
             case UNBIND, CLEAR -> testCaseRelationService.unbindLinks(
                     convert(payload, UnbindCaseLinksCommand.class, caseId));
@@ -139,7 +142,8 @@ public class TestCaseRelationActionProvider implements ApiActionProvider {
      * @return 空结果
      */
     private Object maintainDataSets(Long caseId, String operation, JsonNode payload) {
-        switch (operation) {
+        ActionOperation action = ActionOperation.fromCode(operation);
+        switch (Objects.requireNonNull(action)) {
             case BIND -> testCaseRelationService.bindDataSets(
                     convert(payload, BindCaseDataSetsCommand.class, caseId));
             case UNBIND, CLEAR -> testCaseRelationService.unbindDataSets(

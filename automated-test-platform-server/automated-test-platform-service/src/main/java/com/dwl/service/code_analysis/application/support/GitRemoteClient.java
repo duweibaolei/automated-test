@@ -30,8 +30,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
-import static com.dwl.common.constant.code_analysis.CodeAnalysisConstant.COMMIT_TIME_PATTERN;
-import static com.dwl.common.constant.code_analysis.CodeAnalysisConstant.UNKNOWN_AUTHOR_NAME;
+import static com.dwl.common.constant.code_analysis.CodeAnalysisConstant.*;
 
 /**
  * Git 远端查询客户端（JGit 实现）
@@ -50,11 +49,6 @@ import static com.dwl.common.constant.code_analysis.CodeAnalysisConstant.UNKNOWN
         为本地轮询场景提供 ls-remote 与浅克隆 + log 能力，避免依赖外部 Git 平台 API，兼容 GitLab/GitHub/Gitee/Gitea 等。凭证按仓库配置透传，支持访问令牌与用户名密码两种 HTTP 鉴权方式；SSH 场景优先使用平台配置的 SSH 私钥，未配置或非私钥格式时回退本机 ~/.ssh。
         """)
 public class GitRemoteClient {
-
-    /**
-     * 裸仓库目录前缀
-     */
-    private static final String BARE_REPO_PREFIX = "poll-repo-";
 
     /**
      * 提交时间格式化器（Webhook 兼容格式）
@@ -195,7 +189,7 @@ public class GitRemoteClient {
     private Path ensureBareDir(String repoUrl) throws IOException {
         Path root = Paths.get(workDir);
         Files.createDirectories(root);
-        String safeName = BARE_REPO_PREFIX + Integer.toHexString(repoUrl.hashCode());
+        String safeName = GIT_BARE_REPO_PREFIX + Integer.toHexString(repoUrl.hashCode());
         return root.resolve(safeName);
     }
 

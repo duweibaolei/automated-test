@@ -6,7 +6,6 @@ import com.dwl.dao.system.mapper.gitrepository.GitRepositoryMapper;
 import com.dwl.model.domain.system.aggregate.GitRepository;
 import com.dwl.service.system.application.query.gitrepository.GitRepositoryDetailQuery;
 import com.dwl.service.system.application.vo.gitrepository.GitRepositoryVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -20,11 +19,6 @@ import java.util.Objects;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        Git 仓库配置详情查询处理器
-        
-        CQRS 读操作处理器，直接查数据库组装 VO, 不经过领域模型
-        """)
 @Slf4j
 @Component
 @RequiredArgsConstructor

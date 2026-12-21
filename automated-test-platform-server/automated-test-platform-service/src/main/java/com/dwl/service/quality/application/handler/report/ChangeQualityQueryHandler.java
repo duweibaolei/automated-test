@@ -12,7 +12,6 @@ import com.dwl.model.domain.quality.port.AnalysisBriefSnapshot;
 import com.dwl.model.domain.quality.port.ReportSourcePort;
 import com.dwl.service.quality.application.support.PassRateCalculator;
 import com.dwl.service.quality.application.vo.ChangeQualityResultVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -31,11 +30,6 @@ import java.util.Objects;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        变更质量查询处理器
-        
-        CQRS 读操作；返回用例粒度的变更质量，每个分析下挂载具体用例的通过率与缺陷数
-        """)
 public class ChangeQualityQueryHandler {
 
     private final TestReportMapper testReportMapper;

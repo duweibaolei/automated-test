@@ -18,7 +18,6 @@ import com.dwl.service.code_analysis.application.dto.GitWebhookDTO;
 import com.dwl.service.code_analysis.application.service.ChangeAnalysisApplicationService;
 import com.dwl.service.code_analysis.application.webhook.GitWebhookPayloadParser;
 import com.dwl.service.code_analysis.application.webhook.WebhookSignatureVerifier;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DuplicateKeyException;
@@ -45,11 +44,6 @@ import static com.dwl.common.util.number.NumberUtils.nullToZero;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        Git Webhook 接收命令处理器
-        
-        应用层写操作处理器，负责 Webhook 用例编排：仓库校验 -> 签名密钥校验 -> 验签 -> 载荷解析 -> 幂等判定 -> 解析起始提交 -> 保存提交 -> 触发变更分析签名计算、载荷解析与字段校验分别由验签器和解析器承担。核心编排逻辑（幂等判定至触发分析）抽成独立方法，供 Webhook 路径与本地轮询路径共用。幂等键为 repo_id + commit_hash，对应唯一索引 uk_repo_hash，重复推送不会重复分析。
-        """)
 public class GitWebhookCommandHandler {
 
     private final GitRepositoryInfoPort gitRepositoryInfoPort;

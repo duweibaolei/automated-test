@@ -16,6 +16,7 @@
 
 #include "common/engine_status.h"
 #include "common/engine_messages.h"
+#include "common/engine_constants.h"
 
 #if defined(ATP_HAVE_LIBGIT2)
 
@@ -27,13 +28,7 @@
 #include "git/git_credentials.h"
 #include "git/git_error.h"
 
-/** 分支引用前缀 */
-#define BRANCH_REF_PREFIX "refs/heads/"
-
-/** 分支引用前缀长度 */
-#define BRANCH_REF_PREFIX_LENGTH 11
-
-/** 分支数组初始容量 */
+/** 分支数组初始容量（仅分支列表模块使用） */
 #define BRANCH_INITIAL_CAPACITY 8
 
 /** 成功消息（静态字符串） */
@@ -236,15 +231,15 @@ BranchListResult branch_lister_list(const char* repo_url,
     for (size_t index = 0; index < head_count; ++index) {
         const git_remote_head* head = heads[index];
 
-        if (head != NULL && head->name != NULL && strcmp(head->name, "HEAD") == 0 &&
+        if (head != NULL && head->name != NULL && strcmp(head->name, ATP_GIT_REF_HEAD) == 0 &&
             head->symref_target != NULL) {
             default_ref = head->symref_target;
             break;
         }
     }
     if (default_ref != NULL &&
-        strncmp(default_ref, BRANCH_REF_PREFIX, BRANCH_REF_PREFIX_LENGTH) == 0) {
-        default_name = default_ref + BRANCH_REF_PREFIX_LENGTH;
+        strncmp(default_ref, ATP_GIT_REF_HEADS_PREFIX, ATP_GIT_REF_HEADS_PREFIX_LENGTH) == 0) {
+        default_name = default_ref + ATP_GIT_REF_HEADS_PREFIX_LENGTH;
     }
 
     // 第二遍：收集 refs/heads/ 下的分支
@@ -255,11 +250,11 @@ BranchListResult branch_lister_list(const char* repo_url,
         if (head == NULL || head->name == NULL) {
             continue;
         }
-        if (strncmp(head->name, BRANCH_REF_PREFIX, BRANCH_REF_PREFIX_LENGTH) != 0) {
+        if (strncmp(head->name, ATP_GIT_REF_HEADS_PREFIX, ATP_GIT_REF_HEADS_PREFIX_LENGTH) != 0) {
             continue;
         }
 
-        name = head->name + BRANCH_REF_PREFIX_LENGTH;
+        name = head->name + ATP_GIT_REF_HEADS_PREFIX_LENGTH;
         if (name[0] == '\0') {
             continue;
         }

@@ -12,8 +12,6 @@ import com.dwl.model.domain.code_analysis.policy.CaseSelectionPolicy;
 import com.dwl.model.domain.code_analysis.port.AffectedCaseSelectionPort;
 import com.dwl.model.domain.test_management.aggregate.TestCase;
 import com.dwl.model.domain.test_management.entity.CaseAnalysisRelation;
-import com.dwl.model.domain.test_management.entity.CaseScopeRelation;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
@@ -33,13 +31,6 @@ import java.util.stream.Collectors;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        受影响用例圈选 ACL
-        
-        实现代码分析域定义的 AffectedCaseSelectionPort：读取已落库的影响范围与用例路径规则，
-        调用模型层 CaseSelectionPolicy 生成圈选计划，幂等写入 case_analysis_relation。
-        规则本身全部在模型层，本类只负责跨域读写与事务边界。
-        """)
 @Slf4j
 @Repository
 @RequiredArgsConstructor
@@ -80,7 +71,7 @@ public class AffectedCaseSelectionAcl implements AffectedCaseSelectionPort {
         }
 
         List<CaseSelectionPolicy.RuleView> ruleViews = caseScopeRelationMapper
-                .selectList(new LambdaQueryWrapper<CaseScopeRelation>())
+                .selectList(new LambdaQueryWrapper<>())
                 .stream()
                 .map(rule -> new CaseSelectionPolicy.RuleView(rule.getCaseId(),
                         rule.getScopeType(), rule.getScopePathPattern()))
@@ -145,7 +136,7 @@ public class AffectedCaseSelectionAcl implements AffectedCaseSelectionPort {
                 .collect(Collectors.toList());
 
         List<CaseSelectionPolicy.RuleView> ruleViews = caseScopeRelationMapper
-                .selectList(new LambdaQueryWrapper<CaseScopeRelation>())
+                .selectList(new LambdaQueryWrapper<>())
                 .stream()
                 .map(rule -> new CaseSelectionPolicy.RuleView(rule.getCaseId(),
                         rule.getScopeType(), rule.getScopePathPattern()))

@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.Supplier;
 
+import static com.dwl.common.constant.code_analysis.CodeAnalysisConstant.ANALYSIS_NO_MAX_ATTEMPTS;
 import static com.dwl.common.constant.code_analysis.CodeAnalysisConstant.QUERY_REPO_BRANCHES_LOG;
 
 /**
@@ -43,12 +44,6 @@ import static com.dwl.common.constant.code_analysis.CodeAnalysisConstant.QUERY_R
         写操作走 CommandHandler，读操作走 QueryHandler，CQRS 隔离
         """)
 public class ChangeAnalysisApplicationService implements ApplicationService {
-
-    /**
-     * 分析编号冲突最大尝试次数（含首次）
-     *
-     */
-    private static final int ANALYSIS_NO_MAX_ATTEMPTS = 3;
 
     /* ============================================================
      *  Command Handlers (写操作)

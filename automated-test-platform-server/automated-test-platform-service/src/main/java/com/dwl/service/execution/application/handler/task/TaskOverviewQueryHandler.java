@@ -3,7 +3,6 @@ package com.dwl.service.execution.application.handler.task;
 import com.dwl.common.enums.execution.ExecutionTaskStatus;
 import com.dwl.dao.execution.mapper.task.TestTaskMapper;
 import com.dwl.service.execution.application.vo.task.TaskOverviewVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -22,11 +21,6 @@ import java.util.Objects;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        任务全局概览查询处理器
-        
-        CQRS 读操作，直接按状态分组统计，不受分页影响
-        """)
 public class TaskOverviewQueryHandler {
 
     private final TestTaskMapper testTaskMapper;

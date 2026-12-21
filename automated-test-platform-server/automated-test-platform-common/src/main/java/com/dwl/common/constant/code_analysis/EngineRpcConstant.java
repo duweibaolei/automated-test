@@ -1,51 +1,36 @@
 package com.dwl.common.constant.code_analysis;
 
-import io.swagger.v3.oas.annotations.media.Schema;
-
 import static com.dwl.common.constant.CommonConstant.CONSTANT_CLASS_INSTANTIATION_MESSAGE;
 
 /**
  * 引擎 RPC 常量
  * <p>
- * 统一维护 C 引擎 gRPC 方法名与业务响应码，跨语言契约保持不变。
+ * 统一维护 C 引擎 gRPC 方法名、业务响应码与通道默认参数，跨语言契约保持不变。
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        引擎 RPC 常量
-        
-        统一维护 C 引擎 gRPC 方法名与业务响应码，跨语言契约保持不变。
-        """)
 public final class EngineRpcConstant {
 
     /**
-     * 引擎成功业务码
+     * gRPC 单条消息最大接收字节数
      */
-    public static final int CODE_OK = 200;
+    public static final int GRPC_MAX_INBOUND_MESSAGE_SIZE = 8 * 1024 * 1024;
     /**
-     * 引擎请求实体无法处理业务码
+     * gRPC 原生重试接受的最小尝试次数
      */
-    public static final int CODE_UNPROCESSABLE = 422;
+    public static final int GRPC_MIN_RETRY_ATTEMPTS = 2;
     /**
-     * 引擎能力未实现业务码
+     * gRPC 保活时间（秒）
      */
-    public static final int CODE_UNIMPLEMENTED = 501;
+    public static final long GRPC_KEEPALIVE_SECONDS = 30L;
     /**
-     * 计算差异 RPC 名称
+     * gRPC 保活超时（秒）
      */
-    public static final String COMPUTE_DIFF = "ComputeDiff";
+    public static final long GRPC_KEEPALIVE_TIMEOUT_SECONDS = 10L;
     /**
-     * 分析影响范围 RPC 名称
+     * gRPC 关闭通道等待秒数
      */
-    public static final String ANALYZE_IMPACT = "AnalyzeImpact";
-    /**
-     * 枚举远端分支 RPC 名称
-     */
-    public static final String LIST_BRANCHES = "ListBranches";
-    /**
-     * 健康检查 RPC 名称
-     */
-    public static final String HEALTH_CHECK = "HealthCheck";
+    public static final long GRPC_SHUTDOWN_TIMEOUT_SECONDS = 3L;
 
     private EngineRpcConstant() {
         throw new UnsupportedOperationException(CONSTANT_CLASS_INSTANTIATION_MESSAGE);

@@ -2,7 +2,6 @@ package com.dwl.dao.quality.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.dwl.model.domain.quality.aggregate.TestReport;
-import io.swagger.v3.oas.annotations.media.Schema;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
@@ -12,7 +11,6 @@ import org.apache.ibatis.annotations.Select;
  *
  * @Author ByDWL
  */
-@Schema(description = "测试报告 Mapper 接口")
 @Mapper
 public interface TestReportMapper extends BaseMapper<TestReport> {
 

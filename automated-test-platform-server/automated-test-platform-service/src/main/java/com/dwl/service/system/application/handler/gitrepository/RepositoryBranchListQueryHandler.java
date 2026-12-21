@@ -8,7 +8,6 @@ import com.dwl.model.domain.system.repository.RepositoryBranchRepository;
 import com.dwl.service.system.application.query.gitrepository.RepositoryBranchListQuery;
 import com.dwl.service.system.application.vo.gitrepository.RepositoryBranchListVO;
 import com.dwl.service.system.application.vo.gitrepository.RepositoryBranchVO;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -18,6 +17,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+import static com.dwl.common.constant.system.gitrepository.GitRepositoryConstant.BRANCH_CACHE_TTL_HOURS;
+
 /**
  * 仓库分支缓存查询处理器
  * <p>
@@ -26,21 +27,10 @@ import java.util.Objects;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        仓库分支缓存查询处理器
-        
-        CQRS 读操作处理器，直接读取缓存表组装 VO;
-        缓存超过 24 小时或从未同步时标记 stale, 由前端决定是否提示刷新
-        """)
 @Slf4j
 @Component
 @RequiredArgsConstructor
 public class RepositoryBranchListQueryHandler {
-
-    /**
-     * 缓存有效期（小时）
-     */
-    private static final long BRANCH_CACHE_TTL_HOURS = 24L;
 
     private final GitRepositoryRepository gitRepositoryRepository;
     private final RepositoryBranchRepository repositoryBranchRepository;

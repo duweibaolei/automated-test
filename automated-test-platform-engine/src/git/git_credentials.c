@@ -10,6 +10,7 @@
 #if defined(ATP_HAVE_LIBGIT2)
 
 #include <string.h>
+#include "common/engine_constants.h"
 
 /**
  * 凭证回调：按凭证类型提供 SSH 私钥或用户名密码
@@ -26,7 +27,7 @@ int diff_credentials_cb(git_credential **out, const char *url,
                         unsigned int allowed_types, void *payload) {
   DiffCredential *credential = (DiffCredential *)payload;
   const char *username;
-  char user_buffer[256];
+  char user_buffer[ATP_BUFFER_SIZE_FRAGMENT];
   const char *separator;
 
   (void)url;

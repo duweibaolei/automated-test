@@ -9,7 +9,6 @@ import com.dwl.dao.execution.mapper.task.TestTaskMapper;
 import com.dwl.model.domain.execution.aggregate.TestTask;
 import com.dwl.model.domain.execution.entity.TaskCaseRelation;
 import com.dwl.model.domain.execution.repository.TestTaskRepository;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
@@ -28,11 +27,6 @@ import static com.dwl.common.constant.execution.ExecutionConstant.TASK_NO_PREFIX
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        测试任务仓储实现
-        
-        基础设施层，实现领域层的 TestTaskRepository 接口；保存聚合根时同步写入任务与用例关联。
-        """)
 @Slf4j
 @Repository
 @RequiredArgsConstructor
@@ -205,7 +199,7 @@ public class TestTaskRepositoryImpl implements TestTaskRepository {
                 .set(TestTask::getNextFireTime, next)
                 .eq(TestTask::getId, id)
                 .isNull(TestTask::getNextFireTime);
-        return testTaskMapper.update(null, wrapper) > 0;
+        return testTaskMapper.update(wrapper) > 0;
     }
 
     /**
@@ -226,28 +220,7 @@ public class TestTaskRepositoryImpl implements TestTaskRepository {
                 .set(TestTask::getNextFireTime, next)
                 .eq(TestTask::getId, id)
                 .eq(TestTask::getNextFireTime, expected);
-        return testTaskMapper.update(null, wrapper) > 0;
-    }
-
-    /**
-     * 回退定时模板的下一次触发时间
-     *
-     * @param id       任务 ID
-     * @param expected 抢占后写入的下次触发时间
-     * @param previous 回退后的下次触发时间
-     * @return 回退成功返回 true
-     */
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public boolean releaseNextFireTime(Long id, LocalDateTime expected, LocalDateTime previous) {
-        if (Objects.isNull(id) || Objects.isNull(expected) || Objects.isNull(previous)) {
-            return false;
-        }
-        LambdaUpdateWrapper<TestTask> wrapper = new LambdaUpdateWrapper<TestTask>()
-                .set(TestTask::getNextFireTime, previous)
-                .eq(TestTask::getId, id)
-                .eq(TestTask::getNextFireTime, expected);
-        return testTaskMapper.update(null, wrapper) > 0;
+        return testTaskMapper.update(wrapper) > 0;
     }
 
     /**

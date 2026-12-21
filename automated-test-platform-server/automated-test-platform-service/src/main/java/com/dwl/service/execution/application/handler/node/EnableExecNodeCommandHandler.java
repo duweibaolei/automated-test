@@ -5,7 +5,6 @@ import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.execution.aggregate.ExecNode;
 import com.dwl.model.domain.execution.repository.ExecNodeRepository;
 import com.dwl.service.execution.application.command.node.EnableExecNodeCommand;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -23,11 +22,6 @@ import java.util.Objects;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@Schema(description = """
-        启用执行节点命令处理器
-        
-        仅停用状态的节点恢复为 healthy，其余状态保持不变；节点不存在返回 3007
-        """)
 public class EnableExecNodeCommandHandler {
 
     private final ExecNodeRepository execNodeRepository;

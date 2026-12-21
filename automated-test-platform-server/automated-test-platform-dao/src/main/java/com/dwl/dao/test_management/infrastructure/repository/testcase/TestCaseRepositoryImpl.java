@@ -5,7 +5,6 @@ import com.dwl.model.domain.test_management.entity.CaseScopeRelation;
 import com.dwl.model.domain.test_management.entity.CaseStep;
 import com.dwl.model.domain.test_management.entity.CaseVersion;
 import com.dwl.model.domain.test_management.repository.TestCaseRepository;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,11 +19,6 @@ import java.util.List;
  *
  * @Author ByDWL
  */
-@Schema(description = """
-        测试用例仓储实现
-        
-        基础设施层，实现领域层的 TestCaseRepository；事务边界保留在本类，聚合持久化、步骤同步与绑定关系分别委托给独立存储协作完成
-        """)
 @Repository
 @RequiredArgsConstructor
 public class TestCaseRepositoryImpl implements TestCaseRepository {

@@ -1,6 +1,5 @@
 package com.dwl.service.system.application.service.audit;
 
-
 import com.dwl.common.ddd.ApplicationService;
 import com.dwl.common.result.PageResult;
 import com.dwl.service.system.application.command.audit.RecordAuditLogCommand;
@@ -32,10 +31,8 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class AuditLogApplicationService implements ApplicationService {
 
-
     private final RecordAuditLogCommandHandler recordAuditLogCommandHandler;
     private final AuditLogPageQueryHandler auditLogPageQueryHandler;
-
 
     /**
      * 记录审计日志
