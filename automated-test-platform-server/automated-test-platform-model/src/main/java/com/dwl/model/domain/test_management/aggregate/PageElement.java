@@ -97,10 +97,6 @@ public class PageElement extends StatusAggregateRoot<Long> {
             implementation = SourceType.class)
     private String source;
 
-    /**
-     * 更新时间
-     */
-
     /* ================================================================
      * 业务方法
      * ================================================================ */

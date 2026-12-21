@@ -132,9 +132,6 @@ public class QualityDailyStats extends AggregateRoot<Long> {
             example = "10")
     private Integer hybridCases;
 
-    /**
-     * 更新时间
-     */
 
     /* ================================================================
      * 业务方法

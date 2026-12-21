@@ -65,10 +65,6 @@ public class TestDataSet extends AggregateRoot<Long> {
     @Schema(description = "创建人 ID")
     private Long createdBy;
 
-    /**
-     * 更新时间
-     */
-
     /* ================================================================
      * 业务方法
      * ================================================================ */
