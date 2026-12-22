@@ -10,7 +10,7 @@ from typing import Any
 from loguru import logger
 from pydantic import BaseModel, ValidationError
 
-from app.clients.llm_client import LLMClient
+from app.clients.llm import LLMClient
 from app.utils.json_extract import extract_json_object
 
 

@@ -8,7 +8,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 
-import {precheck, readSchemaVersion,} from '../../../src/modules/execution/context/precheck.js'
+import {precheck, readSchemaVersion,} from '../../../src/modules/execution/context/validation/precheck.js'
 import {PRECHECK_ERROR_CODE} from '../../../src/constants/index.js'
 
 /**

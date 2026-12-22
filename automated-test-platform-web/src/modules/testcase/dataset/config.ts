@@ -4,15 +4,8 @@
  * @Author ByDWL
  */
 import {CASE_SOURCE} from '@/constants/testcase'
+import type {DataSetFormState} from '../shared/form-types'
 import type {TestDataSet} from '../shared/types'
-
-// 数据集表单（新建/编辑共用）
-export interface DataSetFormState {
-    setName: string
-    description: string
-    dataJson: string
-    source: 'auto' | 'manual'
-}
 
 // 新增数据集默认值
 export function createDataSetForm(): DataSetFormState {

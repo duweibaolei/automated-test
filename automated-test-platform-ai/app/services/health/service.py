@@ -6,6 +6,7 @@
 """
 
 from app import __version__
+from app.clients.embedding import EmbeddingClient
 from app.core.config import Settings, get_settings
 from app.core.dependency_state import (
     EMBEDDING_DEPENDENCY,
@@ -15,7 +16,6 @@ from app.core.dependency_state import (
 from app.models.enums.llm_mode import LLMMode
 from app.models.enums.service_status import ServiceStatus
 from app.models.health import HealthResult
-from app.services.knowledge.embedding_client import EmbeddingClient
 
 """
 状态严重程度，用于在多条降级原因中取最严重级别

@@ -8,13 +8,15 @@
 // biome-ignore lint: disable
 export {}
 declare global {
+    const ACTION_TYPE: typeof import('../constants/testcase').ACTION_TYPE
     const ACTION_TYPE_META: typeof import('../utils/status').ACTION_TYPE_META
     const AFFECTED_CASE_COLUMNS: typeof import('../modules/analysis/shared/config').AFFECTED_CASE_COLUMNS
     const AFFECTED_CASE_FILTER_FIELDS: typeof import('../modules/analysis/affected-case/config').AFFECTED_CASE_FILTER_FIELDS
+    const AFFECTED_TYPE: typeof import('../constants/status').AFFECTED_TYPE
     const AFFECTED_TYPE_FILTER_OPTIONS: typeof import('../modules/analysis/shared/config').AFFECTED_TYPE_FILTER_OPTIONS
     const AFFECTED_TYPE_META: typeof import('../utils/status').AFFECTED_TYPE_META
-    const AI_CASE_GENERATE_FORM_FIELDS: typeof import('../modules/testcase/case/config').AI_CASE_GENERATE_FORM_FIELDS
-    const AI_CASE_MERGE_FORM_FIELDS: typeof import('../modules/testcase/case/config').AI_CASE_MERGE_FORM_FIELDS
+    const AI_CASE_GENERATE_FORM_FIELDS: typeof import('../modules/testcase/case/config/case-form-config').AI_CASE_GENERATE_FORM_FIELDS
+    const AI_CASE_MERGE_FORM_FIELDS: typeof import('../modules/testcase/case/config/case-form-config').AI_CASE_MERGE_FORM_FIELDS
     const AI_SUMMARY_SOURCE: typeof import('../constants/status').AI_SUMMARY_SOURCE
     const AI_SUMMARY_STATUS: typeof import('../constants/status').AI_SUMMARY_STATUS
     const ALERT_CHANNEL_OPTIONS: typeof import('../modules/task/scheduled/config').ALERT_CHANNEL_OPTIONS
@@ -22,6 +24,7 @@ declare global {
     const ANALYSIS_STATUS: typeof import('../constants/status').ANALYSIS_STATUS
     const ANALYSIS_STATUS_META: typeof import('../utils/status').ANALYSIS_STATUS_META
     const ASSERT_RESULT: typeof import('../constants/status').ASSERT_RESULT
+    const ASSERT_TYPE: typeof import('../constants/testcase').ASSERT_TYPE
     const ASSERT_TYPE_META: typeof import('../utils/status').ASSERT_TYPE_META
     const AUDIT_CELL_RENDERERS: typeof import('../modules/system/audit/config').AUDIT_CELL_RENDERERS
     const AUDIT_LOG_TABLE_COLUMNS: typeof import('../modules/system/audit/config').AUDIT_LOG_TABLE_COLUMNS
@@ -34,29 +37,36 @@ declare global {
     const BEARER_TOKEN_PREFIX: typeof import('../constants/request').BEARER_TOKEN_PREFIX
     const BROWSER_LABEL: typeof import('../modules/task/shared/config').BROWSER_LABEL
     const BROWSER_OPTIONS: typeof import('../modules/task/shared/config').BROWSER_OPTIONS
+    const BROWSER_TYPE: typeof import('../constants/task').BROWSER_TYPE
     const BranchesOutlined: typeof import('@ant-design/icons-vue').BranchesOutlined
     const BulbOutlined: typeof import('@ant-design/icons-vue').BulbOutlined
     const CASE_ACTION: typeof import('../constants/testcase').CASE_ACTION
-    const CASE_AUTOMATION_STATUS_OPTIONS: typeof import('../modules/testcase/case/config').CASE_AUTOMATION_STATUS_OPTIONS
-    const CASE_DETAIL_DESCRIPTION_FIELDS: typeof import('../modules/testcase/case/config').CASE_DETAIL_DESCRIPTION_FIELDS
-    const CASE_DETAIL_ELEMENT_COLUMNS: typeof import('../modules/testcase/case/config').CASE_DETAIL_ELEMENT_COLUMNS
+    const CASE_AUTOMATION_STATUS_OPTIONS: typeof import('../modules/testcase/case/config/case-list-config').CASE_AUTOMATION_STATUS_OPTIONS
+    const CASE_DETAIL_DESCRIPTION_FIELDS: typeof import('../modules/testcase/case/config/case-list-config').CASE_DETAIL_DESCRIPTION_FIELDS
+    const CASE_DETAIL_ELEMENT_COLUMNS: typeof import('../modules/testcase/case/config/case-list-config').CASE_DETAIL_ELEMENT_COLUMNS
     const CASE_IMPORT_FORMAT: typeof import('../constants/testcase').CASE_IMPORT_FORMAT
     const CASE_IMPORT_MAX_ROWS: typeof import('../constants/testcase').CASE_IMPORT_MAX_ROWS
-    const CASE_LIST_FILTER_FIELDS: typeof import('../modules/testcase/case/config').CASE_LIST_FILTER_FIELDS
+    const CASE_LIST_FILTER_FIELDS: typeof import('../modules/testcase/case/config/case-list-config').CASE_LIST_FILTER_FIELDS
     const CASE_PRIORITY_META: typeof import('../utils/status').CASE_PRIORITY_META
-    const CASE_PRIORITY_OPTIONS: typeof import('../modules/testcase/case/config').CASE_PRIORITY_OPTIONS
-    const CASE_SCOPE_COLUMNS: typeof import('../modules/testcase/case/config').CASE_SCOPE_COLUMNS
+    const CASE_PRIORITY_OPTIONS: typeof import('../modules/testcase/case/config/case-list-config').CASE_PRIORITY_OPTIONS
+    const CASE_SCOPE_COLUMNS: typeof import('../modules/testcase/case/config/case-list-config').CASE_SCOPE_COLUMNS
     const CASE_SOURCE: typeof import('../constants/testcase').CASE_SOURCE
     const CASE_SOURCE_META: typeof import('../utils/status').CASE_SOURCE_META
-    const CASE_SOURCE_OPTIONS: typeof import('../modules/testcase/case/config').CASE_SOURCE_OPTIONS
+    const CASE_SOURCE_OPTIONS: typeof import('../modules/testcase/case/config/case-list-config').CASE_SOURCE_OPTIONS
+    const CASE_STATUS: typeof import('../constants/status').CASE_STATUS
     const CASE_STATUS_META: typeof import('../utils/status').CASE_STATUS_META
-    const CASE_STATUS_OPTIONS: typeof import('../modules/testcase/case/config').CASE_STATUS_OPTIONS
-    const CASE_STEP_COLUMNS: typeof import('../modules/testcase/case/config').CASE_STEP_COLUMNS
+    const CASE_STATUS_OPTIONS: typeof import('../modules/testcase/case/config/case-list-config').CASE_STATUS_OPTIONS
+    const CASE_STEP_COLUMNS: typeof import('../modules/testcase/case/config/step-config').CASE_STEP_COLUMNS
+    const CHANGE_CASE_COLUMNS: typeof import('../modules/report/change-quality/config').CHANGE_CASE_COLUMNS
     const CHANGE_QUALITY_COLUMNS: typeof import('../modules/report/shared/config/columns').CHANGE_QUALITY_COLUMNS
     const CHANGE_RANGE_OPTIONS: typeof import('../modules/report/shared/config/options').CHANGE_RANGE_OPTIONS
+    const COLOR_ACCENT_BLUE: typeof import('../constants/theme').COLOR_ACCENT_BLUE
     const COLOR_BG_LAYOUT: typeof import('../constants/theme').COLOR_BG_LAYOUT
+    const COLOR_CHART_AXIS: typeof import('../constants/theme').COLOR_CHART_AXIS
+    const COLOR_CHART_SPLIT: typeof import('../constants/theme').COLOR_CHART_SPLIT
     const COLOR_DANGER: typeof import('../constants/theme').COLOR_DANGER
     const COLOR_PRIMARY: typeof import('../constants/theme').COLOR_PRIMARY
+    const COLOR_PRIMARY_AREA: typeof import('../constants/theme').COLOR_PRIMARY_AREA
     const COLOR_SUCCESS: typeof import('../constants/theme').COLOR_SUCCESS
     const COLOR_WARNING: typeof import('../constants/theme').COLOR_WARNING
     const COMPACT_PAGE_SIZE: typeof import('../constants/pagination').COMPACT_PAGE_SIZE
@@ -130,6 +140,7 @@ declare global {
     const GlobalOutlined: typeof import('@ant-design/icons-vue').GlobalOutlined
     const GraphChart: typeof import('echarts/charts').GraphChart
     const GridComponent: typeof import('echarts/components').GridComponent
+    const HANDLING_STATUS: typeof import('../constants/status').HANDLING_STATUS
     const HANDLING_STATUS_FILTER_OPTIONS: typeof import('../modules/analysis/shared/config').HANDLING_STATUS_FILTER_OPTIONS
     const HANDLING_STATUS_META: typeof import('../utils/status').HANDLING_STATUS_META
     const HEALTH_COLOR_DANGER: typeof import('../constants/theme').HEALTH_COLOR_DANGER
@@ -141,29 +152,35 @@ declare global {
     const IMPACT_GRAPH_NODE_TYPE: typeof import('../constants/status').IMPACT_GRAPH_NODE_TYPE
     const IMPACT_KIND: typeof import('../constants/status').IMPACT_KIND
     const IMPACT_KIND_META: typeof import('../utils/status').IMPACT_KIND_META
-    const IMPORT_CASE_FORM_FIELDS: typeof import('../modules/testcase/case/config').IMPORT_CASE_FORM_FIELDS
-    const IMPORT_FORMAT_OPTIONS: typeof import('../modules/testcase/case/config').IMPORT_FORMAT_OPTIONS
-    const IMPORT_ROW_COLUMNS: typeof import('../modules/testcase/case/config').IMPORT_ROW_COLUMNS
+    const IMPORT_CASE_FORM_FIELDS: typeof import('../modules/testcase/case/config/case-form-config').IMPORT_CASE_FORM_FIELDS
+    const IMPORT_FORMAT_OPTIONS: typeof import('../modules/testcase/case/config/case-form-config').IMPORT_FORMAT_OPTIONS
+    const IMPORT_ROW_COLUMNS: typeof import('../modules/testcase/case/config/case-form-config').IMPORT_ROW_COLUMNS
     const INITIAL_LOG_SEQ: typeof import('../constants/common').INITIAL_LOG_SEQ
     const LINK_DOMAIN_OPTIONS: typeof import('../modules/report/shared/config/options').LINK_DOMAIN_OPTIONS
     const LINK_FILTER_OPTIONS: typeof import('../modules/report/shared/config/options').LINK_FILTER_OPTIONS
+    const LINK_NODE_STATUS: typeof import('../constants/status').LINK_NODE_STATUS
     const LINK_NODE_TYPE_META: typeof import('../utils/status').LINK_NODE_TYPE_META
     const LINK_REBUILD_FORM_FIELDS: typeof import('../modules/testcase/link/config').LINK_REBUILD_FORM_FIELDS
     const LINK_SOURCE_OPTIONS: typeof import('../modules/testcase/link/config').LINK_SOURCE_OPTIONS
     const LOCATOR_STRATEGY: typeof import('../constants/status').LOCATOR_STRATEGY
     const LOCATOR_STRATEGY_META: typeof import('../utils/status').LOCATOR_STRATEGY_META
+    const LOCATOR_TYPE: typeof import('../constants/testcase').LOCATOR_TYPE
     const LOCATOR_TYPE_META: typeof import('../utils/status').LOCATOR_TYPE_META
     const LOCATOR_TYPE_OPTIONS: typeof import('../modules/testcase/element/config').LOCATOR_TYPE_OPTIONS
     const LOCATOR_VALUE_MAX_LENGTH: typeof import('../constants/testcase').LOCATOR_VALUE_MAX_LENGTH
+    const LOG_FILTER: typeof import('../constants/status').LOG_FILTER
     const LOG_FILTER_OPTIONS: typeof import('../modules/task/execution/config').LOG_FILTER_OPTIONS
     const LegendComponent: typeof import('echarts/components').LegendComponent
     const LineChart: typeof import('echarts/charts').LineChart
     const MANUAL_ANALYSIS_FORM_FIELDS: typeof import('../modules/analysis/change/config').MANUAL_ANALYSIS_FORM_FIELDS
     const MANUAL_SCOPE_FORM_FIELDS: typeof import('../modules/analysis/change/config').MANUAL_SCOPE_FORM_FIELDS
     const MARK_FAILURE_FIELDS: typeof import('../modules/report/failed-case/config').MARK_FAILURE_FIELDS
+    const MEMORY_COLUMNS: typeof import('../modules/agent/memory/config').MEMORY_COLUMNS
     const MEMORY_FILTER_FIELDS: typeof import('../modules/agent/memory/config').MEMORY_FILTER_FIELDS
     const MEMORY_TYPE_OPTIONS: typeof import('../modules/agent/memory/config').MEMORY_TYPE_OPTIONS
     const MENU_GROUPS: typeof import('../router/menu').MENU_GROUPS
+    const MENU_GROUP_DEFINITIONS: typeof import('../constants/menu').MENU_GROUP_DEFINITIONS
+    const MENU_GROUP_KEYS: typeof import('../constants/menu').MENU_GROUP_KEYS
     const MODULE_ENTRIES: typeof import('../modules/dashboard/mock').MODULE_ENTRIES
     const Modal: typeof import('ant-design-vue').Modal
     const NODE_FILTER_FIELDS: typeof import('../modules/task/node/config').NODE_FILTER_FIELDS
@@ -197,9 +214,10 @@ declare global {
     const RESOURCE_TYPE_META: typeof import('../utils/status').RESOURCE_TYPE_META
     const RETRY_OPTIONS: typeof import('../modules/task/shared/config').RETRY_OPTIONS
     const RISK_ADJUST_FIELDS: typeof import('../modules/analysis/change/config').RISK_ADJUST_FIELDS
+    const RISK_LEVEL: typeof import('../constants/status').RISK_LEVEL
     const RISK_LEVEL_FILTER_OPTIONS: typeof import('../modules/analysis/shared/config').RISK_LEVEL_FILTER_OPTIONS
     const RISK_LEVEL_META: typeof import('../utils/status').RISK_LEVEL_META
-    const RISK_LEVEL_OPTIONS: typeof import('../modules/analysis/change/config').RISK_LEVEL_OPTIONS
+    const RISK_LEVEL_OPTIONS: typeof import('../modules/analysis/shared/config').RISK_LEVEL_OPTIONS
     const RISK_PAGE_SIZE: typeof import('../constants/pagination').RISK_PAGE_SIZE
     const ROUTE_NAMES: typeof import('../constants/route').ROUTE_NAMES
     const ROUTE_PATHS: typeof import('../constants/route').ROUTE_PATHS
@@ -208,9 +226,11 @@ declare global {
     const SCHEDULED_TABLE_COLUMNS: typeof import('../modules/task/scheduled/config').SCHEDULED_TABLE_COLUMNS
     const SCHEDULED_TASK_COLUMNS: typeof import('../modules/task/scheduled/config').SCHEDULED_TASK_COLUMNS
     const SCOPE_SELECTION_FORM_FIELDS: typeof import('../modules/analysis/change/config').SCOPE_SELECTION_FORM_FIELDS
+    const SCOPE_TYPE: typeof import('../constants/status').SCOPE_TYPE
     const SCOPE_TYPE_META: typeof import('../utils/status').SCOPE_TYPE_META
-    const SCOPE_TYPE_OPTIONS: typeof import('../modules/testcase/case/config').SCOPE_TYPE_OPTIONS
+    const SCOPE_TYPE_OPTIONS: typeof import('../modules/testcase/case/config/case-list-config').SCOPE_TYPE_OPTIONS
     const SELECTION_SOURCE: typeof import('../constants/status').SELECTION_SOURCE
+    const SESSION_COLUMNS: typeof import('../modules/agent/conversation/config').SESSION_COLUMNS
     const SIDEBAR_COLLAPSED_STORAGE_KEY: typeof import('../constants/storage').SIDEBAR_COLLAPSED_STORAGE_KEY
     const SOURCE_TYPE_OPTIONS: typeof import('../modules/agent/memory/config').SOURCE_TYPE_OPTIONS
     const STEP_RESULT_COLUMNS: typeof import('../modules/task/execution/config').STEP_RESULT_COLUMNS
@@ -224,10 +244,13 @@ declare global {
     const TAG_FORM_FIELDS: typeof import('../modules/testcase/tag/config').TAG_FORM_FIELDS
     const TASK_CASE_SCOPE: typeof import('../constants/task').TASK_CASE_SCOPE
     const TASK_FILTER_OPTIONS: typeof import('../modules/task/execution/config').TASK_FILTER_OPTIONS
+    const TASK_LOG_LEVEL: typeof import('../constants/status').TASK_LOG_LEVEL
+    const TASK_LOG_LEVEL_OPTIONS: typeof import('../modules/task/execution/config').TASK_LOG_LEVEL_OPTIONS
     const TASK_STATUS: typeof import('../constants/status').TASK_STATUS
     const TASK_STATUS_META: typeof import('../utils/status').TASK_STATUS_META
-    const TEST_CASE_COLUMNS: typeof import('../modules/testcase/case/config').TEST_CASE_COLUMNS
+    const TEST_CASE_COLUMNS: typeof import('../modules/testcase/case/config/case-list-config').TEST_CASE_COLUMNS
     const TOKEN_STORAGE_KEY: typeof import('../constants/storage').TOKEN_STORAGE_KEY
+    const TOOL_CALL_COLUMNS: typeof import('../modules/agent/conversation/config').TOOL_CALL_COLUMNS
     const TOOL_CALL_STATUS: typeof import('../constants/status').TOOL_CALL_STATUS
     const TOOL_CALL_STATUS_META: typeof import('../utils/status').TOOL_CALL_STATUS_META
     const TREND_RANGE: typeof import('../constants/report').TREND_RANGE
@@ -252,7 +275,7 @@ declare global {
     const affectedTypeParam: typeof import('../modules/analysis/shared/config').affectedTypeParam
     const afterAll: typeof import('vitest').afterAll
     const afterEach: typeof import('vitest').afterEach
-    const analyzeFailedCaseRootCause: typeof import('../modules/report/shared/api').analyzeFailedCaseRootCause
+    const analyzeFailedCaseRootCause: typeof import('../modules/report/shared/api/analysis-api').analyzeFailedCaseRootCause
     const analyzeRootCauseApi: typeof import('@/modules/report/shared/api').analyzeFailedCaseRootCause
     const assert: typeof import('vitest').assert
     const assertTypeLabel: typeof import('../modules/task/execution/config').assertTypeLabel
@@ -284,14 +307,14 @@ declare global {
     const businessLinkApi: typeof import('../modules/testcase/shared/api').businessLinkApi
     const canDebug: typeof import('../modules/task/execution/debug').canDebug
     const canMerge: typeof import('../modules/testcase/case/merge').canMerge
-    const cancelTask: typeof import('../modules/task/shared/api').cancelTask
+    const cancelTask: typeof import('../modules/task/shared/api/task-api').cancelTask
     const caseTagApi: typeof import('../modules/testcase/shared/api').caseTagApi
     const chai: typeof import('vitest').chai
     const clearAuth: typeof import('../utils/token').clearAuth
     const clearCaseDataSets: typeof import('../modules/testcase/shared/api').clearCaseDataSets
     const clearCaseLinks: typeof import('../modules/testcase/shared/api').clearCaseLinks
     const clearCaseTags: typeof import('../modules/testcase/shared/api').clearCaseTags
-    const closeDefect: typeof import('../modules/report/shared/api').closeDefect
+    const closeDefect: typeof import('../modules/report/shared/api/defect-api').closeDefect
     const closeDefectApi: typeof import('@/modules/report/shared/api').closeDefect
     const collectLeafPermissionIds: typeof import('../modules/system/role/permission-tree').collectLeafPermissionIds
     const collectPermissionIds: typeof import('../modules/system/role/permission-tree').collectPermissionIds
@@ -300,15 +323,15 @@ declare global {
     const countPermissionNodes: typeof import('../modules/system/role/permission-tree').countPermissionNodes
     const createApp: typeof import('vue').createApp
     const createBatchBindTagFields: typeof import('../modules/testcase/tag/config').createBatchBindTagFields
-    const createCaseForm: typeof import('../modules/testcase/case/config').createCaseForm
-    const createCaseFormFields: typeof import('../modules/testcase/case/config').createCaseFormFields
+    const createCaseForm: typeof import('../modules/testcase/case/config/case-form-config').createCaseForm
+    const createCaseFormFields: typeof import('../modules/testcase/case/config/case-form-config').createCaseFormFields
     const createCaseStep: typeof import('../modules/testcase/shared/api').createCaseStep
     const createChangeAnalysis: typeof import('../modules/analysis/shared/api').createChangeAnalysis
     const createChangeAnalysisFilterFields: typeof import('../modules/analysis/change/config').createChangeAnalysisFilterFields
     const createCrudApi: typeof import('../api/crud').createCrudApi
     const createDataSetForm: typeof import('../modules/testcase/dataset/config').createDataSetForm
     const createDebugSession: typeof import('../modules/task/execution/debug-api').createDebugSession
-    const createDefect: typeof import('../modules/report/shared/api').createDefect
+    const createDefect: typeof import('../modules/report/shared/api/defect-api').createDefect
     const createDefectApi: typeof import('@/modules/report/shared/api').createDefect
     const createDefectFormFields: typeof import('../modules/report/defect/config').createDefectFormFields
     const createDictData: typeof import('../modules/system/dict/api/dict').createDictData
@@ -326,7 +349,7 @@ declare global {
     const createGitRepository: typeof import('../modules/system/git/api/gitRepository').createGitRepository
     const createGitRepositoryForm: typeof import('../modules/system/git/config').createGitRepositoryForm
     const createGitRepositoryFormFields: typeof import('../modules/system/git/config').createGitRepositoryFormFields
-    const createImportCaseForm: typeof import('../modules/testcase/case/config').createImportCaseForm
+    const createImportCaseForm: typeof import('../modules/testcase/case/config/case-form-config').createImportCaseForm
     const createLinkForm: typeof import('../modules/testcase/link/config').createLinkForm
     const createLinkFormFields: typeof import('../modules/testcase/link/config').createLinkFormFields
     const createManualAnalysisFields: typeof import('../modules/analysis/change/config').createManualAnalysisFields
@@ -334,6 +357,7 @@ declare global {
     const createPermission: typeof import('../modules/system/role/api/permission').createPermission
     const createPinia: typeof import('pinia').createPinia
     const createRegressionTask: typeof import('../modules/analysis/shared/api').createRegressionTask
+    const createReportCenterActions: typeof import('../modules/report/components/reportCenterActions').createReportCenterActions
     const createReportNoteForm: typeof import('../modules/report/overview/config').createReportNoteForm
     const createReportSwitcherField: typeof import('../modules/report/overview/config').createReportSwitcherField
     const createRiskAdjustForm: typeof import('../modules/analysis/change/config').createRiskAdjustForm
@@ -346,9 +370,9 @@ declare global {
     const createScheduledFormFields: typeof import('../modules/task/scheduled/config').createScheduledFormFields
     const createScheduledTaskForm: typeof import('../modules/task/scheduled/config').createScheduledTaskForm
     const createScheduledTaskFormFields: typeof import('../modules/task/scheduled/config').createScheduledTaskFormFields
-    const createScopeRow: typeof import('../modules/testcase/case/config').createScopeRow
+    const createScopeRow: typeof import('../modules/testcase/case/config/case-list-config').createScopeRow
     const createTagForm: typeof import('../modules/testcase/tag/config').createTagForm
-    const createTask: typeof import('../modules/task/shared/api').createTask
+    const createTask: typeof import('../modules/task/shared/api/task-api').createTask
     const createTaskForm: typeof import('../modules/task/execution/config').createTaskForm
     const createTaskFormFields: typeof import('../modules/task/execution/config').createTaskFormFields
     const createTestCase: typeof import('../modules/testcase/shared/api').createTestCase
@@ -369,32 +393,33 @@ declare global {
     const defineComponent: typeof import('vue').defineComponent
     const defineStore: typeof import('pinia').defineStore
     const deleteCaseStep: typeof import('../modules/testcase/shared/api').deleteCaseStep
-    const deleteDefect: typeof import('../modules/report/shared/api').deleteDefect
+    const deleteDefect: typeof import('../modules/report/shared/api/defect-api').deleteDefect
     const deleteDefectApi: typeof import('@/modules/report/shared/api').deleteDefect
     const deleteDictData: typeof import('../modules/system/dict/api/dict').deleteDictData
     const deleteDictType: typeof import('../modules/system/dict/api/dict').deleteDictType
     const deleteEnvVariable: typeof import('../modules/system/variable/api/envVariable').deleteEnvVariable
     const deleteEnvironment: typeof import('../modules/system/environment/api/environment').deleteEnvironment
-    const deleteExecNode: typeof import('../modules/task/shared/api').deleteExecNode
+    const deleteExecNode: typeof import('../modules/task/shared/api/node-api').deleteExecNode
     const deleteGitRepository: typeof import('../modules/system/git/api/gitRepository').deleteGitRepository
     const deletePermission: typeof import('../modules/system/role/api/permission').deletePermission
     const deleteRole: typeof import('../modules/system/role/api/role').deleteRole
     const deleteTestCase: typeof import('../modules/testcase/shared/api').deleteTestCase
-    const deleteTestTask: typeof import('../modules/task/shared/api').deleteTestTask
+    const deleteTestTask: typeof import('../modules/task/shared/api/task-api').deleteTestTask
     const deleteUser: typeof import('../modules/system/user/api/user').deleteUser
     const describe: typeof import('vitest').describe
-    const disableExecNode: typeof import('../modules/task/shared/api').disableExecNode
-    const disableTestTask: typeof import('../modules/task/shared/api').disableTestTask
+    const disableExecNode: typeof import('../modules/task/shared/api/node-api').disableExecNode
+    const disableTestTask: typeof import('../modules/task/shared/api/task-api').disableTestTask
     const displayCell: typeof import('../components/tableCells').displayCell
+    const downloadAction: typeof import('../modules/report/shared/api/report-api').downloadAction
     const downloadBlob: typeof import('../utils/download').downloadBlob
-    const downloadReportExport: typeof import('../modules/report/shared/api').downloadReportExport
+    const downloadReportExport: typeof import('../modules/report/shared/api/report-api').downloadReportExport
     const downloadTestCaseImportTemplate: typeof import('../modules/testcase/shared/api').downloadTestCaseImportTemplate
-    const downloadTrendExport: typeof import('../modules/report/shared/api').downloadTrendExport
+    const downloadTrendExport: typeof import('../modules/report/shared/api/trend-api').downloadTrendExport
     const effectScope: typeof import('vue').effectScope
     const effectiveRiskLevel: typeof import('../modules/analysis/change/config').effectiveRiskLevel
-    const enableExecNode: typeof import('../modules/task/shared/api').enableExecNode
+    const enableExecNode: typeof import('../modules/task/shared/api/node-api').enableExecNode
     const enableStatusMeta: typeof import('../utils/status').enableStatusMeta
-    const enableTestTask: typeof import('../modules/task/shared/api').enableTestTask
+    const enableTestTask: typeof import('../modules/task/shared/api/task-api').enableTestTask
     const execNodeBadgeStatus: typeof import('../utils/status').execNodeBadgeStatus
     const execNodeStatusMeta: typeof import('../modules/task/node/config').execNodeStatusMeta
     const expect: typeof import('vitest').expect
@@ -425,7 +450,7 @@ declare global {
     const getAuditLogs: typeof import('../modules/system/audit/api/auditLog').getAuditLogs
     const getChangeAnalysis: typeof import('../modules/analysis/shared/api').getChangeAnalysis
     const getChangeAnalysisStatistics: typeof import('../modules/analysis/shared/api').getChangeAnalysisStatistics
-    const getChangeQuality: typeof import('../modules/report/shared/api').getChangeQuality
+    const getChangeQuality: typeof import('../modules/report/shared/api/analysis-api').getChangeQuality
     const getCurrentInstance: typeof import('vue').getCurrentInstance
     const getCurrentScope: typeof import('vue').getCurrentScope
     const getCurrentUser: typeof import('../utils/token').getCurrentUser
@@ -433,29 +458,30 @@ declare global {
     const getDebugSession: typeof import('../modules/task/execution/debug-api').getDebugSession
     const getDictType: typeof import('../modules/system/dict/api/dict').getDictType
     const getEnvironment: typeof import('../modules/system/environment/api/environment').getEnvironment
-    const getExecNodeOverview: typeof import('../modules/task/shared/api').getExecNodeOverview
+    const getExecNodeOverview: typeof import('../modules/task/shared/api/node-api').getExecNodeOverview
     const getGitRepository: typeof import('../modules/system/git/api/gitRepository').getGitRepository
     const getImpactGraph: typeof import('../modules/analysis/shared/api').getImpactGraph
-    const getLinkAnalysis: typeof import('../modules/report/shared/api').getLinkAnalysis
+    const getLinkAnalysis: typeof import('../modules/report/shared/api/analysis-api').getLinkAnalysis
     const getMyPermissions: typeof import('../modules/auth/api').getMyPermissions
     const getPermission: typeof import('../modules/system/role/api/permission').getPermission
     const getPermissionTree: typeof import('../modules/system/role/api/permission').getPermissionTree
-    const getReport: typeof import('../modules/report/shared/api').getReport
+    const getReport: typeof import('../modules/report/shared/api/report-api').getReport
     const getRole: typeof import('../modules/system/role/api/role').getRole
-    const getScalingConfig: typeof import('../modules/task/shared/api').getScalingConfig
-    const getTaskDetail: typeof import('../modules/task/shared/api').getTaskDetail
-    const getTaskOverview: typeof import('../modules/task/shared/api').getTaskOverview
+    const getScalingConfig: typeof import('../modules/task/shared/api/node-api').getScalingConfig
+    const getTaskDetail: typeof import('../modules/task/shared/api/task-api').getTaskDetail
+    const getTaskOverview: typeof import('../modules/task/shared/api/task-api').getTaskOverview
     const getTestCase: typeof import('../modules/testcase/shared/api').getTestCase
     const getUser: typeof import('../modules/system/user/api/user').getUser
     const h: typeof import('vue').h
     const handlingStatusParam: typeof import('../modules/analysis/shared/config').handlingStatusParam
-    const healthColor: typeof import('../modules/testcase/case/config').healthColor
-    const healthStatus: typeof import('../modules/testcase/case/config').healthStatus
-    const heartbeatExecNode: typeof import('../modules/task/shared/api').heartbeatExecNode
+    const healthColor: typeof import('../modules/testcase/case/config/case-list-config').healthColor
+    const healthStatus: typeof import('../modules/testcase/case/config/case-list-config').healthStatus
+    const heartbeatExecNode: typeof import('../modules/task/shared/api/node-api').heartbeatExecNode
     const http: typeof import('../api/request').http
     const importCases: typeof import('../modules/testcase/shared/api').importCases
     const importRowStatusMeta: typeof import('../modules/testcase/case/importCase').importRowStatusMeta
     const inject: typeof import('vue').inject
+    const isFieldVisible: typeof import('../components/schema/fieldVisibility').isFieldVisible
     const isProxy: typeof import('vue').isProxy
     const isReactive: typeof import('vue').isReactive
     const isReadonly: typeof import('vue').isReadonly
@@ -467,18 +493,19 @@ declare global {
     const listCaseSteps: typeof import('../modules/testcase/shared/api').listCaseSteps
     const listCaseVersions: typeof import('../modules/testcase/shared/api').listCaseVersions
     const listDictData: typeof import('../modules/system/dict/api/dict').listDictData
-    const listExecNodes: typeof import('../modules/task/shared/api').listExecNodes
-    const listExecutionLogs: typeof import('../modules/task/shared/api').listExecutionLogs
-    const listExecutionSteps: typeof import('../modules/task/shared/api').listExecutionSteps
-    const listFailedCases: typeof import('../modules/report/shared/api').listFailedCases
-    const listQualityTrend: typeof import('../modules/report/shared/api').listQualityTrend
-    const listQualityTrendPoints: typeof import('../modules/report/shared/api').listQualityTrendPoints
+    const listExecNodes: typeof import('../modules/task/shared/api/node-api').listExecNodes
+    const listExecutionLogs: typeof import('../modules/task/shared/api/execution-api').listExecutionLogs
+    const listExecutionSteps: typeof import('../modules/task/shared/api/execution-api').listExecutionSteps
+    const listFailedCases: typeof import('../modules/report/shared/api/analysis-api').listFailedCases
+    const listQualityTrend: typeof import('../modules/report/shared/api/trend-api').listQualityTrend
+    const listQualityTrendPoints: typeof import('../modules/report/shared/api/trend-api').listQualityTrendPoints
     const listRepositoryBranches: typeof import('../modules/analysis/shared/api').listRepositoryBranches
     const listRepositoryBranchesCached: typeof import('../modules/system/git/api/gitRepository').listRepositoryBranchesCached
     const listRoles: typeof import('../modules/system/role/api/role').listRoles
     const listRunToolCalls: typeof import('../modules/agent/api').listRunToolCalls
     const listSessionMessages: typeof import('../modules/agent/api').listSessionMessages
-    const listTaskExecutions: typeof import('../modules/task/shared/api').listTaskExecutions
+    const listTaskExecutions: typeof import('../modules/task/shared/api/execution-api').listTaskExecutions
+    const loadRefList: typeof import('../composables/list/loadRefList').loadRefList
     const login: typeof import('../modules/auth/api').login
     const loginApi: typeof import('@/modules/auth/api').login
     const logout: typeof import('../modules/auth/api').logout
@@ -489,7 +516,7 @@ declare global {
     const mapState: typeof import('pinia').mapState
     const mapStores: typeof import('pinia').mapStores
     const mapWritableState: typeof import('pinia').mapWritableState
-    const markFailedCase: typeof import('../modules/report/shared/api').markFailedCase
+    const markFailedCase: typeof import('../modules/report/shared/api/analysis-api').markFailedCase
     const markFailedCaseApi: typeof import('@/modules/report/shared/api').markFailedCase
     const markRaw: typeof import('vue').markRaw
     const maskSecret: typeof import('../utils/format').maskSecret
@@ -524,7 +551,7 @@ declare global {
     const pageAffectedCases: typeof import('../modules/analysis/shared/api').pageAffectedCases
     const pageChangeAnalyses: typeof import('../modules/analysis/shared/api').pageChangeAnalyses
     const pageConversations: typeof import('../modules/agent/api').pageConversations
-    const pageDefects: typeof import('../modules/report/shared/api').pageDefects
+    const pageDefects: typeof import('../modules/report/shared/api/defect-api').pageDefects
     const pageDefectsApi: typeof import('@/modules/report/shared/api').pageDefects
     const pageDictTypes: typeof import('../modules/system/dict/api/dict').pageDictTypes
     const pageElementApi: typeof import('../modules/testcase/shared/api').pageElementApi
@@ -532,39 +559,39 @@ declare global {
     const pageEnvironments: typeof import('../modules/system/environment/api/environment').pageEnvironments
     const pageGitRepositories: typeof import('../modules/system/git/api/gitRepository').pageGitRepositories
     const pageMemories: typeof import('../modules/agent/api').pageMemories
-    const pageReports: typeof import('../modules/report/shared/api').pageReports
+    const pageReports: typeof import('../modules/report/shared/api/report-api').pageReports
     const pageRiskAssessments: typeof import('../modules/analysis/shared/api').pageRiskAssessments
-    const pageTasks: typeof import('../modules/task/shared/api').pageTasks
+    const pageTasks: typeof import('../modules/task/shared/api/task-api').pageTasks
     const pageTestCases: typeof import('../modules/testcase/shared/api').pageTestCases
     const pageUsers: typeof import('../modules/system/user/api/user').pageUsers
     const passRateColor: typeof import('../utils/status').passRateColor
     const passRateLevel: typeof import('../utils/status').passRateLevel
-    const pauseTestTask: typeof import('../modules/task/shared/api').pauseTestTask
+    const pauseTestTask: typeof import('../modules/task/shared/api/task-api').pauseTestTask
     const percentOf: typeof import('../utils/format').percentOf
     const planStepChanges: typeof import('../modules/testcase/case/steps').planStepChanges
     const previewImportCases: typeof import('../modules/testcase/shared/api').previewImportCases
     const progressStatus: typeof import('../modules/task/execution/config').progressStatus
     const provide: typeof import('vue').provide
-    const publishReport: typeof import('../modules/report/shared/api').publishReport
+    const publishReport: typeof import('../modules/report/shared/api/report-api').publishReport
     const reactive: typeof import('vue').reactive
     const readonly: typeof import('vue').readonly
     const rebuildBusinessLink: typeof import('../modules/testcase/shared/api').rebuildBusinessLink
     const ref: typeof import('vue').ref
-    const registerExecNode: typeof import('../modules/task/shared/api').registerExecNode
+    const registerExecNode: typeof import('../modules/task/shared/api/node-api').registerExecNode
     const relativeTime: typeof import('dayjs/plugin/relativeTime').default
     const removeManualScope: typeof import('../modules/analysis/shared/api').removeManualScope
-    const reopenDefect: typeof import('../modules/report/shared/api').reopenDefect
+    const reopenDefect: typeof import('../modules/report/shared/api/defect-api').reopenDefect
     const reopenDefectApi: typeof import('@/modules/report/shared/api').reopenDefect
     const reorderCaseSteps: typeof import('../modules/testcase/shared/api').reorderCaseSteps
     const request: typeof import('../api/request').request
-    const rerunFailedCases: typeof import('../modules/task/shared/api').rerunFailedCases
-    const rerunTestTask: typeof import('../modules/task/shared/api').rerunTestTask
+    const rerunFailedCases: typeof import('../modules/task/shared/api/task-api').rerunFailedCases
+    const rerunTestTask: typeof import('../modules/task/shared/api/task-api').rerunTestTask
     const resetPassword: typeof import('../modules/system/user/api/user').resetPassword
     const resetScopeSelection: typeof import('../modules/analysis/shared/api').resetScopeSelection
     const resolveComponent: typeof import('vue').resolveComponent
-    const resolveDefect: typeof import('../modules/report/shared/api').resolveDefect
+    const resolveDefect: typeof import('../modules/report/shared/api/defect-api').resolveDefect
     const resolveDefectApi: typeof import('@/modules/report/shared/api').resolveDefect
-    const resumeTestTask: typeof import('../modules/task/shared/api').resumeTestTask
+    const resumeTestTask: typeof import('../modules/task/shared/api/task-api').resumeTestTask
     const riskLevelParam: typeof import('../modules/analysis/shared/config').riskLevelParam
     const riskLevelTriple: typeof import('../modules/analysis/shared/config').riskLevelTriple
     const roleColor: typeof import('../modules/agent/conversation/config').roleColor
@@ -594,6 +621,7 @@ declare global {
     const systemResource: typeof import('../modules/system/shared/action').systemResource
     const tagCell: typeof import('../components/tableCells').tagCell
     const tagsCell: typeof import('../components/tableCells').tagsCell
+    const taskLogLevelMeta: typeof import('../modules/task/execution/config').taskLogLevelMeta
     const test: typeof import('vitest').test
     const testDataSetApi: typeof import('../modules/testcase/shared/api').testDataSetApi
     const textCell: typeof import('../components/tableCells').textCell
@@ -606,9 +634,10 @@ declare global {
     const toScheduledEditForm: typeof import('../modules/task/scheduled/config').toScheduledEditForm
     const toTaskEditForm: typeof import('../modules/task/execution/config').toTaskEditForm
     const toValue: typeof import('vue').toValue
+    const toolCallColor: typeof import('../modules/agent/conversation/config').toolCallColor
     const triggerRef: typeof import('vue').triggerRef
     const triggerSourceParam: typeof import('../modules/analysis/change/config').triggerSourceParam
-    const triggerTask: typeof import('../modules/task/shared/api').triggerTask
+    const triggerTask: typeof import('../modules/task/shared/api/task-api').triggerTask
     const truncateText: typeof import('../utils/format').truncateText
     const truncateValue: typeof import('../modules/agent/memory/config').truncateValue
     const unbindCaseDataSet: typeof import('../modules/testcase/shared/api').unbindCaseDataSet
@@ -616,22 +645,24 @@ declare global {
     const unbindCaseTag: typeof import('../modules/testcase/shared/api').unbindCaseTag
     const unref: typeof import('vue').unref
     const updateCaseStep: typeof import('../modules/testcase/shared/api').updateCaseStep
-    const updateDefect: typeof import('../modules/report/shared/api').updateDefect
+    const updateDefect: typeof import('../modules/report/shared/api/defect-api').updateDefect
     const updateDefectApi: typeof import('@/modules/report/shared/api').updateDefect
     const updateDictType: typeof import('../modules/system/dict/api/dict').updateDictType
     const updateEnvVariable: typeof import('../modules/system/variable/api/envVariable').updateEnvVariable
     const updateEnvironment: typeof import('../modules/system/environment/api/environment').updateEnvironment
-    const updateExecNode: typeof import('../modules/task/shared/api').updateExecNode
+    const updateExecNode: typeof import('../modules/task/shared/api/node-api').updateExecNode
     const updateGitRepository: typeof import('../modules/system/git/api/gitRepository').updateGitRepository
     const updatePermission: typeof import('../modules/system/role/api/permission').updatePermission
-    const updateReportConclusion: typeof import('../modules/report/shared/api').updateReportConclusion
+    const updateReportConclusion: typeof import('../modules/report/shared/api/report-api').updateReportConclusion
     const updateRole: typeof import('../modules/system/role/api/role').updateRole
-    const updateScalingConfig: typeof import('../modules/task/shared/api').updateScalingConfig
+    const updateScalingConfig: typeof import('../modules/task/shared/api/node-api').updateScalingConfig
     const updateScopeSelection: typeof import('../modules/analysis/shared/api').updateScopeSelection
     const updateTestCase: typeof import('../modules/testcase/shared/api').updateTestCase
-    const updateTestTask: typeof import('../modules/task/shared/api').updateTestTask
+    const updateTestTask: typeof import('../modules/task/shared/api/task-api').updateTestTask
     const updateUser: typeof import('../modules/system/user/api/user').updateUser
     const useAffectedCases: typeof import('../modules/analysis/affected-case/useAffectedCases').useAffectedCases
+    const useAnalysisDetail: typeof import('../modules/analysis/change/composables/useAnalysisDetail').useAnalysisDetail
+    const useAnalysisScope: typeof import('../modules/analysis/change/components/scope/useAnalysisScope').useAnalysisScope
     const useAppStore: typeof import('../stores/app').useAppStore
     const useAttrs: typeof import('vue').useAttrs
     const useAuthStore: typeof import('../modules/auth/stores/auth').useAuthStore
@@ -644,12 +675,16 @@ declare global {
     const useCssModule: typeof import('vue').useCssModule
     const useCssVars: typeof import('vue').useCssVars
     const useDatasetTab: typeof import('../modules/testcase/case/composables/tabs/useDatasetTab').useDatasetTab
+    const useDebugSession: typeof import('../modules/task/execution/components/debug-session/useDebugSession').useDebugSession
+    const useDefectWorkflow: typeof import('../modules/report/shared/composables/useDefectWorkflow').useDefectWorkflow
     const useDictData: typeof import('../modules/system/dict/useDictData').useDictData
     const useDictManagement: typeof import('../modules/system/dict/useDictManagement').useDictManagement
     const useDictTypes: typeof import('../modules/system/dict/useDictTypes').useDictTypes
     const useElementTab: typeof import('../modules/testcase/case/composables/tabs/useElementTab').useElementTab
     const useEnvVariables: typeof import('../modules/system/variable/useEnvVariables').useEnvVariables
     const useEnvironmentManagement: typeof import('../modules/system/environment/useEnvironmentManagement').useEnvironmentManagement
+    const useExecNodes: typeof import('../modules/task/execution/composables/useExecNodes').useExecNodes
+    const useFailedCaseMark: typeof import('../modules/report/shared/composables/useFailedCaseMark').useFailedCaseMark
     const useFormModal: typeof import('../composables/useFormModal').useFormModal
     const useGitRepository: typeof import('../modules/system/git/useGitRepository').useGitRepository
     const useId: typeof import('vue').useId
@@ -657,15 +692,27 @@ declare global {
     const useLinkTab: typeof import('../modules/testcase/case/composables/tabs/useLinkTab').useLinkTab
     const useMemoryList: typeof import('../modules/agent/memory/useMemoryList').useMemoryList
     const useModel: typeof import('vue').useModel
-    const usePagedList: typeof import('../composables/usePagedList').usePagedList
-    const usePagedListQuery: typeof import('../composables/usePagedList').usePagedListQuery
+    const usePagedList: typeof import('../composables/list/usePagedList').usePagedList
+    const usePagedListQuery: typeof import('../composables/list/usePagedList').usePagedListQuery
+    const useQualityTrend: typeof import('../modules/report/shared/composables/useQualityTrend').useQualityTrend
+    const useRegressionTask: typeof import('../modules/analysis/change/composables/useRegressionTask').useRegressionTask
     const useReportCenter: typeof import('../modules/report/shared/useReportCenter').useReportCenter
+    const useReportOverview: typeof import('../modules/report/shared/composables/useReportOverview').useReportOverview
+    const useRiskAdjust: typeof import('../modules/analysis/change/composables/useRiskAdjust').useRiskAdjust
     const useRiskAssessment: typeof import('../modules/analysis/risk/useRiskAssessment').useRiskAssessment
+    const useRiskAssessmentFilter: typeof import('../modules/analysis/risk/useRiskAssessment').useRiskAssessmentFilter
+    const useRolePermission: typeof import('../modules/system/role/composables/useRolePermission').useRolePermission
     const useRoute: typeof import('vue-router').useRoute
     const useRouter: typeof import('vue-router').useRouter
+    const useScheduledTasks: typeof import('../modules/task/scheduled/composables/useScheduledTasks').useScheduledTasks
     const useSlots: typeof import('vue').useSlots
     const useTagTab: typeof import('../modules/testcase/case/composables/tabs/useTagTab').useTagTab
     const useTaskCenter: typeof import('../modules/task/execution/useTaskCenter').useTaskCenter
+    const useTaskDebug: typeof import('../modules/task/execution/composables/useTaskDebug').useTaskDebug
+    const useTaskExecutions: typeof import('../modules/task/execution/composables/useTaskExecutions').useTaskExecutions
+    const useTaskForm: typeof import('../modules/task/execution/composables/task/useTaskForm').useTaskForm
+    const useTaskList: typeof import('../modules/task/execution/composables/task/useTaskList').useTaskList
+    const useTaskLog: typeof import('../modules/task/execution/composables/useTaskLog').useTaskLog
     const useTemplateRef: typeof import('vue').useTemplateRef
     const useTestCaseView: typeof import('../modules/testcase/case/composables/useTestCaseView').useTestCaseView
     const useUserManagement: typeof import('../modules/system/user/useUserManagement').useUserManagement
@@ -736,8 +783,53 @@ declare global {
     export type {TableCellRenderer} from '../components/tableCells'
     import('../components/tableCells')
     // @ts-ignore
-    export type {ReportExportFormat, PassRateLevel} from '../constants/report'
+    export type {MenuGroupKey} from '../constants/menu'
+    import('../constants/menu')
+    // @ts-ignore
+    export type {REPORT_EXPORT_FORMAT, TREND_RANGE, PassRateLevel} from '../constants/report'
     import('../constants/report')
+    // @ts-ignore
+    export type {ROUTE_NAMES, ROUTE_PATHS, ROUTE_QUERY_KEYS} from '../constants/route'
+    import('../constants/route')
+    // @ts-ignore
+    export type {
+        ENABLE_STATUS,
+        TASK_STATUS,
+        EXECUTION_STATUS,
+        NODE_STATUS,
+        REPORT_STATUS,
+        LINK_NODE_STATUS,
+        DEFECT_STATUS,
+        ANALYSIS_STATUS,
+        RISK_LEVEL,
+        HANDLING_STATUS,
+        AFFECTED_TYPE,
+        AI_SUMMARY_STATUS,
+        AI_SUMMARY_SOURCE,
+        SELECTION_SOURCE,
+        IMPACT_KIND,
+        IMPACT_GRAPH_NODE_TYPE,
+        TOOL_CALL_STATUS,
+        CASE_STATUS,
+        SCOPE_TYPE,
+        LOCATOR_STRATEGY,
+        HEALTH_LEVEL,
+        DEBUG_SESSION_STATUS,
+        ASSERT_RESULT,
+        LOG_FILTER,
+        TASK_LOG_LEVEL,
+        AUDIT_RESULT,
+        TRIGGER_SOURCE
+    } from '../constants/status'
+    import('../constants/status')
+    // @ts-ignore
+    export type {BROWSER_TYPE, TASK_CASE_SCOPE} from '../constants/task'
+    import('../constants/task')
+    // @ts-ignore
+    export type {
+        CASE_SOURCE, CASE_IMPORT_FORMAT, LOCATOR_TYPE, ACTION_TYPE, ASSERT_TYPE, CASE_ACTION
+    } from '../constants/testcase'
+    import('../constants/testcase')
     // @ts-ignore
     export type {
         ConversationSession, ConversationMessage, ToolCallRecord, ConversationQuery, ConversationFilterState
@@ -749,6 +841,9 @@ declare global {
     // @ts-ignore
     export type {AffectedCaseFilterState} from '../modules/analysis/affected-case/config'
     import('../modules/analysis/affected-case/config')
+    // @ts-ignore
+    export type {ScopeSelectionTarget} from '../modules/analysis/change/components/scope/useAnalysisScope'
+    import('../modules/analysis/change/components/scope/useAnalysisScope')
     // @ts-ignore
     export type {
         ManualScopeFormState, RegressionTaskFormState, ScopeSelectionFormState, RiskAdjustFormState
@@ -809,6 +904,9 @@ declare global {
     export type {DashboardStat, ModuleEntry, ActivityItem, TrendPoint} from '../modules/dashboard/types'
     import('../modules/dashboard/types')
     // @ts-ignore
+    export type {ReportCenterActionsDeps} from '../modules/report/components/reportCenterActions'
+    import('../modules/report/components/reportCenterActions')
+    // @ts-ignore
     export type {DefectFormModel} from '../modules/report/defect/config'
     import('../modules/report/defect/config')
     // @ts-ignore
@@ -819,17 +917,15 @@ declare global {
     import('../modules/report/overview/config')
     // @ts-ignore
     export type {
-        ReportQuery,
-        ReportConclusionPayload,
-        ExportFile,
-        ManualFailurePayload,
-        RootCauseDetail,
-        DefectQuery,
-        DefectPayload,
-        LinkAnalysisResult,
-        ChangeQualityResult
-    } from '../modules/report/shared/api'
-    import('../modules/report/shared/api')
+        ManualFailurePayload, RootCauseDetail, LinkAnalysisResult, ChangeQualityResult
+    } from '../modules/report/shared/api/analysis-api'
+    import('../modules/report/shared/api/analysis-api')
+    // @ts-ignore
+    export type {DefectQuery, DefectPayload} from '../modules/report/shared/api/defect-api'
+    import('../modules/report/shared/api/defect-api')
+    // @ts-ignore
+    export type {ReportQuery, ReportConclusionPayload, ExportFile} from '../modules/report/shared/api/report-api'
+    import('../modules/report/shared/api/report-api')
     // @ts-ignore
     export type {
         BackendTestReport,
@@ -842,6 +938,15 @@ declare global {
         BackendQualityTrend
     } from '../modules/report/shared/backend-types'
     import('../modules/report/shared/backend-types')
+    // @ts-ignore
+    export type {DefectWorkflowDeps} from '../modules/report/shared/composables/useDefectWorkflow'
+    import('../modules/report/shared/composables/useDefectWorkflow')
+    // @ts-ignore
+    export type {FailedCaseMarkDeps} from '../modules/report/shared/composables/useFailedCaseMark'
+    import('../modules/report/shared/composables/useFailedCaseMark')
+    // @ts-ignore
+    export type {ReportOverviewDeps} from '../modules/report/shared/composables/useReportOverview'
+    import('../modules/report/shared/composables/useReportOverview')
     // @ts-ignore
     export type {
         ReportTab, ReportRange, LinkFilter, TrendRange, InfoRow, PassRateTrendPoint, SlaIndicator
@@ -926,12 +1031,15 @@ declare global {
     import('../modules/system/role/permission-tree')
     // @ts-ignore
     export type {
-        RoleItem, RoleCreatePayload, RoleUpdatePayload, ResourceType, PermissionNode, PermissionPayload
+        RoleItem, RoleCreatePayload, RoleUpdatePayload, PermissionNode, PermissionPayload
     } from '../modules/system/role/types'
     import('../modules/system/role/types')
     // @ts-ignore
     export type {SystemActionPayload} from '../modules/system/shared/action'
     import('../modules/system/shared/action')
+    // @ts-ignore
+    export type {EnvironmentOption} from '../modules/system/shared/types'
+    import('../modules/system/shared/types')
     // @ts-ignore
     export type {UserFormState, UserFilterState, ResetPasswordFormState} from '../modules/system/user/config'
     import('../modules/system/user/config')
@@ -949,6 +1057,18 @@ declare global {
     } from '../modules/system/variable/types'
     import('../modules/system/variable/types')
     // @ts-ignore
+    export type {DebugSessionDeps} from '../modules/task/execution/components/debug-session/useDebugSession'
+    import('../modules/task/execution/components/debug-session/useDebugSession')
+    // @ts-ignore
+    export type {TaskFormDeps} from '../modules/task/execution/composables/task/useTaskForm'
+    import('../modules/task/execution/composables/task/useTaskForm')
+    // @ts-ignore
+    export type {TaskListDeps} from '../modules/task/execution/composables/task/useTaskList'
+    import('../modules/task/execution/composables/task/useTaskList')
+    // @ts-ignore
+    export type {TaskExecutionsLogDeps} from '../modules/task/execution/composables/useTaskExecutions'
+    import('../modules/task/execution/composables/useTaskExecutions')
+    // @ts-ignore
     export type {TaskFilter, LogFilter} from '../modules/task/execution/config'
     import('../modules/task/execution/config')
     // @ts-ignore
@@ -958,14 +1078,14 @@ declare global {
     export type {DebugActionAvailability} from '../modules/task/execution/debug'
     import('../modules/task/execution/debug')
     // @ts-ignore
-    export type {ExecNodeFilter, NodeFilterState} from '../modules/task/node/config'
+    export type {NodeFilterState} from '../modules/task/node/config'
     import('../modules/task/node/config')
     // @ts-ignore
     export type {ScheduledTaskEditForm, ScheduledFormState} from '../modules/task/scheduled/config'
     import('../modules/task/scheduled/config')
     // @ts-ignore
-    export type {TaskQuery, TaskUpdatePayload} from '../modules/task/shared/api'
-    import('../modules/task/shared/api')
+    export type {TaskQuery, TaskUpdatePayload} from '../modules/task/shared/api/task-api'
+    import('../modules/task/shared/api/task-api')
     // @ts-ignore
     export type {
         BackendTask,
@@ -985,6 +1105,7 @@ declare global {
         TaskStatus,
         ExecutionStatus,
         ExecNodeStatus,
+        ExecNodeFilter,
         BrowserType,
         TestTask,
         TaskDetail,
@@ -1019,8 +1140,11 @@ declare global {
     export type {CaseStepsDeps} from '../modules/testcase/case/composables/steps/useCaseSteps'
     import('../modules/testcase/case/composables/steps/useCaseSteps')
     // @ts-ignore
-    export type {CaseListFilterState, ImportCaseFormState} from '../modules/testcase/case/config'
-    import('../modules/testcase/case/config')
+    export type {ImportCaseFormState} from '../modules/testcase/case/config/case-form-config'
+    import('../modules/testcase/case/config/case-form-config')
+    // @ts-ignore
+    export type {CaseListFilterState} from '../modules/testcase/case/config/case-list-config'
+    import('../modules/testcase/case/config/case-list-config')
     // @ts-ignore
     export type {MergeBaseInfo} from '../modules/testcase/case/merge'
     import('../modules/testcase/case/merge')
@@ -1033,30 +1157,40 @@ declare global {
     } from '../modules/testcase/case/types'
     import('../modules/testcase/case/types')
     // @ts-ignore
-    export type {DataSetFormState} from '../modules/testcase/dataset/config'
-    import('../modules/testcase/dataset/config')
-    // @ts-ignore
-    export type {ElementFormState} from '../modules/testcase/element/config'
-    import('../modules/testcase/element/config')
-    // @ts-ignore
-    export type {LinkFormState, LinkRebuildFormState} from '../modules/testcase/link/config'
+    export type {LinkRebuildFormState} from '../modules/testcase/link/config'
     import('../modules/testcase/link/config')
     // @ts-ignore
     export type {TestCaseQuery} from '../modules/testcase/shared/api'
     import('../modules/testcase/shared/api')
     // @ts-ignore
     export type {
-        AutomationStatus,
-        CaseSource,
-        CaseStatus,
-        CasePriority,
-        ActionType,
-        AssertType,
+        LinkFormState, ElementFormState, TagFormState, DataSetFormState
+    } from '../modules/testcase/shared/form-types'
+    import('../modules/testcase/shared/form-types')
+    // @ts-ignore
+    export type {
         LocatorType,
         LinkNodeType,
         CaseTagBrief,
         CaseLinkBrief,
         CaseDataSetBrief,
+        PageElement,
+        CreatePageElementPayload,
+        UpdatePageElementPayload,
+        LinkNode,
+        BusinessLink,
+        CreateBusinessLinkPayload,
+        UpdateBusinessLinkPayload,
+        CaseTag,
+        CreateCaseTagPayload,
+        UpdateCaseTagPayload,
+        TestDataSet,
+        CreateTestDataSetPayload,
+        UpdateTestDataSetPayload
+    } from '../modules/testcase/shared/types/binding-types'
+    import('../modules/testcase/shared/types/binding-types')
+    // @ts-ignore
+    export type {
         TestCase,
         CaseScopeRelation,
         TestCaseDetail,
@@ -1070,40 +1204,52 @@ declare global {
         CaseImportRowStatus,
         TestCaseImportRow,
         TestCaseImportResult,
-        MergeCaseStepPayload,
         MergeGeneratedCasePayload,
         CreateTestCasePayload,
         UpdateTestCasePayload,
-        CaseStep,
-        CaseStepPayload,
-        PageElement,
-        CreatePageElementPayload,
-        UpdatePageElementPayload,
-        LinkNode,
-        BusinessLink,
-        CreateBusinessLinkPayload,
-        UpdateBusinessLinkPayload,
-        CaseTag,
-        CreateCaseTagPayload,
-        UpdateCaseTagPayload,
-        TestDataSet,
-        CreateTestDataSetPayload,
-        UpdateTestDataSetPayload,
         CaseVersion,
         TestCaseStats
-    } from '../modules/testcase/shared/types'
-    import('../modules/testcase/shared/types')
-    // @ts-ignore
-    export type {TagFormState, BatchBindTagFormState} from '../modules/testcase/tag/config'
-    import('../modules/testcase/tag/config')
-    // @ts-ignore
-    export type {MenuItem, MenuGroup} from '../router/menu'
-    import('../router/menu')
+    } from '../modules/testcase/shared/types/case-types'
+    import('../modules/testcase/shared/types/case-types')
     // @ts-ignore
     export type {
-        Id, EnableStatus, R, PageResult, PageQuery, PaginationState, SelectOption, ScopeType, StatCardItem
+        AutomationStatus, CaseSource, CaseStatus, CasePriority
+    } from '../modules/testcase/shared/types/common-types'
+    import('../modules/testcase/shared/types/common-types')
+    // @ts-ignore
+    export type {
+        ActionType, AssertType, CaseStep, CaseStepPayload, MergeCaseStepPayload
+    } from '../modules/testcase/shared/types/step-types'
+    import('../modules/testcase/shared/types/step-types')
+    // @ts-ignore
+    export type {BatchBindTagFormState} from '../modules/testcase/tag/config'
+    import('../modules/testcase/tag/config')
+    // @ts-ignore
+    export type {
+        Id,
+        EnableStatus,
+        R,
+        PageResult,
+        PageQuery,
+        PaginationState,
+        SelectOption,
+        ScopeType,
+        ResourceType,
+        StatCardItem
     } from './common'
     import('./common')
+    // @ts-ignore
+    export type {
+        ModuleRouteLayout,
+        LazyRouteComponent,
+        ModuleMenuDefinition,
+        ModuleRouteMeta,
+        ModuleRouteDefinition,
+        BusinessModuleDefinition,
+        MenuItem,
+        MenuGroup
+    } from './module'
+    import('./module')
     // @ts-ignore
     export type {StatusMeta} from '../utils/status'
     import('../utils/status')
@@ -1117,19 +1263,22 @@ declare module 'vue' {
     }
 
     interface ComponentCustomProperties {
+        readonly ACTION_TYPE: UnwrapRef<typeof import('../constants/testcase')['ACTION_TYPE']>
         readonly ACTION_TYPE_META: UnwrapRef<typeof import('../utils/status')['ACTION_TYPE_META']>
         readonly AFFECTED_CASE_COLUMNS: UnwrapRef<typeof import('../modules/analysis/shared/config')['AFFECTED_CASE_COLUMNS']>
         readonly AFFECTED_CASE_FILTER_FIELDS: UnwrapRef<typeof import('../modules/analysis/affected-case/config')['AFFECTED_CASE_FILTER_FIELDS']>
+        readonly AFFECTED_TYPE: UnwrapRef<typeof import('../constants/status')['AFFECTED_TYPE']>
         readonly AFFECTED_TYPE_FILTER_OPTIONS: UnwrapRef<typeof import('../modules/analysis/shared/config')['AFFECTED_TYPE_FILTER_OPTIONS']>
         readonly AFFECTED_TYPE_META: UnwrapRef<typeof import('../utils/status')['AFFECTED_TYPE_META']>
-        readonly AI_CASE_GENERATE_FORM_FIELDS: UnwrapRef<typeof import('../modules/testcase/case/config')['AI_CASE_GENERATE_FORM_FIELDS']>
-        readonly AI_CASE_MERGE_FORM_FIELDS: UnwrapRef<typeof import('../modules/testcase/case/config')['AI_CASE_MERGE_FORM_FIELDS']>
+        readonly AI_CASE_GENERATE_FORM_FIELDS: UnwrapRef<typeof import('../modules/testcase/case/config/case-form-config')['AI_CASE_GENERATE_FORM_FIELDS']>
+        readonly AI_CASE_MERGE_FORM_FIELDS: UnwrapRef<typeof import('../modules/testcase/case/config/case-form-config')['AI_CASE_MERGE_FORM_FIELDS']>
         readonly AI_SUMMARY_SOURCE: UnwrapRef<typeof import('../constants/status')['AI_SUMMARY_SOURCE']>
         readonly AI_SUMMARY_STATUS: UnwrapRef<typeof import('../constants/status')['AI_SUMMARY_STATUS']>
         readonly ANALYSIS_DETAIL_DESCRIPTION_FIELDS: UnwrapRef<typeof import('../modules/analysis/change/config')['ANALYSIS_DETAIL_DESCRIPTION_FIELDS']>
         readonly ANALYSIS_STATUS: UnwrapRef<typeof import('../constants/status')['ANALYSIS_STATUS']>
         readonly ANALYSIS_STATUS_META: UnwrapRef<typeof import('../utils/status')['ANALYSIS_STATUS_META']>
         readonly ASSERT_RESULT: UnwrapRef<typeof import('../constants/status')['ASSERT_RESULT']>
+        readonly ASSERT_TYPE: UnwrapRef<typeof import('../constants/testcase')['ASSERT_TYPE']>
         readonly ASSERT_TYPE_META: UnwrapRef<typeof import('../utils/status')['ASSERT_TYPE_META']>
         readonly AUDIT_CELL_RENDERERS: UnwrapRef<typeof import('../modules/system/audit/config')['AUDIT_CELL_RENDERERS']>
         readonly AUDIT_LOG_TABLE_COLUMNS: UnwrapRef<typeof import('../modules/system/audit/config')['AUDIT_LOG_TABLE_COLUMNS']>
@@ -1142,29 +1291,36 @@ declare module 'vue' {
         readonly BEARER_TOKEN_PREFIX: UnwrapRef<typeof import('../constants/request')['BEARER_TOKEN_PREFIX']>
         readonly BROWSER_LABEL: UnwrapRef<typeof import('../modules/task/shared/config')['BROWSER_LABEL']>
         readonly BROWSER_OPTIONS: UnwrapRef<typeof import('../modules/task/shared/config')['BROWSER_OPTIONS']>
+        readonly BROWSER_TYPE: UnwrapRef<typeof import('../constants/task')['BROWSER_TYPE']>
         readonly BranchesOutlined: UnwrapRef<typeof import('@ant-design/icons-vue')['BranchesOutlined']>
         readonly BulbOutlined: UnwrapRef<typeof import('@ant-design/icons-vue')['BulbOutlined']>
         readonly CASE_ACTION: UnwrapRef<typeof import('../constants/testcase')['CASE_ACTION']>
-        readonly CASE_AUTOMATION_STATUS_OPTIONS: UnwrapRef<typeof import('../modules/testcase/case/config')['CASE_AUTOMATION_STATUS_OPTIONS']>
-        readonly CASE_DETAIL_DESCRIPTION_FIELDS: UnwrapRef<typeof import('../modules/testcase/case/config')['CASE_DETAIL_DESCRIPTION_FIELDS']>
-        readonly CASE_DETAIL_ELEMENT_COLUMNS: UnwrapRef<typeof import('../modules/testcase/case/config')['CASE_DETAIL_ELEMENT_COLUMNS']>
+        readonly CASE_AUTOMATION_STATUS_OPTIONS: UnwrapRef<typeof import('../modules/testcase/case/config/case-list-config')['CASE_AUTOMATION_STATUS_OPTIONS']>
+        readonly CASE_DETAIL_DESCRIPTION_FIELDS: UnwrapRef<typeof import('../modules/testcase/case/config/case-list-config')['CASE_DETAIL_DESCRIPTION_FIELDS']>
+        readonly CASE_DETAIL_ELEMENT_COLUMNS: UnwrapRef<typeof import('../modules/testcase/case/config/case-list-config')['CASE_DETAIL_ELEMENT_COLUMNS']>
         readonly CASE_IMPORT_FORMAT: UnwrapRef<typeof import('../constants/testcase')['CASE_IMPORT_FORMAT']>
         readonly CASE_IMPORT_MAX_ROWS: UnwrapRef<typeof import('../constants/testcase')['CASE_IMPORT_MAX_ROWS']>
-        readonly CASE_LIST_FILTER_FIELDS: UnwrapRef<typeof import('../modules/testcase/case/config')['CASE_LIST_FILTER_FIELDS']>
+        readonly CASE_LIST_FILTER_FIELDS: UnwrapRef<typeof import('../modules/testcase/case/config/case-list-config')['CASE_LIST_FILTER_FIELDS']>
         readonly CASE_PRIORITY_META: UnwrapRef<typeof import('../utils/status')['CASE_PRIORITY_META']>
-        readonly CASE_PRIORITY_OPTIONS: UnwrapRef<typeof import('../modules/testcase/case/config')['CASE_PRIORITY_OPTIONS']>
-        readonly CASE_SCOPE_COLUMNS: UnwrapRef<typeof import('../modules/testcase/case/config')['CASE_SCOPE_COLUMNS']>
+        readonly CASE_PRIORITY_OPTIONS: UnwrapRef<typeof import('../modules/testcase/case/config/case-list-config')['CASE_PRIORITY_OPTIONS']>
+        readonly CASE_SCOPE_COLUMNS: UnwrapRef<typeof import('../modules/testcase/case/config/case-list-config')['CASE_SCOPE_COLUMNS']>
         readonly CASE_SOURCE: UnwrapRef<typeof import('../constants/testcase')['CASE_SOURCE']>
         readonly CASE_SOURCE_META: UnwrapRef<typeof import('../utils/status')['CASE_SOURCE_META']>
-        readonly CASE_SOURCE_OPTIONS: UnwrapRef<typeof import('../modules/testcase/case/config')['CASE_SOURCE_OPTIONS']>
+        readonly CASE_SOURCE_OPTIONS: UnwrapRef<typeof import('../modules/testcase/case/config/case-list-config')['CASE_SOURCE_OPTIONS']>
+        readonly CASE_STATUS: UnwrapRef<typeof import('../constants/status')['CASE_STATUS']>
         readonly CASE_STATUS_META: UnwrapRef<typeof import('../utils/status')['CASE_STATUS_META']>
-        readonly CASE_STATUS_OPTIONS: UnwrapRef<typeof import('../modules/testcase/case/config')['CASE_STATUS_OPTIONS']>
-        readonly CASE_STEP_COLUMNS: UnwrapRef<typeof import('../modules/testcase/case/config')['CASE_STEP_COLUMNS']>
+        readonly CASE_STATUS_OPTIONS: UnwrapRef<typeof import('../modules/testcase/case/config/case-list-config')['CASE_STATUS_OPTIONS']>
+        readonly CASE_STEP_COLUMNS: UnwrapRef<typeof import('../modules/testcase/case/config/step-config')['CASE_STEP_COLUMNS']>
+        readonly CHANGE_CASE_COLUMNS: UnwrapRef<typeof import('../modules/report/change-quality/config')['CHANGE_CASE_COLUMNS']>
         readonly CHANGE_QUALITY_COLUMNS: UnwrapRef<typeof import('../modules/report/shared/config/columns')['CHANGE_QUALITY_COLUMNS']>
         readonly CHANGE_RANGE_OPTIONS: UnwrapRef<typeof import('../modules/report/shared/config/options')['CHANGE_RANGE_OPTIONS']>
+        readonly COLOR_ACCENT_BLUE: UnwrapRef<typeof import('../constants/theme')['COLOR_ACCENT_BLUE']>
         readonly COLOR_BG_LAYOUT: UnwrapRef<typeof import('../constants/theme')['COLOR_BG_LAYOUT']>
+        readonly COLOR_CHART_AXIS: UnwrapRef<typeof import('../constants/theme')['COLOR_CHART_AXIS']>
+        readonly COLOR_CHART_SPLIT: UnwrapRef<typeof import('../constants/theme')['COLOR_CHART_SPLIT']>
         readonly COLOR_DANGER: UnwrapRef<typeof import('../constants/theme')['COLOR_DANGER']>
         readonly COLOR_PRIMARY: UnwrapRef<typeof import('../constants/theme')['COLOR_PRIMARY']>
+        readonly COLOR_PRIMARY_AREA: UnwrapRef<typeof import('../constants/theme')['COLOR_PRIMARY_AREA']>
         readonly COLOR_SUCCESS: UnwrapRef<typeof import('../constants/theme')['COLOR_SUCCESS']>
         readonly COLOR_WARNING: UnwrapRef<typeof import('../constants/theme')['COLOR_WARNING']>
         readonly COMPACT_PAGE_SIZE: UnwrapRef<typeof import('../constants/pagination')['COMPACT_PAGE_SIZE']>
@@ -1238,6 +1394,7 @@ declare module 'vue' {
         readonly GlobalOutlined: UnwrapRef<typeof import('@ant-design/icons-vue')['GlobalOutlined']>
         readonly GraphChart: UnwrapRef<typeof import('echarts/charts')['GraphChart']>
         readonly GridComponent: UnwrapRef<typeof import('echarts/components')['GridComponent']>
+        readonly HANDLING_STATUS: UnwrapRef<typeof import('../constants/status')['HANDLING_STATUS']>
         readonly HANDLING_STATUS_FILTER_OPTIONS: UnwrapRef<typeof import('../modules/analysis/shared/config')['HANDLING_STATUS_FILTER_OPTIONS']>
         readonly HANDLING_STATUS_META: UnwrapRef<typeof import('../utils/status')['HANDLING_STATUS_META']>
         readonly HEALTH_COLOR_DANGER: UnwrapRef<typeof import('../constants/theme')['HEALTH_COLOR_DANGER']>
@@ -1249,29 +1406,35 @@ declare module 'vue' {
         readonly IMPACT_GRAPH_NODE_TYPE: UnwrapRef<typeof import('../constants/status')['IMPACT_GRAPH_NODE_TYPE']>
         readonly IMPACT_KIND: UnwrapRef<typeof import('../constants/status')['IMPACT_KIND']>
         readonly IMPACT_KIND_META: UnwrapRef<typeof import('../utils/status')['IMPACT_KIND_META']>
-        readonly IMPORT_CASE_FORM_FIELDS: UnwrapRef<typeof import('../modules/testcase/case/config')['IMPORT_CASE_FORM_FIELDS']>
-        readonly IMPORT_FORMAT_OPTIONS: UnwrapRef<typeof import('../modules/testcase/case/config')['IMPORT_FORMAT_OPTIONS']>
-        readonly IMPORT_ROW_COLUMNS: UnwrapRef<typeof import('../modules/testcase/case/config')['IMPORT_ROW_COLUMNS']>
+        readonly IMPORT_CASE_FORM_FIELDS: UnwrapRef<typeof import('../modules/testcase/case/config/case-form-config')['IMPORT_CASE_FORM_FIELDS']>
+        readonly IMPORT_FORMAT_OPTIONS: UnwrapRef<typeof import('../modules/testcase/case/config/case-form-config')['IMPORT_FORMAT_OPTIONS']>
+        readonly IMPORT_ROW_COLUMNS: UnwrapRef<typeof import('../modules/testcase/case/config/case-form-config')['IMPORT_ROW_COLUMNS']>
         readonly INITIAL_LOG_SEQ: UnwrapRef<typeof import('../constants/common')['INITIAL_LOG_SEQ']>
         readonly LINK_DOMAIN_OPTIONS: UnwrapRef<typeof import('../modules/report/shared/config/options')['LINK_DOMAIN_OPTIONS']>
         readonly LINK_FILTER_OPTIONS: UnwrapRef<typeof import('../modules/report/shared/config/options')['LINK_FILTER_OPTIONS']>
+        readonly LINK_NODE_STATUS: UnwrapRef<typeof import('../constants/status')['LINK_NODE_STATUS']>
         readonly LINK_NODE_TYPE_META: UnwrapRef<typeof import('../utils/status')['LINK_NODE_TYPE_META']>
         readonly LINK_REBUILD_FORM_FIELDS: UnwrapRef<typeof import('../modules/testcase/link/config')['LINK_REBUILD_FORM_FIELDS']>
         readonly LINK_SOURCE_OPTIONS: UnwrapRef<typeof import('../modules/testcase/link/config')['LINK_SOURCE_OPTIONS']>
         readonly LOCATOR_STRATEGY: UnwrapRef<typeof import('../constants/status')['LOCATOR_STRATEGY']>
         readonly LOCATOR_STRATEGY_META: UnwrapRef<typeof import('../utils/status')['LOCATOR_STRATEGY_META']>
+        readonly LOCATOR_TYPE: UnwrapRef<typeof import('../constants/testcase')['LOCATOR_TYPE']>
         readonly LOCATOR_TYPE_META: UnwrapRef<typeof import('../utils/status')['LOCATOR_TYPE_META']>
         readonly LOCATOR_TYPE_OPTIONS: UnwrapRef<typeof import('../modules/testcase/element/config')['LOCATOR_TYPE_OPTIONS']>
         readonly LOCATOR_VALUE_MAX_LENGTH: UnwrapRef<typeof import('../constants/testcase')['LOCATOR_VALUE_MAX_LENGTH']>
+        readonly LOG_FILTER: UnwrapRef<typeof import('../constants/status')['LOG_FILTER']>
         readonly LOG_FILTER_OPTIONS: UnwrapRef<typeof import('../modules/task/execution/config')['LOG_FILTER_OPTIONS']>
         readonly LegendComponent: UnwrapRef<typeof import('echarts/components')['LegendComponent']>
         readonly LineChart: UnwrapRef<typeof import('echarts/charts')['LineChart']>
         readonly MANUAL_ANALYSIS_FORM_FIELDS: UnwrapRef<typeof import('../modules/analysis/change/config')['MANUAL_ANALYSIS_FORM_FIELDS']>
         readonly MANUAL_SCOPE_FORM_FIELDS: UnwrapRef<typeof import('../modules/analysis/change/config')['MANUAL_SCOPE_FORM_FIELDS']>
         readonly MARK_FAILURE_FIELDS: UnwrapRef<typeof import('../modules/report/failed-case/config')['MARK_FAILURE_FIELDS']>
+        readonly MEMORY_COLUMNS: UnwrapRef<typeof import('../modules/agent/memory/config')['MEMORY_COLUMNS']>
         readonly MEMORY_FILTER_FIELDS: UnwrapRef<typeof import('../modules/agent/memory/config')['MEMORY_FILTER_FIELDS']>
         readonly MEMORY_TYPE_OPTIONS: UnwrapRef<typeof import('../modules/agent/memory/config')['MEMORY_TYPE_OPTIONS']>
         readonly MENU_GROUPS: UnwrapRef<typeof import('../router/menu')['MENU_GROUPS']>
+        readonly MENU_GROUP_DEFINITIONS: UnwrapRef<typeof import('../constants/menu')['MENU_GROUP_DEFINITIONS']>
+        readonly MENU_GROUP_KEYS: UnwrapRef<typeof import('../constants/menu')['MENU_GROUP_KEYS']>
         readonly MODULE_ENTRIES: UnwrapRef<typeof import('../modules/dashboard/mock')['MODULE_ENTRIES']>
         readonly Modal: UnwrapRef<typeof import('ant-design-vue')['Modal']>
         readonly NODE_FILTER_FIELDS: UnwrapRef<typeof import('../modules/task/node/config')['NODE_FILTER_FIELDS']>
@@ -1305,18 +1468,21 @@ declare module 'vue' {
         readonly RESOURCE_TYPE_META: UnwrapRef<typeof import('../utils/status')['RESOURCE_TYPE_META']>
         readonly RETRY_OPTIONS: UnwrapRef<typeof import('../modules/task/shared/config')['RETRY_OPTIONS']>
         readonly RISK_ADJUST_FIELDS: UnwrapRef<typeof import('../modules/analysis/change/config')['RISK_ADJUST_FIELDS']>
+        readonly RISK_LEVEL: UnwrapRef<typeof import('../constants/status')['RISK_LEVEL']>
         readonly RISK_LEVEL_FILTER_OPTIONS: UnwrapRef<typeof import('../modules/analysis/shared/config')['RISK_LEVEL_FILTER_OPTIONS']>
         readonly RISK_LEVEL_META: UnwrapRef<typeof import('../utils/status')['RISK_LEVEL_META']>
-        readonly RISK_LEVEL_OPTIONS: UnwrapRef<typeof import('../modules/analysis/change/config')['RISK_LEVEL_OPTIONS']>
+        readonly RISK_LEVEL_OPTIONS: UnwrapRef<typeof import('../modules/analysis/shared/config')['RISK_LEVEL_OPTIONS']>
         readonly RISK_PAGE_SIZE: UnwrapRef<typeof import('../constants/pagination')['RISK_PAGE_SIZE']>
         readonly ROUTE_NAMES: UnwrapRef<typeof import('../constants/route')['ROUTE_NAMES']>
         readonly ROUTE_PATHS: UnwrapRef<typeof import('../constants/route')['ROUTE_PATHS']>
         readonly ROUTE_QUERY_KEYS: UnwrapRef<typeof import('../constants/route')['ROUTE_QUERY_KEYS']>
         readonly SCHEDULED_TABLE_COLUMNS: UnwrapRef<typeof import('../modules/task/scheduled/config')['SCHEDULED_TABLE_COLUMNS']>
         readonly SCOPE_SELECTION_FORM_FIELDS: UnwrapRef<typeof import('../modules/analysis/change/config')['SCOPE_SELECTION_FORM_FIELDS']>
+        readonly SCOPE_TYPE: UnwrapRef<typeof import('../constants/status')['SCOPE_TYPE']>
         readonly SCOPE_TYPE_META: UnwrapRef<typeof import('../utils/status')['SCOPE_TYPE_META']>
-        readonly SCOPE_TYPE_OPTIONS: UnwrapRef<typeof import('../modules/testcase/case/config')['SCOPE_TYPE_OPTIONS']>
+        readonly SCOPE_TYPE_OPTIONS: UnwrapRef<typeof import('../modules/testcase/case/config/case-list-config')['SCOPE_TYPE_OPTIONS']>
         readonly SELECTION_SOURCE: UnwrapRef<typeof import('../constants/status')['SELECTION_SOURCE']>
+        readonly SESSION_COLUMNS: UnwrapRef<typeof import('../modules/agent/conversation/config')['SESSION_COLUMNS']>
         readonly SIDEBAR_COLLAPSED_STORAGE_KEY: UnwrapRef<typeof import('../constants/storage')['SIDEBAR_COLLAPSED_STORAGE_KEY']>
         readonly SOURCE_TYPE_OPTIONS: UnwrapRef<typeof import('../modules/agent/memory/config')['SOURCE_TYPE_OPTIONS']>
         readonly STEP_RESULT_COLUMNS: UnwrapRef<typeof import('../modules/task/execution/config')['STEP_RESULT_COLUMNS']>
@@ -1330,10 +1496,13 @@ declare module 'vue' {
         readonly TAG_FORM_FIELDS: UnwrapRef<typeof import('../modules/testcase/tag/config')['TAG_FORM_FIELDS']>
         readonly TASK_CASE_SCOPE: UnwrapRef<typeof import('../constants/task')['TASK_CASE_SCOPE']>
         readonly TASK_FILTER_OPTIONS: UnwrapRef<typeof import('../modules/task/execution/config')['TASK_FILTER_OPTIONS']>
+        readonly TASK_LOG_LEVEL: UnwrapRef<typeof import('../constants/status')['TASK_LOG_LEVEL']>
+        readonly TASK_LOG_LEVEL_OPTIONS: UnwrapRef<typeof import('../modules/task/execution/config')['TASK_LOG_LEVEL_OPTIONS']>
         readonly TASK_STATUS: UnwrapRef<typeof import('../constants/status')['TASK_STATUS']>
         readonly TASK_STATUS_META: UnwrapRef<typeof import('../utils/status')['TASK_STATUS_META']>
-        readonly TEST_CASE_COLUMNS: UnwrapRef<typeof import('../modules/testcase/case/config')['TEST_CASE_COLUMNS']>
+        readonly TEST_CASE_COLUMNS: UnwrapRef<typeof import('../modules/testcase/case/config/case-list-config')['TEST_CASE_COLUMNS']>
         readonly TOKEN_STORAGE_KEY: UnwrapRef<typeof import('../constants/storage')['TOKEN_STORAGE_KEY']>
+        readonly TOOL_CALL_COLUMNS: UnwrapRef<typeof import('../modules/agent/conversation/config')['TOOL_CALL_COLUMNS']>
         readonly TOOL_CALL_STATUS: UnwrapRef<typeof import('../constants/status')['TOOL_CALL_STATUS']>
         readonly TOOL_CALL_STATUS_META: UnwrapRef<typeof import('../utils/status')['TOOL_CALL_STATUS_META']>
         readonly TREND_RANGE: UnwrapRef<typeof import('../constants/report')['TREND_RANGE']>
@@ -1357,7 +1526,7 @@ declare module 'vue' {
         readonly affectedTypeParam: UnwrapRef<typeof import('../modules/analysis/shared/config')['affectedTypeParam']>
         readonly afterAll: UnwrapRef<typeof import('vitest')['afterAll']>
         readonly afterEach: UnwrapRef<typeof import('vitest')['afterEach']>
-        readonly analyzeFailedCaseRootCause: UnwrapRef<typeof import('../modules/report/shared/api')['analyzeFailedCaseRootCause']>
+        readonly analyzeFailedCaseRootCause: UnwrapRef<typeof import('../modules/report/shared/api/analysis-api')['analyzeFailedCaseRootCause']>
         readonly analyzeRootCauseApi: UnwrapRef<typeof import('@/modules/report/shared/api')['analyzeFailedCaseRootCause']>
         readonly assert: UnwrapRef<typeof import('vitest')['assert']>
         readonly assertTypeLabel: UnwrapRef<typeof import('../modules/task/execution/config')['assertTypeLabel']>
@@ -1388,14 +1557,14 @@ declare module 'vue' {
         readonly businessLinkApi: UnwrapRef<typeof import('../modules/testcase/shared/api')['businessLinkApi']>
         readonly canDebug: UnwrapRef<typeof import('../modules/task/execution/debug')['canDebug']>
         readonly canMerge: UnwrapRef<typeof import('../modules/testcase/case/merge')['canMerge']>
-        readonly cancelTask: UnwrapRef<typeof import('../modules/task/shared/api')['cancelTask']>
+        readonly cancelTask: UnwrapRef<typeof import('../modules/task/shared/api/task-api')['cancelTask']>
         readonly caseTagApi: UnwrapRef<typeof import('../modules/testcase/shared/api')['caseTagApi']>
         readonly chai: UnwrapRef<typeof import('vitest')['chai']>
         readonly clearAuth: UnwrapRef<typeof import('../utils/token')['clearAuth']>
         readonly clearCaseDataSets: UnwrapRef<typeof import('../modules/testcase/shared/api')['clearCaseDataSets']>
         readonly clearCaseLinks: UnwrapRef<typeof import('../modules/testcase/shared/api')['clearCaseLinks']>
         readonly clearCaseTags: UnwrapRef<typeof import('../modules/testcase/shared/api')['clearCaseTags']>
-        readonly closeDefect: UnwrapRef<typeof import('../modules/report/shared/api')['closeDefect']>
+        readonly closeDefect: UnwrapRef<typeof import('../modules/report/shared/api/defect-api')['closeDefect']>
         readonly closeDefectApi: UnwrapRef<typeof import('@/modules/report/shared/api')['closeDefect']>
         readonly collectLeafPermissionIds: UnwrapRef<typeof import('../modules/system/role/permission-tree')['collectLeafPermissionIds']>
         readonly collectPermissionIds: UnwrapRef<typeof import('../modules/system/role/permission-tree')['collectPermissionIds']>
@@ -1404,15 +1573,15 @@ declare module 'vue' {
         readonly countPermissionNodes: UnwrapRef<typeof import('../modules/system/role/permission-tree')['countPermissionNodes']>
         readonly createApp: UnwrapRef<typeof import('vue')['createApp']>
         readonly createBatchBindTagFields: UnwrapRef<typeof import('../modules/testcase/tag/config')['createBatchBindTagFields']>
-        readonly createCaseForm: UnwrapRef<typeof import('../modules/testcase/case/config')['createCaseForm']>
-        readonly createCaseFormFields: UnwrapRef<typeof import('../modules/testcase/case/config')['createCaseFormFields']>
+        readonly createCaseForm: UnwrapRef<typeof import('../modules/testcase/case/config/case-form-config')['createCaseForm']>
+        readonly createCaseFormFields: UnwrapRef<typeof import('../modules/testcase/case/config/case-form-config')['createCaseFormFields']>
         readonly createCaseStep: UnwrapRef<typeof import('../modules/testcase/shared/api')['createCaseStep']>
         readonly createChangeAnalysis: UnwrapRef<typeof import('../modules/analysis/shared/api')['createChangeAnalysis']>
         readonly createChangeAnalysisFilterFields: UnwrapRef<typeof import('../modules/analysis/change/config')['createChangeAnalysisFilterFields']>
         readonly createCrudApi: UnwrapRef<typeof import('../api/crud')['createCrudApi']>
         readonly createDataSetForm: UnwrapRef<typeof import('../modules/testcase/dataset/config')['createDataSetForm']>
         readonly createDebugSession: UnwrapRef<typeof import('../modules/task/execution/debug-api')['createDebugSession']>
-        readonly createDefect: UnwrapRef<typeof import('../modules/report/shared/api')['createDefect']>
+        readonly createDefect: UnwrapRef<typeof import('../modules/report/shared/api/defect-api')['createDefect']>
         readonly createDefectApi: UnwrapRef<typeof import('@/modules/report/shared/api')['createDefect']>
         readonly createDefectFormFields: UnwrapRef<typeof import('../modules/report/defect/config')['createDefectFormFields']>
         readonly createDictData: UnwrapRef<typeof import('../modules/system/dict/api/dict')['createDictData']>
@@ -1430,13 +1599,14 @@ declare module 'vue' {
         readonly createGitRepository: UnwrapRef<typeof import('../modules/system/git/api/gitRepository')['createGitRepository']>
         readonly createGitRepositoryForm: UnwrapRef<typeof import('../modules/system/git/config')['createGitRepositoryForm']>
         readonly createGitRepositoryFormFields: UnwrapRef<typeof import('../modules/system/git/config')['createGitRepositoryFormFields']>
-        readonly createImportCaseForm: UnwrapRef<typeof import('../modules/testcase/case/config')['createImportCaseForm']>
+        readonly createImportCaseForm: UnwrapRef<typeof import('../modules/testcase/case/config/case-form-config')['createImportCaseForm']>
         readonly createLinkForm: UnwrapRef<typeof import('../modules/testcase/link/config')['createLinkForm']>
         readonly createLinkFormFields: UnwrapRef<typeof import('../modules/testcase/link/config')['createLinkFormFields']>
         readonly createMarkFailureForm: UnwrapRef<typeof import('../modules/report/failed-case/config')['createMarkFailureForm']>
         readonly createPermission: UnwrapRef<typeof import('../modules/system/role/api/permission')['createPermission']>
         readonly createPinia: UnwrapRef<typeof import('pinia')['createPinia']>
         readonly createRegressionTask: UnwrapRef<typeof import('../modules/analysis/shared/api')['createRegressionTask']>
+        readonly createReportCenterActions: UnwrapRef<typeof import('../modules/report/components/reportCenterActions')['createReportCenterActions']>
         readonly createReportNoteForm: UnwrapRef<typeof import('../modules/report/overview/config')['createReportNoteForm']>
         readonly createReportSwitcherField: UnwrapRef<typeof import('../modules/report/overview/config')['createReportSwitcherField']>
         readonly createRiskAdjustForm: UnwrapRef<typeof import('../modules/analysis/change/config')['createRiskAdjustForm']>
@@ -1447,9 +1617,9 @@ declare module 'vue' {
         readonly createRouter: UnwrapRef<typeof import('vue-router')['createRouter']>
         readonly createScheduledForm: UnwrapRef<typeof import('../modules/task/scheduled/config')['createScheduledForm']>
         readonly createScheduledFormFields: UnwrapRef<typeof import('../modules/task/scheduled/config')['createScheduledFormFields']>
-        readonly createScopeRow: UnwrapRef<typeof import('../modules/testcase/case/config')['createScopeRow']>
+        readonly createScopeRow: UnwrapRef<typeof import('../modules/testcase/case/config/case-list-config')['createScopeRow']>
         readonly createTagForm: UnwrapRef<typeof import('../modules/testcase/tag/config')['createTagForm']>
-        readonly createTask: UnwrapRef<typeof import('../modules/task/shared/api')['createTask']>
+        readonly createTask: UnwrapRef<typeof import('../modules/task/shared/api/task-api')['createTask']>
         readonly createTaskForm: UnwrapRef<typeof import('../modules/task/execution/config')['createTaskForm']>
         readonly createTaskFormFields: UnwrapRef<typeof import('../modules/task/execution/config')['createTaskFormFields']>
         readonly createTestCase: UnwrapRef<typeof import('../modules/testcase/shared/api')['createTestCase']>
@@ -1469,32 +1639,33 @@ declare module 'vue' {
         readonly defineComponent: UnwrapRef<typeof import('vue')['defineComponent']>
         readonly defineStore: UnwrapRef<typeof import('pinia')['defineStore']>
         readonly deleteCaseStep: UnwrapRef<typeof import('../modules/testcase/shared/api')['deleteCaseStep']>
-        readonly deleteDefect: UnwrapRef<typeof import('../modules/report/shared/api')['deleteDefect']>
+        readonly deleteDefect: UnwrapRef<typeof import('../modules/report/shared/api/defect-api')['deleteDefect']>
         readonly deleteDefectApi: UnwrapRef<typeof import('@/modules/report/shared/api')['deleteDefect']>
         readonly deleteDictData: UnwrapRef<typeof import('../modules/system/dict/api/dict')['deleteDictData']>
         readonly deleteDictType: UnwrapRef<typeof import('../modules/system/dict/api/dict')['deleteDictType']>
         readonly deleteEnvVariable: UnwrapRef<typeof import('../modules/system/variable/api/envVariable')['deleteEnvVariable']>
         readonly deleteEnvironment: UnwrapRef<typeof import('../modules/system/environment/api/environment')['deleteEnvironment']>
-        readonly deleteExecNode: UnwrapRef<typeof import('../modules/task/shared/api')['deleteExecNode']>
+        readonly deleteExecNode: UnwrapRef<typeof import('../modules/task/shared/api/node-api')['deleteExecNode']>
         readonly deleteGitRepository: UnwrapRef<typeof import('../modules/system/git/api/gitRepository')['deleteGitRepository']>
         readonly deletePermission: UnwrapRef<typeof import('../modules/system/role/api/permission')['deletePermission']>
         readonly deleteRole: UnwrapRef<typeof import('../modules/system/role/api/role')['deleteRole']>
         readonly deleteTestCase: UnwrapRef<typeof import('../modules/testcase/shared/api')['deleteTestCase']>
-        readonly deleteTestTask: UnwrapRef<typeof import('../modules/task/shared/api')['deleteTestTask']>
+        readonly deleteTestTask: UnwrapRef<typeof import('../modules/task/shared/api/task-api')['deleteTestTask']>
         readonly deleteUser: UnwrapRef<typeof import('../modules/system/user/api/user')['deleteUser']>
         readonly describe: UnwrapRef<typeof import('vitest')['describe']>
-        readonly disableExecNode: UnwrapRef<typeof import('../modules/task/shared/api')['disableExecNode']>
-        readonly disableTestTask: UnwrapRef<typeof import('../modules/task/shared/api')['disableTestTask']>
+        readonly disableExecNode: UnwrapRef<typeof import('../modules/task/shared/api/node-api')['disableExecNode']>
+        readonly disableTestTask: UnwrapRef<typeof import('../modules/task/shared/api/task-api')['disableTestTask']>
         readonly displayCell: UnwrapRef<typeof import('../components/tableCells')['displayCell']>
+        readonly downloadAction: UnwrapRef<typeof import('../modules/report/shared/api/report-api')['downloadAction']>
         readonly downloadBlob: UnwrapRef<typeof import('../utils/download')['downloadBlob']>
-        readonly downloadReportExport: UnwrapRef<typeof import('../modules/report/shared/api')['downloadReportExport']>
+        readonly downloadReportExport: UnwrapRef<typeof import('../modules/report/shared/api/report-api')['downloadReportExport']>
         readonly downloadTestCaseImportTemplate: UnwrapRef<typeof import('../modules/testcase/shared/api')['downloadTestCaseImportTemplate']>
-        readonly downloadTrendExport: UnwrapRef<typeof import('../modules/report/shared/api')['downloadTrendExport']>
+        readonly downloadTrendExport: UnwrapRef<typeof import('../modules/report/shared/api/trend-api')['downloadTrendExport']>
         readonly effectScope: UnwrapRef<typeof import('vue')['effectScope']>
         readonly effectiveRiskLevel: UnwrapRef<typeof import('../modules/analysis/change/config')['effectiveRiskLevel']>
-        readonly enableExecNode: UnwrapRef<typeof import('../modules/task/shared/api')['enableExecNode']>
+        readonly enableExecNode: UnwrapRef<typeof import('../modules/task/shared/api/node-api')['enableExecNode']>
         readonly enableStatusMeta: UnwrapRef<typeof import('../utils/status')['enableStatusMeta']>
-        readonly enableTestTask: UnwrapRef<typeof import('../modules/task/shared/api')['enableTestTask']>
+        readonly enableTestTask: UnwrapRef<typeof import('../modules/task/shared/api/task-api')['enableTestTask']>
         readonly execNodeBadgeStatus: UnwrapRef<typeof import('../utils/status')['execNodeBadgeStatus']>
         readonly execNodeStatusMeta: UnwrapRef<typeof import('../modules/task/node/config')['execNodeStatusMeta']>
         readonly expect: UnwrapRef<typeof import('vitest')['expect']>
@@ -1525,7 +1696,7 @@ declare module 'vue' {
         readonly getAuditLogs: UnwrapRef<typeof import('../modules/system/audit/api/auditLog')['getAuditLogs']>
         readonly getChangeAnalysis: UnwrapRef<typeof import('../modules/analysis/shared/api')['getChangeAnalysis']>
         readonly getChangeAnalysisStatistics: UnwrapRef<typeof import('../modules/analysis/shared/api')['getChangeAnalysisStatistics']>
-        readonly getChangeQuality: UnwrapRef<typeof import('../modules/report/shared/api')['getChangeQuality']>
+        readonly getChangeQuality: UnwrapRef<typeof import('../modules/report/shared/api/analysis-api')['getChangeQuality']>
         readonly getCurrentInstance: UnwrapRef<typeof import('vue')['getCurrentInstance']>
         readonly getCurrentScope: UnwrapRef<typeof import('vue')['getCurrentScope']>
         readonly getCurrentUser: UnwrapRef<typeof import('../utils/token')['getCurrentUser']>
@@ -1533,29 +1704,30 @@ declare module 'vue' {
         readonly getDebugSession: UnwrapRef<typeof import('../modules/task/execution/debug-api')['getDebugSession']>
         readonly getDictType: UnwrapRef<typeof import('../modules/system/dict/api/dict')['getDictType']>
         readonly getEnvironment: UnwrapRef<typeof import('../modules/system/environment/api/environment')['getEnvironment']>
-        readonly getExecNodeOverview: UnwrapRef<typeof import('../modules/task/shared/api')['getExecNodeOverview']>
+        readonly getExecNodeOverview: UnwrapRef<typeof import('../modules/task/shared/api/node-api')['getExecNodeOverview']>
         readonly getGitRepository: UnwrapRef<typeof import('../modules/system/git/api/gitRepository')['getGitRepository']>
         readonly getImpactGraph: UnwrapRef<typeof import('../modules/analysis/shared/api')['getImpactGraph']>
-        readonly getLinkAnalysis: UnwrapRef<typeof import('../modules/report/shared/api')['getLinkAnalysis']>
+        readonly getLinkAnalysis: UnwrapRef<typeof import('../modules/report/shared/api/analysis-api')['getLinkAnalysis']>
         readonly getMyPermissions: UnwrapRef<typeof import('../modules/auth/api')['getMyPermissions']>
         readonly getPermission: UnwrapRef<typeof import('../modules/system/role/api/permission')['getPermission']>
         readonly getPermissionTree: UnwrapRef<typeof import('../modules/system/role/api/permission')['getPermissionTree']>
-        readonly getReport: UnwrapRef<typeof import('../modules/report/shared/api')['getReport']>
+        readonly getReport: UnwrapRef<typeof import('../modules/report/shared/api/report-api')['getReport']>
         readonly getRole: UnwrapRef<typeof import('../modules/system/role/api/role')['getRole']>
-        readonly getScalingConfig: UnwrapRef<typeof import('../modules/task/shared/api')['getScalingConfig']>
-        readonly getTaskDetail: UnwrapRef<typeof import('../modules/task/shared/api')['getTaskDetail']>
-        readonly getTaskOverview: UnwrapRef<typeof import('../modules/task/shared/api')['getTaskOverview']>
+        readonly getScalingConfig: UnwrapRef<typeof import('../modules/task/shared/api/node-api')['getScalingConfig']>
+        readonly getTaskDetail: UnwrapRef<typeof import('../modules/task/shared/api/task-api')['getTaskDetail']>
+        readonly getTaskOverview: UnwrapRef<typeof import('../modules/task/shared/api/task-api')['getTaskOverview']>
         readonly getTestCase: UnwrapRef<typeof import('../modules/testcase/shared/api')['getTestCase']>
         readonly getUser: UnwrapRef<typeof import('../modules/system/user/api/user')['getUser']>
         readonly h: UnwrapRef<typeof import('vue')['h']>
         readonly handlingStatusParam: UnwrapRef<typeof import('../modules/analysis/shared/config')['handlingStatusParam']>
-        readonly healthColor: UnwrapRef<typeof import('../modules/testcase/case/config')['healthColor']>
-        readonly healthStatus: UnwrapRef<typeof import('../modules/testcase/case/config')['healthStatus']>
-        readonly heartbeatExecNode: UnwrapRef<typeof import('../modules/task/shared/api')['heartbeatExecNode']>
+        readonly healthColor: UnwrapRef<typeof import('../modules/testcase/case/config/case-list-config')['healthColor']>
+        readonly healthStatus: UnwrapRef<typeof import('../modules/testcase/case/config/case-list-config')['healthStatus']>
+        readonly heartbeatExecNode: UnwrapRef<typeof import('../modules/task/shared/api/node-api')['heartbeatExecNode']>
         readonly http: UnwrapRef<typeof import('../api/request')['http']>
         readonly importCases: UnwrapRef<typeof import('../modules/testcase/shared/api')['importCases']>
         readonly importRowStatusMeta: UnwrapRef<typeof import('../modules/testcase/case/importCase')['importRowStatusMeta']>
         readonly inject: UnwrapRef<typeof import('vue')['inject']>
+        readonly isFieldVisible: UnwrapRef<typeof import('../components/schema/fieldVisibility')['isFieldVisible']>
         readonly isProxy: UnwrapRef<typeof import('vue')['isProxy']>
         readonly isReactive: UnwrapRef<typeof import('vue')['isReactive']>
         readonly isReadonly: UnwrapRef<typeof import('vue')['isReadonly']>
@@ -1567,18 +1739,19 @@ declare module 'vue' {
         readonly listCaseSteps: UnwrapRef<typeof import('../modules/testcase/shared/api')['listCaseSteps']>
         readonly listCaseVersions: UnwrapRef<typeof import('../modules/testcase/shared/api')['listCaseVersions']>
         readonly listDictData: UnwrapRef<typeof import('../modules/system/dict/api/dict')['listDictData']>
-        readonly listExecNodes: UnwrapRef<typeof import('../modules/task/shared/api')['listExecNodes']>
-        readonly listExecutionLogs: UnwrapRef<typeof import('../modules/task/shared/api')['listExecutionLogs']>
-        readonly listExecutionSteps: UnwrapRef<typeof import('../modules/task/shared/api')['listExecutionSteps']>
-        readonly listFailedCases: UnwrapRef<typeof import('../modules/report/shared/api')['listFailedCases']>
-        readonly listQualityTrend: UnwrapRef<typeof import('../modules/report/shared/api')['listQualityTrend']>
-        readonly listQualityTrendPoints: UnwrapRef<typeof import('../modules/report/shared/api')['listQualityTrendPoints']>
+        readonly listExecNodes: UnwrapRef<typeof import('../modules/task/shared/api/node-api')['listExecNodes']>
+        readonly listExecutionLogs: UnwrapRef<typeof import('../modules/task/shared/api/execution-api')['listExecutionLogs']>
+        readonly listExecutionSteps: UnwrapRef<typeof import('../modules/task/shared/api/execution-api')['listExecutionSteps']>
+        readonly listFailedCases: UnwrapRef<typeof import('../modules/report/shared/api/analysis-api')['listFailedCases']>
+        readonly listQualityTrend: UnwrapRef<typeof import('../modules/report/shared/api/trend-api')['listQualityTrend']>
+        readonly listQualityTrendPoints: UnwrapRef<typeof import('../modules/report/shared/api/trend-api')['listQualityTrendPoints']>
         readonly listRepositoryBranches: UnwrapRef<typeof import('../modules/analysis/shared/api')['listRepositoryBranches']>
         readonly listRepositoryBranchesCached: UnwrapRef<typeof import('../modules/system/git/api/gitRepository')['listRepositoryBranchesCached']>
         readonly listRoles: UnwrapRef<typeof import('../modules/system/role/api/role')['listRoles']>
         readonly listRunToolCalls: UnwrapRef<typeof import('../modules/agent/api')['listRunToolCalls']>
         readonly listSessionMessages: UnwrapRef<typeof import('../modules/agent/api')['listSessionMessages']>
-        readonly listTaskExecutions: UnwrapRef<typeof import('../modules/task/shared/api')['listTaskExecutions']>
+        readonly listTaskExecutions: UnwrapRef<typeof import('../modules/task/shared/api/execution-api')['listTaskExecutions']>
+        readonly loadRefList: UnwrapRef<typeof import('../composables/list/loadRefList')['loadRefList']>
         readonly login: UnwrapRef<typeof import('../modules/auth/api')['login']>
         readonly loginApi: UnwrapRef<typeof import('@/modules/auth/api')['login']>
         readonly logout: UnwrapRef<typeof import('../modules/auth/api')['logout']>
@@ -1589,7 +1762,7 @@ declare module 'vue' {
         readonly mapState: UnwrapRef<typeof import('pinia')['mapState']>
         readonly mapStores: UnwrapRef<typeof import('pinia')['mapStores']>
         readonly mapWritableState: UnwrapRef<typeof import('pinia')['mapWritableState']>
-        readonly markFailedCase: UnwrapRef<typeof import('../modules/report/shared/api')['markFailedCase']>
+        readonly markFailedCase: UnwrapRef<typeof import('../modules/report/shared/api/analysis-api')['markFailedCase']>
         readonly markFailedCaseApi: UnwrapRef<typeof import('@/modules/report/shared/api')['markFailedCase']>
         readonly markRaw: UnwrapRef<typeof import('vue')['markRaw']>
         readonly maskSecret: UnwrapRef<typeof import('../utils/format')['maskSecret']>
@@ -1624,7 +1797,7 @@ declare module 'vue' {
         readonly pageAffectedCases: UnwrapRef<typeof import('../modules/analysis/shared/api')['pageAffectedCases']>
         readonly pageChangeAnalyses: UnwrapRef<typeof import('../modules/analysis/shared/api')['pageChangeAnalyses']>
         readonly pageConversations: UnwrapRef<typeof import('../modules/agent/api')['pageConversations']>
-        readonly pageDefects: UnwrapRef<typeof import('../modules/report/shared/api')['pageDefects']>
+        readonly pageDefects: UnwrapRef<typeof import('../modules/report/shared/api/defect-api')['pageDefects']>
         readonly pageDefectsApi: UnwrapRef<typeof import('@/modules/report/shared/api')['pageDefects']>
         readonly pageDictTypes: UnwrapRef<typeof import('../modules/system/dict/api/dict')['pageDictTypes']>
         readonly pageElementApi: UnwrapRef<typeof import('../modules/testcase/shared/api')['pageElementApi']>
@@ -1632,39 +1805,39 @@ declare module 'vue' {
         readonly pageEnvironments: UnwrapRef<typeof import('../modules/system/environment/api/environment')['pageEnvironments']>
         readonly pageGitRepositories: UnwrapRef<typeof import('../modules/system/git/api/gitRepository')['pageGitRepositories']>
         readonly pageMemories: UnwrapRef<typeof import('../modules/agent/api')['pageMemories']>
-        readonly pageReports: UnwrapRef<typeof import('../modules/report/shared/api')['pageReports']>
+        readonly pageReports: UnwrapRef<typeof import('../modules/report/shared/api/report-api')['pageReports']>
         readonly pageRiskAssessments: UnwrapRef<typeof import('../modules/analysis/shared/api')['pageRiskAssessments']>
-        readonly pageTasks: UnwrapRef<typeof import('../modules/task/shared/api')['pageTasks']>
+        readonly pageTasks: UnwrapRef<typeof import('../modules/task/shared/api/task-api')['pageTasks']>
         readonly pageTestCases: UnwrapRef<typeof import('../modules/testcase/shared/api')['pageTestCases']>
         readonly pageUsers: UnwrapRef<typeof import('../modules/system/user/api/user')['pageUsers']>
         readonly passRateColor: UnwrapRef<typeof import('../utils/status')['passRateColor']>
         readonly passRateLevel: UnwrapRef<typeof import('../utils/status')['passRateLevel']>
-        readonly pauseTestTask: UnwrapRef<typeof import('../modules/task/shared/api')['pauseTestTask']>
+        readonly pauseTestTask: UnwrapRef<typeof import('../modules/task/shared/api/task-api')['pauseTestTask']>
         readonly percentOf: UnwrapRef<typeof import('../utils/format')['percentOf']>
         readonly planStepChanges: UnwrapRef<typeof import('../modules/testcase/case/steps')['planStepChanges']>
         readonly previewImportCases: UnwrapRef<typeof import('../modules/testcase/shared/api')['previewImportCases']>
         readonly progressStatus: UnwrapRef<typeof import('../modules/task/execution/config')['progressStatus']>
         readonly provide: UnwrapRef<typeof import('vue')['provide']>
-        readonly publishReport: UnwrapRef<typeof import('../modules/report/shared/api')['publishReport']>
+        readonly publishReport: UnwrapRef<typeof import('../modules/report/shared/api/report-api')['publishReport']>
         readonly reactive: UnwrapRef<typeof import('vue')['reactive']>
         readonly readonly: UnwrapRef<typeof import('vue')['readonly']>
         readonly rebuildBusinessLink: UnwrapRef<typeof import('../modules/testcase/shared/api')['rebuildBusinessLink']>
         readonly ref: UnwrapRef<typeof import('vue')['ref']>
-        readonly registerExecNode: UnwrapRef<typeof import('../modules/task/shared/api')['registerExecNode']>
+        readonly registerExecNode: UnwrapRef<typeof import('../modules/task/shared/api/node-api')['registerExecNode']>
         readonly relativeTime: UnwrapRef<typeof import('dayjs/plugin/relativeTime')['default']>
         readonly removeManualScope: UnwrapRef<typeof import('../modules/analysis/shared/api')['removeManualScope']>
-        readonly reopenDefect: UnwrapRef<typeof import('../modules/report/shared/api')['reopenDefect']>
+        readonly reopenDefect: UnwrapRef<typeof import('../modules/report/shared/api/defect-api')['reopenDefect']>
         readonly reopenDefectApi: UnwrapRef<typeof import('@/modules/report/shared/api')['reopenDefect']>
         readonly reorderCaseSteps: UnwrapRef<typeof import('../modules/testcase/shared/api')['reorderCaseSteps']>
         readonly request: UnwrapRef<typeof import('../api/request')['request']>
-        readonly rerunFailedCases: UnwrapRef<typeof import('../modules/task/shared/api')['rerunFailedCases']>
-        readonly rerunTestTask: UnwrapRef<typeof import('../modules/task/shared/api')['rerunTestTask']>
+        readonly rerunFailedCases: UnwrapRef<typeof import('../modules/task/shared/api/task-api')['rerunFailedCases']>
+        readonly rerunTestTask: UnwrapRef<typeof import('../modules/task/shared/api/task-api')['rerunTestTask']>
         readonly resetPassword: UnwrapRef<typeof import('../modules/system/user/api/user')['resetPassword']>
         readonly resetScopeSelection: UnwrapRef<typeof import('../modules/analysis/shared/api')['resetScopeSelection']>
         readonly resolveComponent: UnwrapRef<typeof import('vue')['resolveComponent']>
-        readonly resolveDefect: UnwrapRef<typeof import('../modules/report/shared/api')['resolveDefect']>
+        readonly resolveDefect: UnwrapRef<typeof import('../modules/report/shared/api/defect-api')['resolveDefect']>
         readonly resolveDefectApi: UnwrapRef<typeof import('@/modules/report/shared/api')['resolveDefect']>
-        readonly resumeTestTask: UnwrapRef<typeof import('../modules/task/shared/api')['resumeTestTask']>
+        readonly resumeTestTask: UnwrapRef<typeof import('../modules/task/shared/api/task-api')['resumeTestTask']>
         readonly riskLevelParam: UnwrapRef<typeof import('../modules/analysis/shared/config')['riskLevelParam']>
         readonly riskLevelTriple: UnwrapRef<typeof import('../modules/analysis/shared/config')['riskLevelTriple']>
         readonly roleColor: UnwrapRef<typeof import('../modules/agent/conversation/config')['roleColor']>
@@ -1693,6 +1866,7 @@ declare module 'vue' {
         readonly systemResource: UnwrapRef<typeof import('../modules/system/shared/action')['systemResource']>
         readonly tagCell: UnwrapRef<typeof import('../components/tableCells')['tagCell']>
         readonly tagsCell: UnwrapRef<typeof import('../components/tableCells')['tagsCell']>
+        readonly taskLogLevelMeta: UnwrapRef<typeof import('../modules/task/execution/config')['taskLogLevelMeta']>
         readonly test: UnwrapRef<typeof import('vitest')['test']>
         readonly testDataSetApi: UnwrapRef<typeof import('../modules/testcase/shared/api')['testDataSetApi']>
         readonly textCell: UnwrapRef<typeof import('../components/tableCells')['textCell']>
@@ -1705,9 +1879,10 @@ declare module 'vue' {
         readonly toScheduledEditForm: UnwrapRef<typeof import('../modules/task/scheduled/config')['toScheduledEditForm']>
         readonly toTaskEditForm: UnwrapRef<typeof import('../modules/task/execution/config')['toTaskEditForm']>
         readonly toValue: UnwrapRef<typeof import('vue')['toValue']>
+        readonly toolCallColor: UnwrapRef<typeof import('../modules/agent/conversation/config')['toolCallColor']>
         readonly triggerRef: UnwrapRef<typeof import('vue')['triggerRef']>
         readonly triggerSourceParam: UnwrapRef<typeof import('../modules/analysis/change/config')['triggerSourceParam']>
-        readonly triggerTask: UnwrapRef<typeof import('../modules/task/shared/api')['triggerTask']>
+        readonly triggerTask: UnwrapRef<typeof import('../modules/task/shared/api/task-api')['triggerTask']>
         readonly truncateText: UnwrapRef<typeof import('../utils/format')['truncateText']>
         readonly truncateValue: UnwrapRef<typeof import('../modules/agent/memory/config')['truncateValue']>
         readonly unbindCaseDataSet: UnwrapRef<typeof import('../modules/testcase/shared/api')['unbindCaseDataSet']>
@@ -1715,22 +1890,24 @@ declare module 'vue' {
         readonly unbindCaseTag: UnwrapRef<typeof import('../modules/testcase/shared/api')['unbindCaseTag']>
         readonly unref: UnwrapRef<typeof import('vue')['unref']>
         readonly updateCaseStep: UnwrapRef<typeof import('../modules/testcase/shared/api')['updateCaseStep']>
-        readonly updateDefect: UnwrapRef<typeof import('../modules/report/shared/api')['updateDefect']>
+        readonly updateDefect: UnwrapRef<typeof import('../modules/report/shared/api/defect-api')['updateDefect']>
         readonly updateDefectApi: UnwrapRef<typeof import('@/modules/report/shared/api')['updateDefect']>
         readonly updateDictType: UnwrapRef<typeof import('../modules/system/dict/api/dict')['updateDictType']>
         readonly updateEnvVariable: UnwrapRef<typeof import('../modules/system/variable/api/envVariable')['updateEnvVariable']>
         readonly updateEnvironment: UnwrapRef<typeof import('../modules/system/environment/api/environment')['updateEnvironment']>
-        readonly updateExecNode: UnwrapRef<typeof import('../modules/task/shared/api')['updateExecNode']>
+        readonly updateExecNode: UnwrapRef<typeof import('../modules/task/shared/api/node-api')['updateExecNode']>
         readonly updateGitRepository: UnwrapRef<typeof import('../modules/system/git/api/gitRepository')['updateGitRepository']>
         readonly updatePermission: UnwrapRef<typeof import('../modules/system/role/api/permission')['updatePermission']>
-        readonly updateReportConclusion: UnwrapRef<typeof import('../modules/report/shared/api')['updateReportConclusion']>
+        readonly updateReportConclusion: UnwrapRef<typeof import('../modules/report/shared/api/report-api')['updateReportConclusion']>
         readonly updateRole: UnwrapRef<typeof import('../modules/system/role/api/role')['updateRole']>
-        readonly updateScalingConfig: UnwrapRef<typeof import('../modules/task/shared/api')['updateScalingConfig']>
+        readonly updateScalingConfig: UnwrapRef<typeof import('../modules/task/shared/api/node-api')['updateScalingConfig']>
         readonly updateScopeSelection: UnwrapRef<typeof import('../modules/analysis/shared/api')['updateScopeSelection']>
         readonly updateTestCase: UnwrapRef<typeof import('../modules/testcase/shared/api')['updateTestCase']>
-        readonly updateTestTask: UnwrapRef<typeof import('../modules/task/shared/api')['updateTestTask']>
+        readonly updateTestTask: UnwrapRef<typeof import('../modules/task/shared/api/task-api')['updateTestTask']>
         readonly updateUser: UnwrapRef<typeof import('../modules/system/user/api/user')['updateUser']>
         readonly useAffectedCases: UnwrapRef<typeof import('../modules/analysis/affected-case/useAffectedCases')['useAffectedCases']>
+        readonly useAnalysisDetail: UnwrapRef<typeof import('../modules/analysis/change/composables/useAnalysisDetail')['useAnalysisDetail']>
+        readonly useAnalysisScope: UnwrapRef<typeof import('../modules/analysis/change/components/scope/useAnalysisScope')['useAnalysisScope']>
         readonly useAppStore: UnwrapRef<typeof import('../stores/app')['useAppStore']>
         readonly useAttrs: UnwrapRef<typeof import('vue')['useAttrs']>
         readonly useAuthStore: UnwrapRef<typeof import('../modules/auth/stores/auth')['useAuthStore']>
@@ -1743,12 +1920,16 @@ declare module 'vue' {
         readonly useCssModule: UnwrapRef<typeof import('vue')['useCssModule']>
         readonly useCssVars: UnwrapRef<typeof import('vue')['useCssVars']>
         readonly useDatasetTab: UnwrapRef<typeof import('../modules/testcase/case/composables/tabs/useDatasetTab')['useDatasetTab']>
+        readonly useDebugSession: UnwrapRef<typeof import('../modules/task/execution/components/debug-session/useDebugSession')['useDebugSession']>
+        readonly useDefectWorkflow: UnwrapRef<typeof import('../modules/report/shared/composables/useDefectWorkflow')['useDefectWorkflow']>
         readonly useDictData: UnwrapRef<typeof import('../modules/system/dict/useDictData')['useDictData']>
         readonly useDictManagement: UnwrapRef<typeof import('../modules/system/dict/useDictManagement')['useDictManagement']>
         readonly useDictTypes: UnwrapRef<typeof import('../modules/system/dict/useDictTypes')['useDictTypes']>
         readonly useElementTab: UnwrapRef<typeof import('../modules/testcase/case/composables/tabs/useElementTab')['useElementTab']>
         readonly useEnvVariables: UnwrapRef<typeof import('../modules/system/variable/useEnvVariables')['useEnvVariables']>
         readonly useEnvironmentManagement: UnwrapRef<typeof import('../modules/system/environment/useEnvironmentManagement')['useEnvironmentManagement']>
+        readonly useExecNodes: UnwrapRef<typeof import('../modules/task/execution/composables/useExecNodes')['useExecNodes']>
+        readonly useFailedCaseMark: UnwrapRef<typeof import('../modules/report/shared/composables/useFailedCaseMark')['useFailedCaseMark']>
         readonly useFormModal: UnwrapRef<typeof import('../composables/useFormModal')['useFormModal']>
         readonly useGitRepository: UnwrapRef<typeof import('../modules/system/git/useGitRepository')['useGitRepository']>
         readonly useId: UnwrapRef<typeof import('vue')['useId']>
@@ -1756,15 +1937,27 @@ declare module 'vue' {
         readonly useLinkTab: UnwrapRef<typeof import('../modules/testcase/case/composables/tabs/useLinkTab')['useLinkTab']>
         readonly useMemoryList: UnwrapRef<typeof import('../modules/agent/memory/useMemoryList')['useMemoryList']>
         readonly useModel: UnwrapRef<typeof import('vue')['useModel']>
-        readonly usePagedList: UnwrapRef<typeof import('../composables/usePagedList')['usePagedList']>
-        readonly usePagedListQuery: UnwrapRef<typeof import('../composables/usePagedList')['usePagedListQuery']>
+        readonly usePagedList: UnwrapRef<typeof import('../composables/list/usePagedList')['usePagedList']>
+        readonly usePagedListQuery: UnwrapRef<typeof import('../composables/list/usePagedList')['usePagedListQuery']>
+        readonly useQualityTrend: UnwrapRef<typeof import('../modules/report/shared/composables/useQualityTrend')['useQualityTrend']>
+        readonly useRegressionTask: UnwrapRef<typeof import('../modules/analysis/change/composables/useRegressionTask')['useRegressionTask']>
         readonly useReportCenter: UnwrapRef<typeof import('../modules/report/shared/useReportCenter')['useReportCenter']>
+        readonly useReportOverview: UnwrapRef<typeof import('../modules/report/shared/composables/useReportOverview')['useReportOverview']>
+        readonly useRiskAdjust: UnwrapRef<typeof import('../modules/analysis/change/composables/useRiskAdjust')['useRiskAdjust']>
         readonly useRiskAssessment: UnwrapRef<typeof import('../modules/analysis/risk/useRiskAssessment')['useRiskAssessment']>
+        readonly useRiskAssessmentFilter: UnwrapRef<typeof import('../modules/analysis/risk/useRiskAssessment')['useRiskAssessmentFilter']>
+        readonly useRolePermission: UnwrapRef<typeof import('../modules/system/role/composables/useRolePermission')['useRolePermission']>
         readonly useRoute: UnwrapRef<typeof import('vue-router')['useRoute']>
         readonly useRouter: UnwrapRef<typeof import('vue-router')['useRouter']>
+        readonly useScheduledTasks: UnwrapRef<typeof import('../modules/task/scheduled/composables/useScheduledTasks')['useScheduledTasks']>
         readonly useSlots: UnwrapRef<typeof import('vue')['useSlots']>
         readonly useTagTab: UnwrapRef<typeof import('../modules/testcase/case/composables/tabs/useTagTab')['useTagTab']>
         readonly useTaskCenter: UnwrapRef<typeof import('../modules/task/execution/useTaskCenter')['useTaskCenter']>
+        readonly useTaskDebug: UnwrapRef<typeof import('../modules/task/execution/composables/useTaskDebug')['useTaskDebug']>
+        readonly useTaskExecutions: UnwrapRef<typeof import('../modules/task/execution/composables/useTaskExecutions')['useTaskExecutions']>
+        readonly useTaskForm: UnwrapRef<typeof import('../modules/task/execution/composables/task/useTaskForm')['useTaskForm']>
+        readonly useTaskList: UnwrapRef<typeof import('../modules/task/execution/composables/task/useTaskList')['useTaskList']>
+        readonly useTaskLog: UnwrapRef<typeof import('../modules/task/execution/composables/useTaskLog')['useTaskLog']>
         readonly useTemplateRef: UnwrapRef<typeof import('vue')['useTemplateRef']>
         readonly useTestCaseView: UnwrapRef<typeof import('../modules/testcase/case/composables/useTestCaseView')['useTestCaseView']>
         readonly useUserManagement: UnwrapRef<typeof import('../modules/system/user/useUserManagement')['useUserManagement']>

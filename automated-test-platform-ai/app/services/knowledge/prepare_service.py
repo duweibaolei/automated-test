@@ -5,13 +5,18 @@
 @Author ByDWL
 """
 
-from app.core.constants.knowledge import DEFAULT_KNOWLEDGE_MAX_CHUNKS
+from app.core.constants.knowledge import (
+    DEFAULT_KNOWLEDGE_CHUNK_MAX_CHARS,
+    DEFAULT_KNOWLEDGE_CHUNK_OVERLAP,
+    DEFAULT_KNOWLEDGE_MAX_CHUNKS,
+)
 from app.core.digest import sha256_text
 from app.models.knowledge.result import KnowledgeChunk, KnowledgePrepareResult
-from app.services.knowledge.chunking import DEFAULT_MAX_CHARS, DEFAULT_OVERLAP, split_into_chunks
+from app.services.knowledge.chunking import split_into_chunks
 from app.services.knowledge.exceptions import KnowledgeEmbeddingError, KnowledgeRequestError
-from app.services.knowledge.ports import EmbeddingPort
-from app.services.knowledge.vector_math import encode_embedding
+from app.vector.encoding import encode_embedding
+from app.vector.errors import VectorEmbeddingError
+from app.vector.ports import EmbeddingPort
 
 
 class KnowledgePrepareService:
@@ -22,8 +27,8 @@ class KnowledgePrepareService:
     def __init__(
         self,
         embedding: EmbeddingPort,
-        max_chars: int = DEFAULT_MAX_CHARS,
-        overlap: int = DEFAULT_OVERLAP,
+        max_chars: int = DEFAULT_KNOWLEDGE_CHUNK_MAX_CHARS,
+        overlap: int = DEFAULT_KNOWLEDGE_CHUNK_OVERLAP,
         max_chunks: int = DEFAULT_KNOWLEDGE_MAX_CHUNKS,
     ) -> None:
         """
@@ -61,15 +66,9 @@ class KnowledgePrepareService:
         if not pieces:
             raise KnowledgeRequestError("文档正文为空")
         if len(pieces) > self._max_chunks:
-            raise KnowledgeRequestError(
-                f"切片数量 {len(pieces)} 超过上限 {self._max_chunks}，请拆分文档后分批入库"
-            )
+            raise KnowledgeRequestError(f"切片数量 {len(pieces)} 超过上限 {self._max_chunks}，请拆分文档后分批入库")
 
-        vectors = await self._embedding.embed(pieces)
-        if len(vectors) != len(pieces):
-            raise KnowledgeEmbeddingError(f"向量条数 {len(vectors)} 与切片数 {len(pieces)} 不一致")
-
-        dim = self._embedding.dim
+        vectors, dim = await self._embed_pieces(pieces)
         chunks: list[KnowledgeChunk] = []
         for index, (piece, vector) in enumerate(zip(pieces, vectors, strict=True)):
             if len(vector) != dim:
@@ -91,3 +90,26 @@ class KnowledgePrepareService:
             dim=dim,
             chunks=chunks,
         )
+
+    async def _embed_pieces(self, pieces: list[str]) -> tuple[list[list[float]], int]:
+        """
+        向量化切片并校验条数
+
+        参数：
+            pieces: 切片文本列表
+
+        返回：
+            tuple[list[list[float]], int]: 向量列表与配置维度
+
+        异常：
+            KnowledgeEmbeddingError: 向量化失败或条数不符
+        """
+        try:
+            vectors = await self._embedding.embed(pieces)
+        except KnowledgeEmbeddingError:
+            raise
+        except VectorEmbeddingError as exc:
+            raise KnowledgeEmbeddingError(exc.message) from exc
+        if len(vectors) != len(pieces):
+            raise KnowledgeEmbeddingError(f"向量条数 {len(vectors)} 与切片数 {len(pieces)} 不一致")
+        return vectors, self._embedding.dim

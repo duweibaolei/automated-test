@@ -22,10 +22,10 @@
  * @param payload 凭证参数
  * @return 0 成功，负数表示交给下一个回调
  */
-int diff_credentials_cb(git_credential **out, const char *url,
-                        const char *username_from_url,
-                        unsigned int allowed_types, void *payload) {
-  DiffCredential *credential = (DiffCredential *)payload;
+int git_credentials_cb(git_credential **out, const char *url,
+                       const char *username_from_url,
+                       unsigned int allowed_types, void *payload) {
+  GitCredential *credential = (GitCredential *)payload;
   const char *username;
   char user_buffer[ATP_BUFFER_SIZE_FRAGMENT];
   const char *separator;
@@ -67,4 +67,7 @@ int diff_credentials_cb(git_credential **out, const char *url,
   return GIT_PASSTHROUGH;
 }
 
+#else
+/** 未启用 libgit2 时占位，避免空翻译单元告警 */
+typedef int git_credentials_not_built;
 #endif /* ATP_HAVE_LIBGIT2 */

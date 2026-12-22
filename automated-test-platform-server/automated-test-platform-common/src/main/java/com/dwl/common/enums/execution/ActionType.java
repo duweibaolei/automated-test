@@ -127,7 +127,12 @@ public enum ActionType implements CodedEnum {
     /**
      * 执行脚本
      */
-    EXECUTE_SCRIPT("executeScript", "执行脚本");
+    EXECUTE_SCRIPT("executeScript", "执行脚本"),
+    // 认证动作
+    /**
+     * 登录获取令牌
+     */
+    LOGIN("login", "登录获取令牌");
     /**
      * 动作编码
      */

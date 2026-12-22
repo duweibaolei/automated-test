@@ -110,6 +110,10 @@ public final class CodeAnalysisConstant {
      */
     public static final String RISK_FACTOR_DESC_AFFECTED_CASE_SUFFIX = " 条用例";
     /**
+     * 引擎变更文件依据前缀，依据文本中紧跟源码路径
+     */
+    public static final String ENGINE_EVIDENCE_CHANGED_FILE_PREFIX = "变更文件：";
+    /**
      * 影响关系图文件节点类型
      */
     public static final String IMPACT_GRAPH_NODE_TYPE_FILE = "file";

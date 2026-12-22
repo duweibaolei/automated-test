@@ -4,6 +4,7 @@
 @Author ByDWL
 """
 
+from app.clients.embedding import EmbeddingClient
 from app.core.config import Settings
 from app.core.dependency_state import (
     EMBEDDING_DEPENDENCY,
@@ -12,7 +13,6 @@ from app.core.dependency_state import (
 )
 from app.models.enums.service_status import ServiceStatus
 from app.services.health.service import HealthService
-from app.services.knowledge.embedding_client import EmbeddingClient
 
 
 def _settings(**overrides: object) -> Settings:

@@ -42,7 +42,6 @@ static const char HEALTH_REASON_TEMP_DIR[] = "临时目录不可写，仓库克�
 static int health_temp_dir_writable(void) {
     char base[ATP_BUFFER_SIZE_SMALL];
     char probe[ATP_BUFFER_SIZE_LARGE];
-    FILE* file;
     int written;
     long process_id;
 
@@ -72,12 +71,28 @@ static int health_temp_dir_writable(void) {
     if (written < 0 || (size_t)written >= sizeof(probe)) {
         return 0;
     }
-    file = fopen(probe, "wb");
-    if (file == NULL) {
-        return 0;
+#if defined(_WIN32)
+    {
+        HANDLE handle = CreateFileA(probe, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS,
+                                    FILE_ATTRIBUTE_NORMAL, NULL);
+
+        if (handle == INVALID_HANDLE_VALUE) {
+            return 0;
+        }
+        CloseHandle(handle);
     }
-    fclose(file);
-    remove(probe);
+    (void)DeleteFileA(probe);
+#else
+    {
+        FILE* file = fopen(probe, "wb");
+
+        if (file == NULL) {
+            return 0;
+        }
+        fclose(file);
+    }
+    (void)remove(probe);
+#endif
     return 1;
 }
 
@@ -96,13 +111,12 @@ HealthResult engine_health_check(void) {
 #if !defined(ATP_HAVE_LIBGIT2)
     result.healthy = 0;
     result.reason = HEALTH_REASON_NO_LIBGIT2;
-    return result;
-#endif
-
+#else
     if (!health_temp_dir_writable()) {
         result.healthy = 0;
         result.reason = HEALTH_REASON_TEMP_DIR;
     }
+#endif
 
     return result;
 }

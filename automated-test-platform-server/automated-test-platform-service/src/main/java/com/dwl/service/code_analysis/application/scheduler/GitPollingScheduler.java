@@ -1,9 +1,9 @@
 package com.dwl.service.code_analysis.application.scheduler;
 
 import com.dwl.model.domain.code_analysis.aggregate.GitCommit;
+import com.dwl.model.domain.code_analysis.port.GitRepositoryInfo;
+import com.dwl.model.domain.code_analysis.port.GitRepositoryInfoPort;
 import com.dwl.model.domain.code_analysis.repository.GitCommitRepository;
-import com.dwl.model.domain.system.aggregate.GitRepository;
-import com.dwl.model.domain.system.repository.GitRepositoryRepository;
 import com.dwl.service.code_analysis.application.dto.GitWebhookDTO;
 import com.dwl.service.code_analysis.application.handler.webhook.GitWebhookCommandHandler;
 import com.dwl.service.code_analysis.application.support.GitRemoteClient;
@@ -36,7 +36,7 @@ import java.util.Optional;
 public class GitPollingScheduler {
 
     private final GitPollingProperties properties;
-    private final GitRepositoryRepository gitRepositoryRepository;
+    private final GitRepositoryInfoPort gitRepositoryInfoPort;
     private final GitCommitRepository gitCommitRepository;
     private final GitWebhookCommandHandler gitWebhookCommandHandler;
 
@@ -49,16 +49,16 @@ public class GitPollingScheduler {
      * 构造函数
      *
      * @param properties               轮询配置
-     * @param gitRepositoryRepository  Git 仓库配置仓储
+     * @param gitRepositoryInfoPort    仓库配置查询端口
      * @param gitCommitRepository      Git 提交仓储
      * @param gitWebhookCommandHandler 提交处理命令处理器（绕过验签入口）
      */
     public GitPollingScheduler(GitPollingProperties properties,
-                               GitRepositoryRepository gitRepositoryRepository,
+                               GitRepositoryInfoPort gitRepositoryInfoPort,
                                GitCommitRepository gitCommitRepository,
                                GitWebhookCommandHandler gitWebhookCommandHandler) {
         this.properties = properties;
-        this.gitRepositoryRepository = gitRepositoryRepository;
+        this.gitRepositoryInfoPort = gitRepositoryInfoPort;
         this.gitCommitRepository = gitCommitRepository;
         this.gitWebhookCommandHandler = gitWebhookCommandHandler;
     }
@@ -68,7 +68,7 @@ public class GitPollingScheduler {
      */
     @Scheduled(fixedDelayString = "${atp.git-polling.interval-ms:60000}")
     public void scan() {
-        List<GitRepository> repos = gitRepositoryRepository.findAllEnabled();
+        List<GitRepositoryInfo> repos = gitRepositoryInfoPort.findEnabledRepoInfos();
         if (repos.isEmpty()) {
             log.debug("轮询调度：暂无启用的 Git 仓库，跳过");
             return;
@@ -78,13 +78,13 @@ public class GitPollingScheduler {
         int repoChecked = 0;
         int commitProcessed = 0;
 
-        for (GitRepository repo : repos) {
+        for (GitRepositoryInfo repo : repos) {
             try {
                 commitProcessed += scanRepo(repo);
                 repoChecked++;
             } catch (Exception e) {
                 log.error("仓库轮询失败，跳过继续下一个：repoId={}，repoUrl={}",
-                        repo.getId(), repo.getRepoUrl(), e);
+                        repo.repoId(), repo.repoUrl(), e);
             }
         }
 
@@ -95,14 +95,14 @@ public class GitPollingScheduler {
     /**
      * 扫描单个仓库的所有分支变更
      *
-     * @param repo Git 仓库配置
+     * @param repo 仓库配置快照
      * @return 本次触发的提交分析次数
      */
-    private int scanRepo(GitRepository repo) throws GitAPIException, IOException {
+    private int scanRepo(GitRepositoryInfo repo) throws GitAPIException, IOException {
         Map<String, String> branchHeads = getRemoteClient()
-                .fetchBranchHeads(repo.getRepoUrl(), repo.getCredentialType(), repo.getCredentialKey());
+                .fetchBranchHeads(repo.repoUrl(), repo.credentialType(), repo.credentialKey());
         if (branchHeads.isEmpty()) {
-            log.warn("仓库远端没有可追踪的分支：repoId={}，repoUrl={}", repo.getId(), repo.getRepoUrl());
+            log.warn("仓库远端没有可追踪的分支：repoId={}，repoUrl={}", repo.repoId(), repo.repoUrl());
             return 0;
         }
 
@@ -113,7 +113,7 @@ public class GitPollingScheduler {
 
             // 对比本地已记录的最新提交
             Optional<GitCommit> localLatest = gitCommitRepository.findLatestByRepoIdAndBranch(
-                    repo.getId(), branch);
+                    repo.repoId(), branch);
             String localHash = localLatest.map(GitCommit::getCommitHash).orElse(null);
 
             if (Objects.equals(localHash, remoteHead)) {
@@ -122,21 +122,21 @@ public class GitPollingScheduler {
             }
 
             log.info("检测到分支变更：repoId={}，branch={}，local={}，remote={}",
-                    repo.getId(), branch, localHash, remoteHead);
+                    repo.repoId(), branch, localHash, remoteHead);
 
             // localHash 为 null 表示首次扫描，只处理远端 HEAD 提交，不遍历历史
             List<GitWebhookDTO> newCommits = getRemoteClient().listNewCommits(
-                    repo.getRepoUrl(), repo.getCredentialType(), repo.getCredentialKey(),
+                    repo.repoUrl(), repo.credentialType(), repo.credentialKey(),
                     branch, localHash, properties.getMaxCommitsPerRepo());
 
             for (GitWebhookDTO commit : newCommits) {
                 try {
-                    Long analysisId = gitWebhookCommandHandler.handlePayload(repo.getId(), commit);
+                    Long analysisId = gitWebhookCommandHandler.handlePayload(repo.repoId(), commit);
                     if (Objects.nonNull(analysisId)) {
                         processed++;
                     }
                 } catch (Exception e) {
-                    log.error("提交处理失败：repoId={}，commitHash={}", repo.getId(), commit.getCommitHash(), e);
+                    log.error("提交处理失败：repoId={}，commitHash={}", repo.repoId(), commit.getCommitHash(), e);
                 }
             }
         }

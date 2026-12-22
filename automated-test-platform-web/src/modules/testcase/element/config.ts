@@ -5,22 +5,9 @@
  */
 import {NUMERIC_FLAG_TRUE} from '@/constants/backend'
 import {LOCATOR_TYPE, LOCATOR_VALUE_MAX_LENGTH} from '@/constants/testcase'
-import type {EnableStatus} from '../../../types/common'
 import {ENABLE_STATUS_OPTIONS} from '../shared/config'
+import type {ElementFormState} from '../shared/form-types'
 import type {LocatorType, PageElement} from '../shared/types'
-
-// 页面元素表单（新建/编辑共用）
-export interface ElementFormState {
-    elementCode: string
-    elementName: string
-    pageName: string
-    locatorType: LocatorType
-    locatorValue: string
-    backupLocatorType?: LocatorType
-    backupLocatorValue: string
-    description: string
-    status: EnableStatus
-}
 
 // 新增页面元素默认值
 export function createElementForm(): ElementFormState {

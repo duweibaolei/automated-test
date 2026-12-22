@@ -9,10 +9,7 @@ import pytest
 import respx
 
 from app.clients.exceptions import LLMCallError
-from app.clients.llm_client import LLMClient
-from app.clients.llm_request import LLMRequestBuilder
-from app.clients.llm_response import LLMResponseParser
-from app.clients.llm_retry import LLMRetryPolicy
+from app.clients.llm import LLMClient, LLMRequestBuilder, LLMResponseParser, LLMRetryPolicy
 from app.core.config import get_settings
 from app.core.dependency_state import LLM_DEPENDENCY, DependencyState
 from app.models.enums.llm_status import LLMStatus

@@ -6,6 +6,8 @@
 -->
 
 <script generic="Model extends object = object" lang="ts" setup>
+import {isFieldVisible} from './schema/fieldVisibility'
+
 const props = withDefaults(
     defineProps<{
       // 描述项配置，仅使用 label、name、span、visible、props
@@ -35,18 +37,12 @@ function displayValue(field: FieldSchema<Model>): string | number | boolean | nu
       : (value as string | number | boolean | null | undefined)
 }
 
-function isVisible(field: FieldSchema<Model>): boolean {
-  if (typeof field.visible === 'function') {
-    return field.visible(props.data)
-  }
-  return field.visible !== false
-}
 </script>
 
 <template>
   <a-descriptions :bordered="bordered" :column="column" :size="size">
     <template v-for="field in fields" :key="field.name">
-      <a-descriptions-item v-if="isVisible(field)" :label="field.label" :span="field.span ?? 1">
+      <a-descriptions-item v-if="isFieldVisible(field, data)" :label="field.label" :span="field.span ?? 1">
         <slot :name="field.name" :record="data" :value="record[field.name]">
           <DisplayValue
               :empty-text="field.emptyText ?? '-'"

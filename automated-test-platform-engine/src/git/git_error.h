@@ -40,6 +40,17 @@ const char* git_last_error_detail(void);
  */
 int git_error_map_clone(int git_result, int error_class, const char* detail);
 
+/**
+ * 读取最近一次仓库访问错误并生成对外消息
+ * <p>
+ * 统一完成错误码映射、URL 凭据掩码与文案格式化，供 Diff 与 Impact 共用。
+ * </p>
+ *
+ * @param out_message 输出掩码后的错误消息，不能为空
+ * @return 映射后的错误码
+ */
+int git_last_repository_access_error(const char** out_message);
+
 #ifdef __cplusplus
 }
 #endif

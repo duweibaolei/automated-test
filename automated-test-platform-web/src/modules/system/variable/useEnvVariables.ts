@@ -5,11 +5,11 @@
  *
  * @Author ByDWL
  */
-import type {EnvironmentItem} from '@/modules/system/environment/types'
+import type {EnvironmentOption} from '../shared/types'
 import type {EnvironmentVariableItem} from './types'
 
 export function useEnvVariables() {
-    const environments = ref<EnvironmentItem[]>([])
+    const environments = ref<EnvironmentOption[]>([])
     const filters = reactive<VariableFilterState>({keyword: '', envFilter: FILTER_ALL_VALUE})
     const {
         rows: variables,

@@ -4,8 +4,9 @@
  *
  * @Author ByDWL
  */
+import {loadRefList} from '@/composables/list/loadRefList'
 import {caseTagApi} from '../../../shared/api'
-import type {TagFormState} from '../../../tag/config'
+import type {TagFormState} from '../../../shared/form-types'
 
 export function useTagTab() {
     // 标签数据与加载状态
@@ -18,14 +19,7 @@ export function useTagTab() {
 
     // 查询用例标签
     async function loadTags(): Promise<void> {
-        tagLoading.value = true
-        try {
-            caseTags.value = await caseTagApi.list()
-        } catch {
-            caseTags.value = []
-        } finally {
-            tagLoading.value = false
-        }
+        await loadRefList(caseTags, tagLoading, () => caseTagApi.list())
     }
 
     // 打开新建标签弹窗

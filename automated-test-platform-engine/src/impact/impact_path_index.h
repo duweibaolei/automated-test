@@ -80,6 +80,18 @@ int impact_path_index_find(const ImpactPathIndex* index, const char* path);
  */
 const char* impact_path_index_get(const ImpactPathIndex* index, int position);
 
+/**
+ * 规范化变更文件路径输入
+ * <p>
+ * 统一分隔符、去掉前导 './' 与 '/'，使入参与仓库树路径可比。
+ * </p>
+ *
+ * @param input 输入路径
+ * @param out 输出缓冲区
+ * @param capacity 容量
+ */
+void impact_path_index_normalize_input(const char* input, char* out, size_t capacity);
+
 #ifdef __cplusplus
 }
 #endif

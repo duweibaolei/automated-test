@@ -1,10 +1,7 @@
 package com.dwl.service.code_analysis.infrastructure.engine;
 
-import com.dwl.common.enums.code_analysis.CodeAnalysisScopeType;
-import com.dwl.common.enums.code_analysis.FileChangeType;
 import com.dwl.common.enums.code_analysis.RiskLevel;
 import com.dwl.common.enums.code_analysis.engine.EngineRpcMethod;
-import com.dwl.common.enums.code_analysis.impact.ImpactKind;
 import com.dwl.common.util.BeanCopyUtils;
 import com.dwl.grpc.client.EngineGrpcClient;
 import com.dwl.grpc.client.engine.*;
@@ -18,10 +15,13 @@ import com.dwl.service.code_analysis.application.exception.EngineAnalysisFailedE
 import com.dwl.service.code_analysis.application.port.EngineAnalysisPort;
 import com.dwl.service.code_analysis.application.port.dto.EngineAnalysisRequest;
 import com.dwl.service.code_analysis.application.port.dto.EngineAnalysisResult;
+import com.dwl.service.code_analysis.infrastructure.engine.scope.EngineScopeMapper;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 
 import static com.dwl.common.constant.code_analysis.CodeAnalysisConstant.*;
 import static com.dwl.common.util.text.TextUtils.nullToEmpty;
@@ -279,7 +279,7 @@ public class GrpcEngineAnalysisAdapter implements EngineAnalysisPort {
                 nullToEmpty(mergedRequest.getEndCommitHash()), credentialType, credentialKey,
                 toChangedFiles(fileDiffs)));
         List<EngineAnalysisResult.AffectedScopeDraft> engineScopes =
-                mapScopes(impactResult, changeTypeByPath(fileDiffs));
+                EngineScopeMapper.map(impactResult, fileDiffs);
 
         // 风险等级/摘要/测试建议统一由共享策略推导，不回头调用降级实现补算
         RiskLevel riskLevel = RiskAssessmentPolicy.assess(mergedRequest.getChangedFiles(),
@@ -323,59 +323,6 @@ public class GrpcEngineAnalysisAdapter implements EngineAnalysisPort {
     }
 
     /**
-     * 构建变更文件路径到变更类型的映射
-     *
-     * @param fileDiffs 引擎文件差异
-     * @return 路径到归一化变更类型的映射
-     */
-    private Map<String, String> changeTypeByPath(List<EngineFileDiff> fileDiffs) {
-        Map<String, String> changeTypeByPath = new HashMap<>();
-        for (EngineFileDiff fileDiff : fileDiffs) {
-            if (fileDiff.filePath().isBlank()) {
-                continue;
-            }
-            changeTypeByPath.put(fileDiff.filePath(), FileChangeType.normalize(fileDiff.changeType()));
-        }
-        return changeTypeByPath;
-    }
-
-    /**
-     * 将引擎影响范围映射为应用层草稿
-     *
-     * @param impactResult     引擎影响分析结果
-     * @param changeTypeByPath 变更文件路径到变更类型的映射
-     * @return 影响范围草稿列表
-     */
-    private List<EngineAnalysisResult.AffectedScopeDraft> mapScopes(
-            EngineImpactResult impactResult, Map<String, String> changeTypeByPath) {
-        List<EngineAnalysisResult.AffectedScopeDraft> scopes = new ArrayList<>();
-        for (EngineScopeImpact impact : impactResult.impacts()) {
-            String scopeType = impact.scopeType();
-            if (scopeType.isBlank()) {
-                continue;
-            }
-            String impactKind = impact.impactKind().isBlank()
-                    ? ImpactKind.UNKNOWN.getCode() : impact.impactKind();
-            scopes.add(EngineAnalysisResult.AffectedScopeDraft.builder()
-                    .scopeType(scopeType)
-                    .scopeName(impact.scopeName().isBlank()
-                            ? resolveScopeName(scopeType) : impact.scopeName())
-                    .scopePath(impact.scopePath())
-                    .relatedFiles(impact.relatedFiles())
-                    // 旧引擎不返回影响类型时归一为 unknown, 下游据此保留但不算真实范围
-                    .impactKind(impactKind)
-                    .evidence(impact.evidence().isBlank() ? null : impact.evidence())
-                    // 只有变更文件能拿到文件级变更类型，依赖方一律 unknown
-                    .changeType(ImpactKind.CHANGED_FILE.getCode().equals(impactKind)
-                            ? changeTypeByPath.getOrDefault(impact.scopePath(),
-                            FileChangeType.UNKNOWN.getCode())
-                            : FileChangeType.UNKNOWN.getCode())
-                    .build());
-        }
-        return scopes;
-    }
-
-    /**
      * 合并引擎差异统计到分析请求
      * <p>
      * 引擎未返回差异时沿用调用方提供的统计
@@ -409,16 +356,5 @@ public class GrpcEngineAnalysisAdapter implements EngineAnalysisPort {
             return null;
         }
         return gitRepositoryInfoPort.findRepoInfo(repoId).orElse(null);
-    }
-
-    /**
-     * 解析影响范围默认名称
-     *
-     * @param scopeType 范围类型编码
-     * @return 范围名称
-     */
-    private String resolveScopeName(String scopeType) {
-        CodeAnalysisScopeType type = CodeAnalysisScopeType.fromCode(scopeType);
-        return Objects.isNull(type) ? scopeType : type.getDescription();
     }
 }

@@ -11,7 +11,7 @@ import {readFileSync} from 'node:fs'
 import {dirname, join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 
-import {precheck} from '../../../src/modules/execution/context/precheck.js'
+import {precheck} from '../../../src/modules/execution/context/validation/precheck.js'
 
 const fixtureDir = join(dirname(fileURLToPath(import.meta.url)), 'fixtures')
 

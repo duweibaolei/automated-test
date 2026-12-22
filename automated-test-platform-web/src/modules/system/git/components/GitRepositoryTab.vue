@@ -60,14 +60,6 @@ const {
       </template>
     </FilterBar>
 
-    <a-alert
-        class="api-alert"
-        description="仓库查询与维护使用 system.query、system.command，resource=gitRepository。凭证字段仅写入，接口不会回显明文。"
-        message="本面板已对接真实后端接口"
-        show-icon
-        type="success"
-    />
-
     <DataTable
         :cell-renderers="cellRenderers"
         :columns="GIT_REPOSITORY_TABLE_COLUMNS"

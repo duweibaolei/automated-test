@@ -8,16 +8,18 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 
-import {buildVariableTable, collectSecretKeys,} from '../../../src/modules/execution/context/variable-table.js'
-import {maskSecrets} from '../../../src/modules/execution/context/secret-masker.js'
+import {
+    buildVariableTable,
+    collectSecretKeys,
+} from '../../../src/modules/execution/context/variables/variable-table.js'
+import {maskSecrets} from '../../../src/modules/execution/context/variables/secret-masker.js'
 import {
     extractPlaceholders,
-    isAbsoluteUrl,
-    joinUrl,
     needsBaseUrl,
     resolveActionValue,
     resolveText,
-} from '../../../src/modules/execution/context/variable-resolver.js'
+} from '../../../src/modules/execution/context/variables/variable-resolver.js'
+import {isAbsoluteUrl, joinUrl,} from '../../../src/modules/execution/shared/url.js'
 
 test('构建变量表：变量列表打底，用例数据覆盖', () => {
     const values = buildVariableTable({

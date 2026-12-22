@@ -16,6 +16,7 @@ import com.dwl.model.domain.execution.port.task.TaskExecutionDispatchPort;
 import com.dwl.model.domain.execution.port.testcase.ExecutableCasePort;
 import com.dwl.model.domain.execution.repository.TaskExecutionRepository;
 import com.dwl.model.domain.execution.repository.TestTaskRepository;
+import com.dwl.model.domain.test_management.port.login.TestLoginConfigPort;
 import com.dwl.service.execution.application.service.node.ExecNodeSelector;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -49,6 +50,7 @@ public class TaskExecutionDispatcher {
     private final ExecutionEnvironmentPort executionEnvironmentPort;
     private final TaskExecutionDispatchPort taskExecutionDispatchPort;
     private final ExecutionDispatchPlanner executionDispatchPlanner;
+    private final TestLoginConfigPort testLoginConfigPort;
 
     /**
      * 按任务 ID 派发未派发的执行记录
@@ -278,7 +280,9 @@ public class TaskExecutionDispatcher {
                 Objects.isNull(caseContext) ? null : caseContext.dataSetId(),
                 Objects.isNull(caseContext) ? null : caseContext.dataSetName(),
                 Objects.isNull(caseContext) ? Map.of() : caseContext.caseData(),
-                List.copyOf(warnings));
+                List.copyOf(warnings),
+                // 仅登录步骤下发账号配置；字典实时读取，调整后下一次派发即生效
+                executableCase.hasLoginStep() ? testLoginConfigPort.load().orElse(null) : null);
     }
 
     /**

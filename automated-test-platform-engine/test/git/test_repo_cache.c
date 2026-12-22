@@ -9,9 +9,9 @@
  * @Author ByDWL
  */
 
-#include "git/repo_cache.h"
+#include "git/cache/repo_cache.h"
 
-#include "diff/diff_temp_dir.h"
+#include "common/fs/engine_temp_dir.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -65,6 +65,43 @@ static void unset_env(const char* name) {
 }
 
 /**
+ * 写入用于首次提交的源文件
+ *
+ * @param path 文件路径
+ * @return 0 成功，-1 失败
+ */
+static int write_source_file(const char* path) {
+#if defined(_WIN32)
+    HANDLE handle = CreateFileA(path, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS,
+                                FILE_ATTRIBUTE_NORMAL, NULL);
+    const char content[] = "hello\n";
+    DWORD written = 0;
+
+    if (handle == INVALID_HANDLE_VALUE) {
+        return -1;
+    }
+    if (!WriteFile(handle, content, (DWORD)(sizeof(content) - 1U), &written, NULL) ||
+        written != (DWORD)(sizeof(content) - 1U)) {
+        CloseHandle(handle);
+        return -1;
+    }
+    CloseHandle(handle);
+    return 0;
+#else
+    FILE* file = fopen(path, "wb");
+
+    if (file == NULL) {
+        return -1;
+    }
+    if (fputs("hello\n", file) < 0) {
+        fclose(file);
+        return -1;
+    }
+    return fclose(file) == 0 ? 0 : -1;
+#endif
+}
+
+/**
  * 创建带一次提交的本地仓库
  *
  * @param path 仓库目录
@@ -78,7 +115,6 @@ static int create_source_repository(const char* path) {
     git_oid tree_id;
     git_oid commit_id;
     char file_path[1024];
-    FILE* file;
     int result = -1;
 
 #if defined(_WIN32)
@@ -93,15 +129,10 @@ static int create_source_repository(const char* path) {
     if (git_repository_init(&repository, path, 0) != 0) {
         return -1;
     }
-    if (snprintf(file_path, sizeof(file_path), "%s/a.txt", path) < 0) {
+    if (snprintf(file_path, sizeof(file_path), "%s/a.txt", path) < 0 ||
+        write_source_file(file_path) != 0) {
         goto cleanup;
     }
-    file = fopen(file_path, "wb");
-    if (file == NULL) {
-        goto cleanup;
-    }
-    fputs("hello\n", file);
-    fclose(file);
 
     if (git_repository_index(&index, repository) != 0 ||
         git_index_add_bypath(index, "a.txt") != 0 ||
@@ -154,22 +185,32 @@ int main(void) {
     RepoCacheResult uncached;
 #if defined(_WIN32)
     const long process_id = (long)_getpid();
+    char temp_root[512];
+    const DWORD temp_length = GetTempPathA((DWORD)sizeof(temp_root), temp_root);
 #else
     const long process_id = (long)getpid();
 #endif
 
+#if defined(_WIN32)
+    if (temp_length == 0 || temp_length >= (DWORD)sizeof(temp_root) ||
+        snprintf(source, sizeof(source), "%satp-cache-src-%ld", temp_root, process_id) < 0 ||
+        snprintf(cache_root, sizeof(cache_root), "%satp-cache-root-%ld", temp_root, process_id) < 0) {
+        return 1;
+    }
+#else
     if (snprintf(source, sizeof(source), "/tmp/atp-cache-src-%ld", process_id) < 0 ||
         snprintf(cache_root, sizeof(cache_root), "/tmp/atp-cache-root-%ld", process_id) < 0) {
         return 1;
     }
+#endif
     // 用例直接调用仓库缓存，需自行初始化 libgit2 全局状态
     if (git_libgit2_init() < 0) {
         fprintf(stderr, "断言失败：libgit2 初始化失败\n");
         return 1;
     }
     // 清理上次异常退出可能留下的目录
-    (void)diff_temp_dir_remove(source);
-    (void)diff_temp_dir_remove(cache_root);
+    (void)engine_temp_dir_remove(source);
+    (void)engine_temp_dir_remove(cache_root);
     // 缓存根目录由用例提供，需先建立，仓库缓存只在其下创建一层
 #if defined(_WIN32)
     if (_mkdir(cache_root) != 0) {
@@ -204,6 +245,33 @@ int main(void) {
     ASSERT_EQ(path_absent(first_path), 0);
     repo_cache_close(&second);
 
+    // 未配置缓存目录时默认落在当前工作目录下的 atp-engine-repo-cache
+    unset_env("ATP_ENGINE_REPO_CACHE_DIR");
+    unset_env("TMPDIR");
+    {
+        RepoCacheResult defaulted;
+        char defaulted_path[REPO_CACHE_PATH_SIZE];
+        char current_dir[512];
+        char* slash;
+
+#if defined(_WIN32)
+        ASSERT_EQ(_getcwd(current_dir, (int)sizeof(current_dir)) != NULL, 1);
+#else
+        ASSERT_EQ(getcwd(current_dir, sizeof(current_dir)) != NULL, 1);
+#endif
+        ASSERT_EQ(repo_cache_open(source, "none", "", 1LL, &defaulted), 0);
+        ASSERT_EQ(strncmp(defaulted.path, current_dir, strlen(current_dir)) == 0, 1);
+        ASSERT_EQ(strstr(defaulted.path, "atp-engine-repo-cache/") != NULL, 1);
+        memcpy(defaulted_path, defaulted.path, sizeof(defaulted_path));
+        repo_cache_close(&defaulted);
+        (void)engine_temp_dir_remove(defaulted_path);
+        slash = strrchr(defaulted_path, '/');
+        if (slash != NULL) {
+            *slash = '\0';
+            (void)engine_temp_dir_remove(defaulted_path);
+        }
+    }
+
     set_env("ATP_ENGINE_REPO_CACHE", "0");
     ASSERT_EQ(repo_cache_open(source, "none", "", 1LL, &uncached), 0);
     ASSERT_EQ(uncached.cached, 0);
@@ -219,8 +287,8 @@ int main(void) {
 
     unset_env("ATP_ENGINE_REPO_CACHE");
     unset_env("ATP_ENGINE_REPO_CACHE_DIR");
-    (void)diff_temp_dir_remove(source);
-    (void)diff_temp_dir_remove(cache_root);
+    (void)engine_temp_dir_remove(source);
+    (void)engine_temp_dir_remove(cache_root);
     git_libgit2_shutdown();
 
     printf("test_repo_cache：全部通过\n");

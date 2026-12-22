@@ -40,13 +40,19 @@ static int never_cancelled(void* user) {
 int main(void) {
     AtpCancelToken cancelled_token;
     AtpCancelToken active_token;
+    const int expected_422 = 422;
+    const int expected_499 = 499;
+    const int expected_401 = 401;
+    const int expected_404 = 404;
+    const int expected_502 = 502;
+    const int expected_501 = 501;
 
-    ASSERT_EQ(ENGINE_UNPROCESSABLE_ENTITY, 422);
-    ASSERT_EQ(ENGINE_REQUEST_CANCELLED, 499);
-    ASSERT_EQ(ENGINE_UNAUTHORIZED, 401);
-    ASSERT_EQ(ENGINE_NOT_FOUND, 404);
-    ASSERT_EQ(ENGINE_BAD_GATEWAY, 502);
-    ASSERT_EQ(ENGINE_NOT_IMPLEMENTED, 501);
+    ASSERT_EQ(ENGINE_UNPROCESSABLE_ENTITY, expected_422);
+    ASSERT_EQ(ENGINE_REQUEST_CANCELLED, expected_499);
+    ASSERT_EQ(ENGINE_UNAUTHORIZED, expected_401);
+    ASSERT_EQ(ENGINE_NOT_FOUND, expected_404);
+    ASSERT_EQ(ENGINE_BAD_GATEWAY, expected_502);
+    ASSERT_EQ(ENGINE_NOT_IMPLEMENTED, expected_501);
 
     cancelled_token.check = always_cancelled;
     cancelled_token.user = NULL;

@@ -72,3 +72,18 @@ class AgentRunRequest(CamelModel):
     """测试需求描述
     """
     requirement: str = Field(default="", description="测试需求描述")
+
+
+class AgentRunQuery(CamelModel):
+    """
+    Agent 编排结果查询请求
+    """
+
+    """编排运行 ID
+    """
+    run_id: str = Field(
+        ...,
+        min_length=1,
+        description="编排运行ID",
+        examples=["run_3f2504e04f8911d39a0c0305e82c3301"],
+    )

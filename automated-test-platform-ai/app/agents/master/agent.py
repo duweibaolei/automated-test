@@ -8,23 +8,24 @@ runId 由调用方提供或由 AI 生成，并作为幂等键防止重复编排�
 
 import asyncio
 import time
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Mapping
 
-from app.agents.contracts.context import AgentExecutionContext, ContextUpdate
+from app.agents.contracts.context import AgentContext, AgentExecutionContext
 from app.agents.contracts.enums.agent_type import AgentType
 from app.agents.contracts.enums.run_status import RunStatus
+from app.agents.contracts.intent import IntentDetectionResult
 from app.agents.contracts.plan import TaskPlan
 from app.agents.contracts.request import AgentRunRequest
 from app.agents.contracts.result import AgentRunAccepted, AgentRunResult
 from app.agents.master.aggregator import build_result
-from app.agents.master.dispatcher import Dispatcher
+from app.agents.master.execution.dispatcher import Dispatcher
 from app.agents.master.execution_support import (
     build_no_intent_result,
-    collect_resolved_inputs,
     generate_run_id,
+    persist_run,
     plan_changed_files,
 )
-from app.agents.master.planner import build_plan
+from app.agents.master.planning.planner import build_plan
 from app.agents.master.planning.ports import TaskPlannerPort
 from app.agents.ports.context_store import ShortTermContextStorePort
 from app.agents.ports.intent_resolver import IntentResolverPort
@@ -140,16 +141,7 @@ class MasterAgent:
         return await self._run_store.get(run_id)
 
     async def _execute(self, request: AgentRunRequest, run_id: str) -> AgentRunResult:
-        """
-        执行一次编排
-
-        参数：
-            request: 编排请求
-            run_id: 编排运行 ID
-
-        返回：
-            AgentRunResult: 运行结果
-        """
+        """执行一次编排：加载上下文、识别意图、调度子任务并回写结果。"""
         started = self._clock()
         context = await self._context_store.load(request.session_id)
         detection = await self._intent_resolver.resolve(request, context)
@@ -161,13 +153,17 @@ class MasterAgent:
                 clock=self._clock,
                 model_version=self._model_version,
             )
-            await self._persist(request, result, None, detection.intents)
+            await persist_run(
+                self._context_store,
+                self._run_store,
+                request,
+                result,
+                None,
+                detection.intents,
+            )
             return result
 
-        if self._task_planner is not None:
-            plan = await self._task_planner.build(list(detection.intents), request, context)
-        else:
-            plan = build_plan(detection.intents, request, context)
+        plan = await self._generate_plan(detection, request, context)
         exec_ctx = AgentExecutionContext(session_id=request.session_id, context=context)
         outcomes = await self._dispatcher.dispatch(plan, exec_ctx)
         result = build_result(
@@ -179,33 +175,23 @@ class MasterAgent:
             model_version=self._model_version,
             changed_files=plan_changed_files(plan),
         )
-        await self._persist(request, result, plan, detection.intents)
+        await persist_run(
+            self._context_store,
+            self._run_store,
+            request,
+            result,
+            plan,
+            detection.intents,
+        )
         return result
 
-    async def _persist(
+    async def _generate_plan(
         self,
+        detection: IntentDetectionResult,
         request: AgentRunRequest,
-        result: AgentRunResult,
-        plan: TaskPlan | None,
-        intents: Sequence[AgentType],
-    ) -> None:
-        """
-        回写上下文与运行记录
-
-        参数：
-            request: 编排请求
-            result: 运行结果
-            plan: 任务计划，未识别意图时为 None
-            intents: 本次识别出的意图
-        """
-        resolved_inputs = collect_resolved_inputs(plan) if plan is not None else {}
-        await self._context_store.save(
-            ContextUpdate(
-                session_id=request.session_id,
-                user_text=request.text,
-                agent_summary=result.summary,
-                resolved_inputs=resolved_inputs,
-                resolved_intents=list(intents),
-            )
-        )
-        await self._run_store.complete(result)
+        context: AgentContext,
+    ) -> TaskPlan:
+        """生成任务计划：配置 LLM 计划器时优先调用（失败自动降级），否则使用规则纯函数。"""
+        if self._task_planner is not None:
+            return await self._task_planner.build(list(detection.intents), request, context)
+        return build_plan(detection.intents, request, context)

@@ -4,6 +4,7 @@ import com.dwl.common.enums.SourceType;
 import com.dwl.common.enums.testmanagement.CasePriority;
 import com.dwl.common.transaction.IndependentTransactionExecutor;
 import com.dwl.model.domain.test_management.aggregate.TestCase;
+import com.dwl.model.domain.test_management.port.login.TestLoginConfigPort;
 import com.dwl.model.domain.test_management.repository.TestCaseRepository;
 import com.dwl.model.domain.test_management.service.CaseNoDomainService;
 import com.dwl.service.test_management.application.assembler.TestCaseVoAssembler;
@@ -34,6 +35,7 @@ public class GeneratedTestCaseWriter {
 
     private final TestCaseRepository testCaseRepository;
     private final IndependentTransactionExecutor independentTransactionExecutor;
+    private final TestLoginConfigPort testLoginConfigPort;
 
     /**
      * 落库生成用例
@@ -60,6 +62,7 @@ public class GeneratedTestCaseWriter {
         List<TestCase> created = new ArrayList<>();
         List<String> skipped = new ArrayList<>();
         List<String> suggestions = new ArrayList<>();
+        boolean loginEnabled = testLoginConfigPort.load().isPresent();
 
         for (AiGeneratedCaseDraft draft : drafts) {
             if (takenNames.contains(draft.getName())) {
@@ -72,7 +75,7 @@ public class GeneratedTestCaseWriter {
             TestCase testCase;
             try {
                 testCase = independentTransactionExecutor.execute(() -> persistOne(
-                        moduleName, scopes, description, createdBy, normalizedSource, draft));
+                        moduleName, scopes, description, createdBy, normalizedSource, draft, loginEnabled));
             } catch (DuplicateKeyException exception) {
                 // 并发确认时唯一键兜底：另一个事务已写入同名活动用例，只回滚本条并按跳过处理
                 log.info("生成的用例因唯一键冲突已跳过：module={}，name={}", moduleName, draft.getName());
@@ -96,17 +99,20 @@ public class GeneratedTestCaseWriter {
      * @param createdBy        创建人
      * @param generationSource 归一化后的 AI 生成来源
      * @param draft            用例草稿
+     * @param loginEnabled     是否前置登录步骤
      * @return 落库后的用例
      */
     private TestCase persistOne(String moduleName, List<CaseScopeDTO> scopes, String description,
-                                Long createdBy, String generationSource, AiGeneratedCaseDraft draft) {
+                                Long createdBy, String generationSource, AiGeneratedCaseDraft draft,
+                                boolean loginEnabled) {
         TestCase testCase = TestCase.create(
                 CaseNoDomainService.nextCaseNo(testCaseRepository.findMaxCaseNoNumber()), draft.getName(),
                 moduleName, SourceType.AUTO.getCode(), CasePriority.P2.getCode(),
                 description, null, null, createdBy);
         testCase.setGenerationSource(generationSource);
         testCase.replaceScopeRelations(TestCaseVoAssembler.toScopeRelations(testCase.getId(), scopes));
-        CaseStepDraftAssembler.append(testCase, draft.getSteps(), draft.getAssertions());
+        // 字典配置了目标系统登录信息时，前置登录步骤由执行节点按字典配置获取令牌
+        CaseStepDraftAssembler.append(testCase, draft.getSteps(), draft.getAssertions(), loginEnabled);
         testCaseRepository.save(testCase);
         return testCase;
     }

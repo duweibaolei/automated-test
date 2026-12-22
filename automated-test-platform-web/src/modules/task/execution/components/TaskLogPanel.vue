@@ -5,9 +5,9 @@
   @Author ByDWL
 -->
 <script lang="ts" setup>
-import {ASSERT_RESULT, LOG_FILTER, TASK_LOG_LEVEL} from '@/constants/status'
+import {ASSERT_RESULT, LOG_FILTER} from '@/constants/status'
 import type {LogFilter} from '../config'
-import {assertTypeLabel, LOG_FILTER_OPTIONS, stepResultMeta} from '../config'
+import {assertTypeLabel, LOG_FILTER_OPTIONS, stepResultMeta, TASK_LOG_LEVEL_OPTIONS, taskLogLevelMeta,} from '../config'
 
 const props = defineProps<{
   // 当前选中任务
@@ -33,21 +33,6 @@ const filter = computed<LogFilter>({
   set: (value) => emit('update:filter', value),
 })
 
-// 日志级别筛选项
-const LEVEL_OPTIONS = [
-  {label: '全部', value: FILTER_ALL_VALUE},
-  {label: 'INFO', value: TASK_LOG_LEVEL.INFO},
-  {label: 'WARN', value: TASK_LOG_LEVEL.WARN},
-  {label: 'ERROR', value: TASK_LOG_LEVEL.ERROR},
-]
-
-// 日志级别样式
-const LEVEL_META: Record<string, { color: string; label: string }> = {
-  info: {color: 'blue', label: 'INFO'},
-  warn: {color: 'orange', label: 'WARN'},
-  error: {color: 'red', label: 'ERROR'},
-}
-
 const levelFilter = ref<string>(FILTER_ALL_VALUE)
 const autoScroll = ref(true)
 const logBox = ref<HTMLElement | null>(null)
@@ -58,10 +43,6 @@ const visibleLogs = computed(() => {
   }
   return props.logs.filter((entry) => entry.level === levelFilter.value)
 })
-
-function levelMeta(level: string): { color: string; label: string } {
-  return LEVEL_META[level] ?? {color: 'default', label: level.toUpperCase()}
-}
 
 watch(
     () => props.logs.length,
@@ -124,14 +105,14 @@ const subtitle = computed(() => {
 
     <div class="log-subtitle">实时日志</div>
     <div class="log-toolbar">
-      <a-radio-group v-model:value="levelFilter" :options="LEVEL_OPTIONS" option-type="button" size="small"/>
+      <a-radio-group v-model:value="levelFilter" :options="TASK_LOG_LEVEL_OPTIONS" option-type="button" size="small"/>
       <a-checkbox v-model:checked="autoScroll">自动滚动</a-checkbox>
     </div>
     <div ref="logBox" class="log-stream">
       <div v-for="entry in visibleLogs" :key="entry.seq" class="log-line">
         <span class="mono log-time">{{ entry.time }}</span>
-        <a-tag :color="levelMeta(entry.level).color" class="log-level">
-          {{ levelMeta(entry.level).label }}
+        <a-tag :color="taskLogLevelMeta(entry.level).color" class="log-level">
+          {{ taskLogLevelMeta(entry.level).label }}
         </a-tag>
         <span class="log-content">{{ entry.message }}</span>
       </div>

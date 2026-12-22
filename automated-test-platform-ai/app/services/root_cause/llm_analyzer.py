@@ -5,11 +5,11 @@ LLM 根因分析器
 @Author ByDWL
 """
 
-from app.clients.llm_client import LLMClient
+from app.clients.llm import LLMClient
 from app.core.constants.prompts import LLM_INPUT_PREVIEW_MAX_CHARS
 from app.models.enums.result_source import ResultSource
 from app.models.root_cause.result import RootCauseResult
-from app.prompts.root_cause import ROOT_CAUSE_SYSTEM_PROMPT, ROOT_CAUSE_USER_PROMPT
+from app.prompts.analysis.root_cause import ROOT_CAUSE_SYSTEM_PROMPT, ROOT_CAUSE_USER_PROMPT
 from app.services.llm.pipeline import analyze_json
 
 

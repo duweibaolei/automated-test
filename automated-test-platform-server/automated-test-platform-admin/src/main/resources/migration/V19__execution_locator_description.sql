@@ -8,5 +8,4 @@
 -- 回滚：先清理超过 32 字符的定位描述，再 MODIFY locator_used VARCHAR(32)。
 
 ALTER TABLE execution_step_result MODIFY COLUMN locator_used VARCHAR (
-    600
-) DEFAULT NULL COMMENT '使用的定位描述: primary/backup:定位类型:定位值';
+    600) DEFAULT NULL COMMENT '使用的定位描述: primary/backup:定位类型:定位值';

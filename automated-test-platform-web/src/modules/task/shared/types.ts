@@ -18,6 +18,9 @@ export type ExecutionStatus = 'pending' | 'running' | 'passed' | 'failed' | 'ski
 // 执行节点状态
 export type ExecNodeStatus = 'healthy' | 'offline' | 'busy' | 'disabled'
 
+// 执行节点筛选
+export type ExecNodeFilter = 'all' | 'online' | 'offline' | 'busy' | 'disabled'
+
 // 浏览器类型
 export type BrowserType = 'chromium' | 'firefox' | 'webkit' | 'edge' | 'api' | 'android' | 'ios'
 

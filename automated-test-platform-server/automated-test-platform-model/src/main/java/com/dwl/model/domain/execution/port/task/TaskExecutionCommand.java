@@ -2,6 +2,7 @@ package com.dwl.model.domain.execution.port.task;
 
 import com.dwl.model.domain.execution.port.context.ExecutableStep;
 import com.dwl.model.domain.execution.port.result.ExecutionVariable;
+import com.dwl.model.domain.test_management.port.login.TestLoginConfig;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serial;
@@ -34,6 +35,7 @@ import java.util.Map;
  * @param dataSetName     数据集名称
  * @param caseData        数据集键值
  * @param contextWarnings 上下文告警
+ * @param loginConfig     目标系统登录配置，用例含登录步骤时下发
  * @Author ByDWL
  */
 @Schema(description = """
@@ -61,7 +63,8 @@ public record TaskExecutionCommand(
         @Schema(description = "数据集 ID") Long dataSetId,
         @Schema(description = "数据集名称") String dataSetName,
         @Schema(description = "数据集键值") Map<String, Object> caseData,
-        @Schema(description = "上下文告警") List<String> contextWarnings
+        @Schema(description = "上下文告警") List<String> contextWarnings,
+        @Schema(description = "目标系统登录配置，用例含登录步骤时下发") TestLoginConfig loginConfig
 ) implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;

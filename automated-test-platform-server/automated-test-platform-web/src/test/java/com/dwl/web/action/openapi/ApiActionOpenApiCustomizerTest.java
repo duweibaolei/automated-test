@@ -24,8 +24,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class ApiActionOpenApiCustomizerTest {
 
-    private final ApiActionOpenApiCustomizer customizer =
-            new ApiActionOpenApiCustomizer(new ApiActionRegistry(List.of(new DocActionProvider())));
+    private final ApiActionOpenApiCustomizer customizer = new ApiActionOpenApiCustomizer(
+            new ApiActionRegistry(List.of(new DocActionProvider())), new ApiActionSchemaFactory());
 
     @Test
     @DisplayName("动作方法按统一协议写入文档路径")
@@ -39,6 +39,7 @@ class ApiActionOpenApiCustomizerTest {
         Operation operation = pathItem.getPost();
         assertThat(operation.getSummary()).isEqualTo("演示分页查询");
         assertThat(operation.getExtensions()).containsEntry("x-action", "doc.page");
+        assertThat(operation.getExtensions()).containsEntry("x-module", "atp");
         assertThat(operation.getTags()).containsExactly("演示动作");
         assertThat(operation.getRequestBody()).isNotNull();
         assertThat(openApi.getComponents().getSchemas()).containsKey("DocQuery");

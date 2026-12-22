@@ -8,15 +8,13 @@
 import {EXECUTION_STATUS} from '../../../constants/index.js'
 import {formatLocalDateTime} from '../../../shared/date-time.js'
 
-export {formatLocalDateTime}
-
 /**
  * 构造步骤结果
  *
  * @param {object} step 步骤结果字段
  * @returns {object} 步骤结果消息
  */
-export function buildStepResult(step) {
+function buildStepResult(step) {
     return {
         stepOrder: step.stepOrder ?? null,
         actionType: step.actionType ?? null,

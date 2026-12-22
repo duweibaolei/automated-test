@@ -14,10 +14,10 @@ import {formatLocalSecond} from '../../../shared/date-time.js'
  * @param {object} params 依赖
  * @param {object} params.config 节点配置
  * @param {object} params.log 日志器
- * @param {object} params.broker RabbitMQ 客户端
+ * @param {Function} params.publishTransient 瞬时消息发布函数
  * @returns {object} 发布器
  */
-export function createLogPublisher({config, log, broker}) {
+export function createLogPublisher({config, log, publishTransient}) {
     const settings = config.log ?? {}
     // 序号取毫秒时间并保证严格递增，节点重启后仍大于前端已读位置
     let lastSeq = 0
@@ -62,7 +62,7 @@ export function createLogPublisher({config, log, broker}) {
             stepOrder,
         }
         try {
-            await broker.publishTransient(settings.routingKey, payload)
+            await publishTransient(settings.routingKey, payload)
         } catch (error) {
             log.warn('执行日志发布失败，已忽略', {
                 executionId,

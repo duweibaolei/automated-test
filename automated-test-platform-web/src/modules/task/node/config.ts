@@ -8,10 +8,7 @@ import type {StatusMeta} from '@/utils/status'
 import {EXEC_NODE_STATUS_META, metaOf} from '@/utils/status'
 import {NODE_STATUS} from '@/constants/status'
 import {DEFAULT_BROWSER_TYPE} from '@/constants/task'
-import type {ExecNodeFormState, ExecNodeOverview, ExecNodeStatus} from '../shared/types'
-
-// 执行节点筛选
-export type ExecNodeFilter = 'all' | 'online' | 'offline' | 'busy' | 'disabled'
+import type {ExecNodeFilter, ExecNodeFormState, ExecNodeOverview, ExecNodeStatus} from '../shared/types'
 
 // 执行节点筛选选项
 export const NODE_FILTER_OPTIONS: SelectOption<ExecNodeFilter>[] = [

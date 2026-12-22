@@ -6,6 +6,8 @@
 -->
 
 <script generic="Model extends object = object" lang="ts" setup>
+import {isFieldVisible} from './fieldVisibility'
+
 const props = defineProps<{
   // 字段配置
   field: FieldSchema<Model>
@@ -21,12 +23,7 @@ const emit = defineEmits<{
 const slots = useSlots()
 
 const modelRecord = computed(() => props.model as Record<string, unknown>)
-const visible = computed(() => {
-  if (typeof props.field.visible === 'function') {
-    return props.field.visible(props.model)
-  }
-  return props.field.visible !== false
-})
+const visible = computed(() => isFieldVisible(props.field, props.model))
 const disabled = computed(() => {
   if (typeof props.field.disabled === 'function') {
     return props.field.disabled(props.model)

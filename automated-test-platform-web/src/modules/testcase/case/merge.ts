@@ -7,7 +7,7 @@
 import {ACTION_TYPE, ASSERT_TYPE} from '@/constants/testcase'
 
 // 前端可识别的动作类型，与后端 ActionType 保持一致
-const KNOWN_ACTIONS = new Set([
+const KNOWN_ACTIONS = new Set<string>([
     ACTION_TYPE.CLICK,
     ACTION_TYPE.FILL,
     ACTION_TYPE.SELECT,

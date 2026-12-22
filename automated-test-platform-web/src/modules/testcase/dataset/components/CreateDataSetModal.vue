@@ -4,8 +4,8 @@
   @Author ByDWL
 -->
 <script lang="ts" setup>
-import type {DataSetFormState} from '../config'
 import {createDataSetForm} from '../config'
+import type {DataSetFormState} from '../../shared/form-types'
 
 const visible = defineModel<boolean>('open', {default: false})
 

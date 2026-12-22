@@ -16,6 +16,8 @@
 -->
 
 <script generic="Model extends object = object" lang="ts" setup>
+import {isFieldVisible} from './fieldVisibility'
+
 const props = withDefaults(
     defineProps<{
       // 表单模型，字段更新直接作用于该对象
@@ -73,13 +75,6 @@ function fieldRules(field: FieldSchema<Model>): Rule[] {
   ]
 }
 
-function isVisible(field: FieldSchema<Model>): boolean {
-  if (typeof field.visible === 'function') {
-    return field.visible(props.model)
-  }
-  return field.visible !== false
-}
-
 function handleFieldChange(name: Extract<keyof Model, string>, value: unknown, model: Model): void {
   emit('change', name, value, model)
 }
@@ -123,11 +118,11 @@ defineExpose<SchemaFormExpose>({validate, resetFields, clearValidate})
   >
     <div class="schema-form__grid">
       <template v-for="field in fields" :key="field.name">
-        <div v-if="isVisible(field) && field.sectionTitle" class="schema-form__section">
+        <div v-if="isFieldVisible(field, model) && field.sectionTitle" class="schema-form__section">
           <a-divider orientation="left">{{ field.sectionTitle }}</a-divider>
         </div>
         <div
-            v-if="isVisible(field)"
+            v-if="isFieldVisible(field, model)"
             :style="{gridColumn: `span ${field.span ?? 24}`}"
             class="schema-form__cell"
         >

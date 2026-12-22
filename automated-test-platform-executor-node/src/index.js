@@ -9,8 +9,6 @@ import {pathToFileURL} from 'node:url'
 
 import {startNode} from './app/assembler.js'
 
-export {startNode} from './app/assembler.js'
-
 /**
  * 判断当前模块是否为直接执行入口
  *

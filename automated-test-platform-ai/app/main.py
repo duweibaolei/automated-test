@@ -10,20 +10,22 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app import __version__
-from app.api.auth import ServiceAuthError
-from app.api.exception_handlers import (
-    handle_knowledge_error,
+from app.api.infrastructure.auth import ServiceAuthError
+from app.api.infrastructure.exception_handlers import (
+    handle_dispatch_error,
     handle_llm_call_error,
     handle_request_validation_error,
     handle_unexpected_error,
+    handle_vector_error,
 )
-from app.api.request_limits import RequestBodyLimitMiddleware
+from app.api.infrastructure.request_limits import RequestBodyLimitMiddleware
 from app.api.router import api_router
 from app.clients.exceptions import LLMCallError
 from app.core.constants.api import INVALID_SERVICE_TOKEN_MESSAGE, ResponseCode
+from app.dispatch import DispatchError
 from app.lifecycle import lifespan
 from app.models.response import R
-from app.services.knowledge.exceptions import KnowledgeError
+from app.vector.errors import VectorError
 
 app = FastAPI(
     title="自动化测试平台 AI 服务",
@@ -35,7 +37,8 @@ app = FastAPI(
 )
 
 app.add_exception_handler(LLMCallError, handle_llm_call_error)
-app.add_exception_handler(KnowledgeError, handle_knowledge_error)
+app.add_exception_handler(VectorError, handle_vector_error)
+app.add_exception_handler(DispatchError, handle_dispatch_error)
 app.add_exception_handler(RequestValidationError, handle_request_validation_error)
 app.add_exception_handler(Exception, handle_unexpected_error)
 

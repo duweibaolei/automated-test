@@ -36,13 +36,13 @@ class OpenActionRawBodyLimitTest {
     @DisplayName("原始报文未超限时正常分发")
     void dispatchWhenWithinLimit() throws Exception {
         ApiActionDispatcher dispatcher = mock(ApiActionDispatcher.class);
-        when(dispatcher.dispatch(any(), any(), any(), anyBoolean())).thenReturn(R.ok("ok"));
+        when(dispatcher.dispatch(any(), any(), anyBoolean())).thenReturn(R.ok("ok"));
         ApiActionController controller = controller(dispatcher, 32L);
 
         ResponseEntity<?> response = controller.executeOpenRaw("gitWebhook.receive", rawRequest("{\"a\":1}"));
 
         assertEquals(200, response.getStatusCode().value());
-        verify(dispatcher).dispatch(eq("atp"), eq("gitWebhook.receive"), any(), eq(true));
+        verify(dispatcher).dispatch(eq("gitWebhook.receive"), any(), eq(true));
     }
 
     /**
@@ -57,7 +57,7 @@ class OpenActionRawBodyLimitTest {
         ApiActionController controller = controller(dispatcher, 8L);
 
         assertPayloadTooLarge(controller.executeOpenRaw("gitWebhook.receive", rawRequest("{\"payload\":\"0123456789\"}")));
-        verify(dispatcher, never()).dispatch(any(), any(), any(), anyBoolean());
+        verify(dispatcher, never()).dispatch(any(), any(), anyBoolean());
     }
 
     /**
@@ -80,7 +80,7 @@ class OpenActionRawBodyLimitTest {
         request.setMethod("POST");
 
         assertPayloadTooLarge(controller.executeOpenRaw("gitWebhook.receive", request));
-        verify(dispatcher, never()).dispatch(any(), any(), any(), anyBoolean());
+        verify(dispatcher, never()).dispatch(any(), any(), anyBoolean());
     }
 
     /**
@@ -92,13 +92,13 @@ class OpenActionRawBodyLimitTest {
     @DisplayName("JSON 入口未超限时正常反序列化并分发")
     void dispatchJsonWhenWithinLimit() throws Exception {
         ApiActionDispatcher dispatcher = mock(ApiActionDispatcher.class);
-        when(dispatcher.dispatch(any(), any(), any(), anyBoolean())).thenReturn(R.ok("ok"));
+        when(dispatcher.dispatch(any(), any(), anyBoolean())).thenReturn(R.ok("ok"));
         ApiActionController controller = controller(dispatcher, 64L);
 
         ResponseEntity<?> response = controller.executeOpenJson(jsonRequest("{\"action\":\"gitWebhook.receive\",\"payload\":{}}"));
 
         assertEquals(200, response.getStatusCode().value());
-        verify(dispatcher).dispatch(eq("atp"), eq("gitWebhook.receive"), any(), eq(true));
+        verify(dispatcher).dispatch(eq("gitWebhook.receive"), any(), eq(true));
     }
 
     /**
@@ -116,7 +116,7 @@ class OpenActionRawBodyLimitTest {
                 jsonRequest("{\"action\":\"gitWebhook.receive\",\"payload\":{\"data\":\"0123456789\"}}"));
 
         assertPayloadTooLarge(response);
-        verify(dispatcher, never()).dispatch(any(), any(), any(), anyBoolean());
+        verify(dispatcher, never()).dispatch(any(), any(), anyBoolean());
     }
 
     /**
@@ -141,7 +141,7 @@ class OpenActionRawBodyLimitTest {
         request.setMethod("POST");
 
         assertPayloadTooLarge(controller.executeOpenJson(request));
-        verify(dispatcher, never()).dispatch(any(), any(), any(), anyBoolean());
+        verify(dispatcher, never()).dispatch(any(), any(), anyBoolean());
     }
 
     /**
@@ -160,7 +160,7 @@ class OpenActionRawBodyLimitTest {
         assertEquals(400, response.getStatusCode().value());
         R<?> body = assertInstanceOf(R.class, response.getBody());
         assertEquals(ErrorCode.BAD_REQUEST.getCode(), body.getCode());
-        verify(dispatcher, never()).dispatch(any(), any(), any(), anyBoolean());
+        verify(dispatcher, never()).dispatch(any(), any(), anyBoolean());
     }
 
     /**
@@ -179,7 +179,7 @@ class OpenActionRawBodyLimitTest {
         assertEquals(400, response.getStatusCode().value());
         R<?> body = assertInstanceOf(R.class, response.getBody());
         assertEquals(ErrorCode.BAD_REQUEST.getCode(), body.getCode());
-        verify(dispatcher, never()).dispatch(any(), any(), any(), anyBoolean());
+        verify(dispatcher, never()).dispatch(any(), any(), anyBoolean());
     }
 
     /**

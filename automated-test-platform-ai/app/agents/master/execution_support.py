@@ -5,13 +5,18 @@
 """
 
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from typing import Any
 
+from app.agents.contracts.context import ContextUpdate
+from app.agents.contracts.enums.agent_type import AgentType
 from app.agents.contracts.enums.run_status import RunStatus
 from app.agents.contracts.outcome import SubTaskError
 from app.agents.contracts.plan import TaskPlan
+from app.agents.contracts.request import AgentRunRequest
 from app.agents.contracts.result import AgentRunResult
+from app.agents.ports.context_store import ShortTermContextStorePort
+from app.agents.ports.run_store import RunStorePort
 from app.core.constants.prompts import RUN_ID_PREFIX
 from app.utils.timing import elapsed_ms
 
@@ -60,6 +65,38 @@ def collect_resolved_inputs(plan: TaskPlan) -> dict[str, Any]:
                 continue
             resolved[key] = value
     return resolved
+
+
+async def persist_run(
+    context_store: ShortTermContextStorePort,
+    run_store: RunStorePort,
+    request: AgentRunRequest,
+    result: AgentRunResult,
+    plan: TaskPlan | None,
+    intents: Sequence[AgentType],
+) -> None:
+    """
+    回写上下文与运行记录
+
+    参数：
+        context_store: 短期上下文存储
+        run_store: 运行态存储
+        request: 编排请求
+        result: 运行结果
+        plan: 任务计划，未识别意图时为 None
+        intents: 本次识别出的意图
+    """
+    resolved_inputs = collect_resolved_inputs(plan) if plan is not None else {}
+    await context_store.save(
+        ContextUpdate(
+            session_id=request.session_id,
+            user_text=request.text,
+            agent_summary=result.summary,
+            resolved_inputs=resolved_inputs,
+            resolved_intents=list(intents),
+        )
+    )
+    await run_store.complete(result)
 
 
 def build_no_intent_result(

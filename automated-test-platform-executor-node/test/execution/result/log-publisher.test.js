@@ -51,7 +51,7 @@ test('启用时按路由键发布结构化日志且序号递增', async () => {
     const publisher = createLogPublisher({
         config: {log: {publishEnabled: true, routingKey: 'execution.log'}},
         log: silentLogger(),
-        broker,
+        publishTransient: broker.publishTransient,
     })
 
     await publisher.publish({
@@ -86,7 +86,7 @@ test('关闭发布时不投递', async () => {
     const publisher = createLogPublisher({
         config: {log: {publishEnabled: false, routingKey: 'execution.log'}},
         log: silentLogger(),
-        broker,
+        publishTransient: broker.publishTransient,
     })
 
     await publisher.publish({executionId: 7, message: '开始执行用例'})
@@ -99,7 +99,7 @@ test('发布失败只告警, 不向执行链抛错', async () => {
     const publisher = createLogPublisher({
         config: {log: {publishEnabled: true, routingKey: 'execution.log'}},
         log,
-        broker: recordingBroker(new Error('offline')),
+        publishTransient: recordingBroker(new Error('offline')).publishTransient,
     })
 
     await publisher.publish({executionId: 7, message: '开始执行用例'})
@@ -112,7 +112,7 @@ test('缺少执行记录 ID 时跳过', async () => {
     const publisher = createLogPublisher({
         config: {log: {publishEnabled: true, routingKey: 'execution.log'}},
         log: silentLogger(),
-        broker,
+        publishTransient: broker.publishTransient,
     })
 
     await publisher.publish({executionId: null, message: '开始执行用例'})

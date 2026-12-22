@@ -16,27 +16,7 @@ import {
     MIN_IDLE_RECLAIM_INTERVAL_MS,
 } from '../../constants/index.js'
 import {getBrowserEngine, resolveBrowserType} from './browser-engine.js'
-
-/**
- * 为异步操作增加超时，超时后拒绝并清理定时器
- *
- * @param {Promise} promise 原始操作
- * @param {number} timeoutMs 超时时间
- * @param {string} message 超时错误信息
- * @returns {Promise} 原操作结果
- */
-function withTimeout(promise, timeoutMs, message) {
-    let timer = null
-    const timeout = new Promise((_resolve, reject) => {
-        // 定时器不 unref: 读录像发生在收尾阶段，必须保证超时能触发并清理
-        timer = setTimeout(() => reject(new Error(message)), timeoutMs)
-    })
-    return Promise.race([promise, timeout]).finally(() => {
-        if (timer) {
-            clearTimeout(timer)
-        }
-    })
-}
+import {openBrowserSession} from './browser-session.js'
 
 /**
  * 创建浏览器管理器
@@ -118,70 +98,20 @@ export function createBrowserManager({
                                    videoDir = null,
                                }) {
         const {browser, type} = await acquireBrowser(browserType)
-        let context = null
         try {
-            const contextOptions = {
-                viewport: {width: viewportWidth, height: viewportHeight},
-                ignoreHTTPSErrors: ignoreHttpsErrors,
-            }
-            if (recordVideo) {
-                contextOptions.recordVideo = {
-                    dir: videoDir,
-                    size: {width: viewportWidth, height: viewportHeight},
-                }
-            }
-            context = await browser.newContext(contextOptions)
-            const page = await context.newPage()
-            // 录像句柄必须在关闭上下文后读取路径，否则会等待文件写入完成
-            const video =
-                recordVideo && typeof page.video === 'function'
-                    ? page.video()
-                    : null
-            let closed = false
-            return {
-                page,
-                close: async () => {
-                    if (closed) {
-                        return
-                    }
-                    closed = true
-                    try {
-                        await context.close()
-                    } finally {
-                        releaseBrowser(type)
-                    }
-                },
-                videoPath: async () => {
-                    if (!video) {
-                        return null
-                    }
-                    try {
-                        // 录像文件未及时落盘时不能无限等待，超时按无录像降级
-                        return await withTimeout(
-                            video.path(),
-                            videoPathTimeoutMs,
-                            '读取录像文件超时',
-                        )
-                    } catch (error) {
-                        log.warn('读取录像文件失败', {
-                            browserType: type,
-                            reason: error.message,
-                        })
-                        return null
-                    }
-                },
-            }
+            return await openBrowserSession({
+                browser,
+                browserType: type,
+                viewportWidth,
+                viewportHeight,
+                ignoreHttpsErrors,
+                videoPathTimeoutMs,
+                recordVideo,
+                videoDir,
+                onClose: () => releaseBrowser(type),
+                log,
+            })
         } catch (error) {
-            if (context) {
-                try {
-                    await context.close()
-                } catch (closeError) {
-                    log.warn('初始化失败后关闭浏览器上下文异常', {
-                        browserType: type,
-                        reason: closeError.message,
-                    })
-                }
-            }
             releaseBrowser(type)
             throw error
         }

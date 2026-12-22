@@ -3,6 +3,7 @@ package com.dwl.model.domain.code_analysis.port;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -29,6 +30,15 @@ public interface GitRepositoryInfoPort {
      * @return 仓库信息，仓库不存在时为空
      */
     Optional<GitRepositoryInfo> findRepoInfo(Long repoId);
+
+    /**
+     * 查询全部已启用仓库配置信息
+     * <p>
+     * 供代码分析域轮询调度等批量任务使用；密钥字段仅随调用参数传递，禁止记录日志
+     *
+     * @return 已启用仓库信息列表，按创建时间倒序
+     */
+    List<GitRepositoryInfo> findEnabledRepoInfos();
 
     /**
      * 批量查询仓库名称

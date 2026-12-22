@@ -73,7 +73,7 @@ public class ApiActionController {
         }
         ApiActionContext context = new ApiActionContext(
                 request.payload(), query, headers(httpRequest), null, null);
-        return unwrap(actionDispatcher.dispatch(API_DOMAIN, request.action(), context, false));
+        return unwrap(actionDispatcher.dispatch(request.action(), context, false));
     }
 
     /**
@@ -89,7 +89,7 @@ public class ApiActionController {
             @RequestParam(ACTION_PARAM) String action,
             HttpServletRequest request) {
         ApiActionContext context = multipartContext(request);
-        return unwrap(actionDispatcher.dispatch(API_DOMAIN, action, context, false));
+        return unwrap(actionDispatcher.dispatch(action, context, false));
     }
 
     /**
@@ -123,8 +123,7 @@ public class ApiActionController {
         }
         ApiActionContext context = new ApiActionContext(
                 actionRequest.payload(), queryParameters(request), headers(request), null, null);
-        return unwrap(actionDispatcher.dispatch(
-                API_DOMAIN, actionRequest.action(), context, true));
+        return unwrap(actionDispatcher.dispatch(actionRequest.action(), context, true));
     }
 
     /**
@@ -140,7 +139,7 @@ public class ApiActionController {
             @RequestParam(ACTION_PARAM) String action,
             HttpServletRequest request) {
         ApiActionContext context = multipartContext(request);
-        return unwrap(actionDispatcher.dispatch(API_DOMAIN, action, context, true));
+        return unwrap(actionDispatcher.dispatch(action, context, true));
     }
 
     /**
@@ -166,7 +165,7 @@ public class ApiActionController {
         ApiActionContext context = new ApiActionContext(
                 null, queryParameters(request), headers(request), null,
                 new String(rawBytes, StandardCharsets.UTF_8));
-        return unwrap(actionDispatcher.dispatch(API_DOMAIN, action, context, true));
+        return unwrap(actionDispatcher.dispatch(action, context, true));
     }
 
     /**
@@ -181,7 +180,7 @@ public class ApiActionController {
     public ResponseEntity<?> executeOpenGet(@RequestParam(ACTION_PARAM) String action, HttpServletRequest request) {
         ApiActionContext context = new ApiActionContext(
                 null, queryParameters(request), headers(request), null, null);
-        return unwrap(actionDispatcher.dispatch(API_DOMAIN, action, context, true));
+        return unwrap(actionDispatcher.dispatch(action, context, true));
     }
 
     /**

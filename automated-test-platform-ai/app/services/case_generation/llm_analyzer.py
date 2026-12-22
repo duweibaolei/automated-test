@@ -5,17 +5,17 @@ LLM 用例生成分析器
 @Author ByDWL
 """
 
-from app.clients.llm_client import LLMClient
+from app.clients.llm import LLMClient
 from app.models.case_generation.result import CaseGenerationResult
 from app.models.enums.result_source import ResultSource
 from app.models.knowledge.context import KnowledgeContextItem
 from app.models.memory.context import MemoryContextItem
-from app.prompts.case_generation import (
+from app.prompts.analysis.case_generation import (
     CASE_GENERATION_SYSTEM_PROMPT,
     CASE_GENERATION_USER_PROMPT,
 )
-from app.prompts.knowledge_context import format_knowledge_context
-from app.prompts.memory_context import format_memory_context
+from app.prompts.context.knowledge_context import format_knowledge_context
+from app.prompts.context.memory_context import format_memory_context
 from app.services.llm.pipeline import analyze_json
 
 

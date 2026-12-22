@@ -56,14 +56,6 @@ const {
       </template>
     </FilterBar>
 
-    <a-alert
-        class="api-alert"
-        description="字典类型与字典数据统一通过 system.query、system.command 操作，resource=dict；字典数据使用 add_data 和 delete_data。后端未提供字典数据更新接口，如需修改请删除后重建。"
-        message="本面板已对接真实后端接口"
-        show-icon
-        type="success"
-    />
-
     <a-row :gutter="16">
       <a-col :lg="8" :xs="24">
         <DictTypePanel

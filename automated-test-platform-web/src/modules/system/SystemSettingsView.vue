@@ -14,15 +14,6 @@ const activeTab = ref<SettingsTab>('users')
 <template>
   <div class="page">
     <PageHeader description="用户、角色权限、环境、变量、Git 仓库与数据字典" title="系统设置"/>
-
-    <a-alert
-        class="settings-alert"
-        description="用户管理、角色权限、环境配置、Git 仓库、字典管理已对接后端 system 域真实接口；环境变量后端暂无 Controller，使用静态演示数据。"
-        message="接口对接状态"
-        show-icon
-        type="info"
-    />
-
     <a-tabs v-model:active-key="activeTab">
       <a-tab-pane key="users">
         <template #tab>

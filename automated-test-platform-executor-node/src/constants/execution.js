@@ -65,6 +65,7 @@ export const STEP_KIND = Object.freeze({
     NAVIGATE: 'navigate',
     ACTION: 'action',
     ASSERT: 'assert',
+    LOGIN: 'login',
     UNSUPPORTED: 'unsupported',
 })
 
@@ -123,6 +124,7 @@ export const ACTION_TYPE = Object.freeze({
     ASSERT_VALUE: 'assertValue',
     ASSERT_URL: 'assertUrl',
     ASSERT_ATTRIBUTE: 'assertAttribute',
+    LOGIN: 'login',
 })
 
 // 归一化后的断言类型

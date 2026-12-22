@@ -5,15 +5,15 @@ LLM 变更摘要分析器
 @Author ByDWL
 """
 
-from app.clients.llm_client import LLMClient
+from app.clients.llm import LLMClient
 from app.core.constants.prompts import LLM_INPUT_PREVIEW_MAX_CHARS
 from app.models.enums.result_source import ResultSource
 from app.models.knowledge.context import KnowledgeContextItem
 from app.models.memory.context import MemoryContextItem
 from app.models.summary.result import ChangeSummaryResult
-from app.prompts.knowledge_context import format_knowledge_context
-from app.prompts.memory_context import format_memory_context
-from app.prompts.summary import SUMMARY_SYSTEM_PROMPT, SUMMARY_USER_PROMPT
+from app.prompts.analysis.summary import SUMMARY_SYSTEM_PROMPT, SUMMARY_USER_PROMPT
+from app.prompts.context.knowledge_context import format_knowledge_context
+from app.prompts.context.memory_context import format_memory_context
 from app.services.llm.pipeline import analyze_json
 
 

@@ -7,14 +7,16 @@
 
 <script lang="ts" setup>
 import DisplayValue from '@/components/DisplayValue.vue'
-import {CONVERSATION_FILTER_FIELDS, roleColor, roleLabel} from './config'
+import {
+  CONVERSATION_FILTER_FIELDS,
+  roleColor,
+  roleLabel,
+  SESSION_COLUMNS,
+  TOOL_CALL_COLUMNS,
+  toolCallColor
+} from './config'
 
 const authStore = useAuthStore()
-
-// 工具调用状态颜色（原文展示，仅取颜色）
-function toolCallColor(status: string): string {
-  return TOOL_CALL_STATUS_META[status as keyof typeof TOOL_CALL_STATUS_META]?.color ?? 'red'
-}
 
 const {
   sessions,
@@ -57,23 +59,6 @@ const toolCallCellRenderers = {
   errorMessage: displayCell<ToolCallRecord>((record) => record.errorMessage),
 }
 
-// 会话列表列
-const sessionColumns = [
-  {title: '会话 ID', dataIndex: 'sessionId', key: 'sessionId', width: 200},
-  {title: '运行次数', dataIndex: 'runCount', key: 'runCount', width: 90},
-  {title: '消息数', dataIndex: 'messageCount', key: 'messageCount', width: 80},
-  {title: '最近活跃', dataIndex: 'lastActiveAt', key: 'lastActiveAt', width: 160},
-]
-
-// 工具调用列
-const toolCallColumns = [
-  {title: 'Agent', dataIndex: 'agentType', key: 'agentType', width: 130},
-  {title: '工具', dataIndex: 'toolName', key: 'toolName', width: 140},
-  {title: '状态', dataIndex: 'status', key: 'status', width: 100},
-  {title: '耗时', dataIndex: 'latencyMs', key: 'latencyMs', width: 90},
-  {title: '错误信息', dataIndex: 'errorMessage', key: 'errorMessage'},
-]
-
 // 行点击选中会话
 function rowEvents(record: ConversationSession) {
   return {onClick: () => void selectSession(record)}
@@ -99,7 +84,7 @@ function rowEvents(record: ConversationSession) {
           </template>
           <DataTable
               :cell-renderers="sessionCellRenderers"
-              :columns="sessionColumns"
+              :columns="SESSION_COLUMNS"
               :custom-row="rowEvents"
               :data-source="sessions"
               :loading="loading"
@@ -151,7 +136,7 @@ function rowEvents(record: ConversationSession) {
     >
       <DataTable
           :cell-renderers="toolCallCellRenderers"
-          :columns="toolCallColumns"
+          :columns="TOOL_CALL_COLUMNS"
           :data-source="toolCalls"
           :loading="toolCallsLoading"
           :scroll="{x: 760}"

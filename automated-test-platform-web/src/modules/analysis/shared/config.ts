@@ -5,13 +5,15 @@
  */
 import {formatDateTime, formatPlainNumber, formatText} from '@/utils/format'
 
+// 风险等级选项（显式顺序 high → medium → low）
+export const RISK_LEVEL_OPTIONS: SelectOption<RiskLevel>[] = (['high', 'medium', 'low'] as RiskLevel[]).map(
+    (value) => ({label: RISK_LEVEL_META[value].label, value}),
+)
+
 // 风险等级筛选项
 export const RISK_LEVEL_FILTER_OPTIONS: SelectOption<'all' | RiskLevel>[] = [
     {label: '全部等级', value: FILTER_ALL_VALUE},
-    ...(['high', 'medium', 'low'] as RiskLevel[]).map((value) => ({
-        label: RISK_LEVEL_META[value].label,
-        value,
-    })),
+    ...RISK_LEVEL_OPTIONS,
 ]
 
 // 影响类型筛选项

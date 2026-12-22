@@ -13,7 +13,7 @@ import {
 } from '../../../constants/index.js'
 
 // 登记状态：已受理未完成、已完成
-export const DEDUPE_STATE = Object.freeze({
+const DEDUPE_STATE = Object.freeze({
     PROCESSING: 'processing',
     DONE: 'done',
 })

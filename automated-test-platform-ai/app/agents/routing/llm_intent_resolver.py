@@ -12,8 +12,8 @@ from app.agents.contracts.context import AgentContext
 from app.agents.contracts.enums.agent_type import AgentType
 from app.agents.contracts.intent import IntentDetectionResult
 from app.agents.contracts.request import AgentRunRequest
-from app.clients.llm_client import LLMClient
-from app.prompts.intent import INTENT_SYSTEM_PROMPT, INTENT_USER_PROMPT
+from app.clients.llm import LLMClient
+from app.prompts.agent.intent import INTENT_SYSTEM_PROMPT, INTENT_USER_PROMPT
 from app.utils.json_extract import extract_json_object
 
 """

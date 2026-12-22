@@ -5,8 +5,8 @@
 -->
 <script lang="ts" setup>
 import {CASE_SOURCE} from '@/constants/testcase'
-import type {LinkFormState} from '../config'
 import {createLinkForm} from '../config'
+import type {LinkFormState} from '../../shared/form-types'
 
 const visible = defineModel<boolean>('open', {default: false})
 

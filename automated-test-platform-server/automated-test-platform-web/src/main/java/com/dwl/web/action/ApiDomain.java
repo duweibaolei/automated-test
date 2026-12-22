@@ -8,7 +8,8 @@ import java.lang.annotation.*;
 /**
  * 接口动作业务域
  * <p>
- * 标注在动作提供器上，默认域为 atp；code 只用于动作分组，不作为 Spring Bean 名称。
+ * 标注在动作提供器上，code 为业务模块编码，默认 atp 仅用于测试等通用场景；
+ * 模块编码用于动作注册表按模块管理动作与冲突检测，不作为 Spring Bean 名称。
  *
  * @Author ByDWL
  */

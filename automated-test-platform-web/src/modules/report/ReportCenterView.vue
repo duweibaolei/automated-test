@@ -5,7 +5,9 @@
   @Author ByDWL
 -->
 <script lang="ts" setup>
-import {REPORT_EXPORT_FORMAT, REPORT_OVERVIEW_TREND_DAYS, TREND_RANGE} from '@/constants/report'
+import {REPORT_OVERVIEW_TREND_DAYS, TREND_RANGE} from '@/constants/report'
+import ReportCenterHeader from './components/ReportCenterHeader.vue'
+import {createReportCenterActions} from './components/reportCenterActions'
 import type {ReportSwitcherState} from './overview/config'
 import {createReportSwitcherField} from './overview/config'
 
@@ -75,55 +77,22 @@ const visibleTrend = computed(() =>
         : passRateTrend.value,
 )
 
-function notImplemented(feature: string): void {
-  message.info(`${feature}后端接口未实现`)
-}
-
-// 导出菜单
-const onExport: MenuProps['onClick'] = ({key}) => {
-  if (key === REPORT_EXPORT_FORMAT.EXCEL) {
-    void exportCurrentReport(REPORT_EXPORT_FORMAT.EXCEL)
-    return
-  }
-  if (key === REPORT_EXPORT_FORMAT.CSV) {
-    exportTrendCsv()
-    return
-  }
-  notImplemented(`导出${EXPORT_NAME_MAP[String(key)] ?? ''}`)
-}
-
-// 链路、变更与趋势操作
-function compareLinkVersion(): void {
-  notImplemented('链路版本对比')
-}
-
-function viewLinkReport(_item: LinkAnalysisItem): void {
-  notImplemented('链路分析报告')
-}
-
-function exportLinkReport(): void {
-  notImplemented('链路报告导出')
-}
-
-function associateChangeAnalysis(): void {
-  notImplemented('关联变更分析')
-}
-
-function viewChangeDetail(_item: ChangeQualityItem): void {
-  notImplemented('变更质量详情')
-}
-
-function exportChangeQuality(): void {
-  notImplemented('变更质量报表导出')
-}
-
-function compareTrendPeriod(): void {
-  notImplemented('趋势周期对比')
-}
-
-function editDefect(item: DefectRecord): void {
-  openDefectEdit(item)
-}
+// 页面交互动作：导出菜单分发、未实现功能提示与缺陷编辑适配
+const {
+  onExport,
+  compareLinkVersion,
+  viewLinkReport,
+  exportLinkReport,
+  associateChangeAnalysis,
+  viewChangeDetail,
+  exportChangeQuality,
+  compareTrendPeriod,
+  editDefect,
+} = createReportCenterActions({
+  exportCurrentReport,
+  exportTrendCsv,
+  openDefectEdit,
+})
 
 // 切换同一任务不同执行次数的报告；选中值始终以当前报告为准
 const reportSwitcher: ReportSwitcherState = {
@@ -141,30 +110,14 @@ const reportSwitcherField = computed(() => createReportSwitcherField(reportOptio
 
 <template>
   <div class="page">
-    <PageHeader description="测试报告、链路分析、变更质量与质量趋势" title="质量报告中心">
-      <template #extra>
-        <ActionButton
-            v-if="currentReport && currentReport.status === REPORT_STATUS.DRAFT"
-            :loading="reportActionLoading"
-            :show-icon="false"
-            action="default"
-            text="发布报告"
-            type="primary"
-            @click="publishCurrentReport"
-        />
-        <ActionButton action="create" text="录入缺陷" type="default" @click="openDefectModal()">
-          <template #icon>
-            <BugOutlined/>
-          </template>
-        </ActionButton>
-        <a-dropdown>
-          <ActionButton :loading="exportLoading" action="export" text="导出报告"/>
-          <template #overlay>
-            <a-menu :items="EXPORT_MENU" @click="onExport"/>
-          </template>
-        </a-dropdown>
-      </template>
-    </PageHeader>
+    <ReportCenterHeader
+        :action-loading="reportActionLoading"
+        :export-loading="exportLoading"
+        :report="currentReport"
+        @publish="publishCurrentReport"
+        @create-defect="openDefectModal()"
+        @export-click="onExport"
+    />
 
     <a-tabs v-model:active-key="activeTab">
       <a-tab-pane key="report" tab="测试报告">

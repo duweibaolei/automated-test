@@ -3,7 +3,7 @@
  *
  * @Author ByDWL
  */
-import type {ResourceType} from '@/modules/system/role/types'
+import type {ResourceType} from '@/types/common'
 import type {PassRateLevel} from '@/constants/report'
 import {PASS_RATE_COLORS, PASS_RATE_THRESHOLDS} from '@/constants/report'
 import {ENABLE_STATUS} from '@/constants/status'

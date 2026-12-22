@@ -1,0 +1,103 @@
+"""
+组合根 Agent 工厂
+构造上下文存储、运行态存储、意图识别器与总 Agent，全部保持单例语义。
+
+@Author ByDWL
+"""
+
+from functools import lru_cache
+
+from app.agents.contracts.enums.agent_type import AgentType
+from app.agents.master.agent import MasterAgent
+from app.agents.master.planning import LlmTaskPlanner
+from app.agents.memory.in_memory_context_store import InMemoryContextStore
+from app.agents.ports.intent_resolver import IntentResolverPort
+from app.agents.ports.sub_agent import SubAgentPort
+from app.agents.routing.composite_intent_resolver import CompositeIntentResolver
+from app.agents.routing.llm_intent_resolver import LlmIntentResolver
+from app.agents.routing.rule_intent_resolver import RuleIntentResolver
+from app.agents.runstore.in_memory_run_store import InMemoryRunStore
+from app.agents.subagents.case_generation.agent import CaseGenerationAgent
+from app.agents.subagents.risk.agent import RiskAgent
+from app.agents.subagents.root_cause.agent import RootCauseAgent
+from app.agents.subagents.summary.agent import SummaryAgent
+from app.composition.capabilities import (
+    get_case_generation_service,
+    get_risk_service,
+    get_root_cause_service,
+    get_summary_service,
+)
+from app.composition.core import get_llm_client
+from app.core.config import get_settings
+
+
+@lru_cache(maxsize=1)
+def get_agent_context_store() -> InMemoryContextStore:
+    """
+    获取短期上下文存储单例
+    进程内实现，要求单 worker、单副本部署。
+
+    返回：
+        InMemoryContextStore: 上下文存储
+    """
+    settings = get_settings()
+    return InMemoryContextStore(
+        max_turns=settings.AGENT_CONTEXT_MAX_TURNS,
+        ttl_seconds=settings.AGENT_CONTEXT_TTL_SECONDS,
+    )
+
+
+@lru_cache(maxsize=1)
+def get_agent_run_store() -> InMemoryRunStore:
+    """
+    获取运行态存储单例
+    进程内实现，重启即丢失，要求单 worker、单副本部署。
+
+    返回：
+        InMemoryRunStore: 运行态存储
+    """
+    return InMemoryRunStore(ttl_seconds=get_settings().AGENT_RUN_TTL_SECONDS)
+
+
+@lru_cache(maxsize=1)
+def get_intent_resolver() -> IntentResolverPort:
+    """
+    获取意图识别器单例
+    规则识别为基线；配置开启 LLM 兜底时叠加组合识别（规则未命中由 LLM 判断）。
+
+    返回：
+        IntentResolverPort: 意图识别器
+    """
+    settings = get_settings()
+    if settings.AGENT_LLM_INTENT_ENABLED:
+        return CompositeIntentResolver(RuleIntentResolver(), LlmIntentResolver(get_llm_client()))
+    return RuleIntentResolver()
+
+
+@lru_cache(maxsize=1)
+def get_master_agent() -> MasterAgent:
+    """
+    获取总 Agent 单例
+
+    返回：
+        MasterAgent: 总 Agent
+    """
+    settings = get_settings()
+    agents: dict[AgentType, SubAgentPort] = {
+        AgentType.RISK_ANALYSIS: RiskAgent(get_risk_service()),
+        AgentType.SUMMARY: SummaryAgent(get_summary_service()),
+        AgentType.ROOT_CAUSE: RootCauseAgent(get_root_cause_service()),
+        AgentType.CASE_GENERATION: CaseGenerationAgent(get_case_generation_service()),
+    }
+    planner = LlmTaskPlanner(get_llm_client()) if settings.AGENT_LLM_PLANNER_ENABLED else None
+    return MasterAgent(
+        intent_resolver=get_intent_resolver(),
+        agents=agents,
+        context_store=get_agent_context_store(),
+        run_store=get_agent_run_store(),
+        task_planner=planner,
+        model_version=settings.LLM_MODEL if settings.llm_enabled else None,
+        task_timeout_seconds=settings.AGENT_TASK_TIMEOUT_SECONDS,
+        total_timeout_seconds=settings.AGENT_TOTAL_TIMEOUT_SECONDS,
+        retry_interval_seconds=settings.AGENT_RETRY_INTERVAL_SECONDS,
+    )

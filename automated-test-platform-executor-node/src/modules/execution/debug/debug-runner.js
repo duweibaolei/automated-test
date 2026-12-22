@@ -15,10 +15,10 @@ import {
 } from '../../../constants/index.js'
 import {toErrorReason} from '../../../shared/error-message.js'
 import {capturePageScreenshot} from '../../browser/screenshot.js'
-import {precheck} from '../context/precheck.js'
-import {maskStepResult} from '../context/secret-masker.js'
+import {precheck} from '../context/validation/precheck.js'
+import {maskStepResult} from '../context/variables/secret-masker.js'
 import {buildDebugEvent} from '../result/result-builder.js'
-import {createSessionStepExecutor} from '../step/step-executor.js'
+import {createSessionStepExecutor} from '../step/executor/step-executor.js'
 import {createDebugGate} from './debug-gate.js'
 
 /**
@@ -141,6 +141,8 @@ export function createDebugRunner({
                 page: session.page,
                 config,
                 log,
+                loginConfig: message?.loginConfig ?? null,
+                baseUrl: checked.contexts.baseUrl,
             })
 
             let index = 0

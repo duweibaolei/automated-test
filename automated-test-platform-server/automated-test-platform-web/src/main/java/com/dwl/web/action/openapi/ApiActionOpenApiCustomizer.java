@@ -5,14 +5,10 @@ import com.dwl.common.util.StringUtils;
 import com.dwl.web.action.ActionDefinition;
 import com.dwl.web.action.ActionParameter;
 import com.dwl.web.action.ApiActionRegistry;
-import io.swagger.v3.core.converter.ModelConverters;
-import io.swagger.v3.core.converter.ResolvedSchema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.models.*;
-import io.swagger.v3.oas.models.media.*;
 import io.swagger.v3.oas.models.parameters.Parameter;
-import io.swagger.v3.oas.models.parameters.RequestBody;
 import io.swagger.v3.oas.models.responses.ApiResponses;
 import lombok.RequiredArgsConstructor;
 import org.springdoc.core.customizers.OpenApiCustomizer;
@@ -23,17 +19,14 @@ import org.springframework.stereotype.Component;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
-
-import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
-import static org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE;
 
 /**
  * 接口动作 OpenAPI 定制器
  * <p>
  * 动作提供器的方法不承载 HTTP 映射，springdoc 无法按控制器扫描到，这里在文档生成阶段
  * 按动作注册表补齐动作路径、出入参与响应说明；实际调用入口仍为统一动作协议，对外契约不变。
+ * 请求体模型构造由 {@link ApiActionSchemaFactory} 承担
  *
  * @Author ByDWL
  */
@@ -42,6 +35,7 @@ import static org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE;
 public class ApiActionOpenApiCustomizer implements OpenApiCustomizer {
 
     private final ApiActionRegistry apiActionRegistry;
+    private final ApiActionSchemaFactory schemaFactory;
 
     /**
      * 在文档生成阶段补齐全部已注册动作
@@ -54,8 +48,8 @@ public class ApiActionOpenApiCustomizer implements OpenApiCustomizer {
         Components components = Objects.isNull(openApi.getComponents())
                 ? new Components() : openApi.getComponents();
         openApi.setComponents(components);
-        apiActionRegistry.definitions().forEach((domain, actions) ->
-                actions.forEach((action, definition) -> addPath(paths, components, domain, action, definition)));
+        apiActionRegistry.definitions().forEach((module, actions) ->
+                actions.forEach((action, definition) -> addPath(paths, components, module, action, definition)));
         openApi.setPaths(paths);
     }
 
@@ -64,19 +58,19 @@ public class ApiActionOpenApiCustomizer implements OpenApiCustomizer {
      *
      * @param paths      文档路径集合
      * @param components 文档模型集合
-     * @param domain     业务域
+     * @param module     业务模块编码
      * @param action     动作编码
      * @param definition 动作定义
      */
-    private void addPath(Paths paths, Components components, String domain,
+    private void addPath(Paths paths, Components components, String module,
                          String action, ActionDefinition definition) {
         String entryPath = definition.open()
                 ? ActionConstant.OPEN_ACTION_PATH : ActionConstant.ACTION_PATH;
         String docPath = entryPath + "/" + action;
         if (Objects.nonNull(paths.get(docPath))) {
-            docPath = entryPath + "/" + domain + "." + action;
+            docPath = entryPath + "/" + module + "." + action;
         }
-        Operation operation = buildOperation(components, entryPath, action, definition);
+        Operation operation = buildOperation(components, module, entryPath, action, definition);
         paths.addPathItem(docPath, new PathItem().post(operation));
     }
 
@@ -84,12 +78,13 @@ public class ApiActionOpenApiCustomizer implements OpenApiCustomizer {
      * 组装单个动作的接口说明
      *
      * @param components 文档模型集合
+     * @param module     业务模块编码
      * @param entryPath  实际动作入口
      * @param action     动作编码
      * @param definition 动作定义
      * @return 接口说明
      */
-    private Operation buildOperation(Components components, String entryPath,
+    private Operation buildOperation(Components components, String module, String entryPath,
                                      String action, ActionDefinition definition) {
         Method method = AopUtils.getMostSpecificMethod(definition.method(),
                 AopUtils.getTargetClass(definition.target()));
@@ -100,10 +95,11 @@ public class ApiActionOpenApiCustomizer implements OpenApiCustomizer {
         operation.setSummary(summary(annotation, action));
         operation.setDescription(description(annotation, entryPath, action, definition.open()));
         operation.addTagsItem(tagOf(definition));
+        operation.addExtension("x-module", module);
         operation.addExtension("x-action", action);
         operation.addExtension("x-actual-path", entryPath);
         applyParameters(operation, definition.parameters());
-        applyRequestBody(operation, components, action, definition.parameters());
+        schemaFactory.applyRequestBody(operation, components, action, definition.parameters());
         applyResponses(operation, annotation, method);
         return operation;
     }
@@ -177,7 +173,7 @@ public class ApiActionOpenApiCustomizer implements OpenApiCustomizer {
         parameter.setName(actionParameter.name());
         parameter.setIn(locationOf(actionParameter.source()));
         parameter.setRequired(actionParameter.required());
-        parameter.setSchema(schemaOf(actionParameter.parameter().getType()));
+        parameter.setSchema(schemaFactory.schemaOf(actionParameter.parameter().getType()));
         if (Objects.nonNull(actionParameter.defaultValue())) {
             parameter.setDescription("默认值：" + actionParameter.defaultValue());
         }
@@ -196,116 +192,6 @@ public class ApiActionOpenApiCustomizer implements OpenApiCustomizer {
             case HEADER -> "header";
             default -> "query";
         };
-    }
-
-    /**
-     * 补齐请求体说明，JSON 动作使用 action + payload 结构，文件动作使用 multipart 结构
-     *
-     * @param operation  接口说明
-     * @param components 文档模型集合
-     * @param action     动作编码
-     * @param parameters 动作参数定义
-     */
-    private void applyRequestBody(Operation operation, Components components, String action,
-                                  List<ActionParameter> parameters) {
-        List<ActionParameter> bodyParameters = parameters.stream()
-                .filter(item -> item.source() == ActionParameter.Source.BODY).toList();
-        List<ActionParameter> fileParameters = parameters.stream()
-                .filter(item -> item.source() == ActionParameter.Source.FILE).toList();
-        if (bodyParameters.isEmpty() && fileParameters.isEmpty()) {
-            return;
-        }
-        Content content = new Content();
-        if (!bodyParameters.isEmpty()) {
-            content.addMediaType(APPLICATION_JSON_VALUE,
-                    new MediaType().schema(jsonBodySchema(components, action, bodyParameters)));
-        }
-        if (!fileParameters.isEmpty()) {
-            content.addMediaType(MULTIPART_FORM_DATA_VALUE,
-                    new MediaType().schema(fileBodySchema(fileParameters)));
-        }
-        RequestBody requestBody = new RequestBody();
-        requestBody.setRequired(true);
-        requestBody.setContent(content);
-        operation.setRequestBody(requestBody);
-    }
-
-    /**
-     * 构造 JSON 请求体模型：action 固定为动作编码，payload 为动作命令对象
-     *
-     * @param components     文档模型集合
-     * @param action         动作编码
-     * @param bodyParameters 请求体参数定义
-     * @return 请求体模型
-     */
-    private Schema<?> jsonBodySchema(Components components, String action,
-                                     List<ActionParameter> bodyParameters) {
-        ObjectSchema schema = new ObjectSchema();
-        schema.setDescription("统一动作请求体：action 固定为动作编码，payload 为动作参数");
-        StringSchema actionSchema = new StringSchema();
-        actionSchema.setEnum(List.of(action));
-        actionSchema.setDescription("动作编码");
-        schema.addProperty(ActionConstant.ACTION_PARAM, actionSchema);
-        if (bodyParameters.size() == 1) {
-            schema.addProperty(ActionConstant.PAYLOAD_PARAM, bodySchema(components, bodyParameters.getFirst()));
-        } else {
-            ObjectSchema payload = new ObjectSchema();
-            bodyParameters.forEach(item -> payload.addProperty(item.name(), bodySchema(components, item)));
-            schema.addProperty(ActionConstant.PAYLOAD_PARAM, payload);
-        }
-        schema.setRequired(List.of(ActionConstant.ACTION_PARAM, ActionConstant.PAYLOAD_PARAM));
-        return schema;
-    }
-
-    /**
-     * 解析单个请求体参数的对象模型，并登记引用模型
-     *
-     * @param components      文档模型集合
-     * @param actionParameter 请求体参数定义
-     * @return 参数模型
-     */
-    private Schema<?> bodySchema(Components components, ActionParameter actionParameter) {
-        Class<?> type = actionParameter.parameter().getType();
-        ResolvedSchema resolved = ModelConverters.getInstance().readAllAsResolvedSchema(type);
-        if (Objects.isNull(resolved)) {
-            return schemaOf(type);
-        }
-        if (Objects.nonNull(resolved.referencedSchemas)) {
-            resolved.referencedSchemas.forEach((name, schema) -> addSchema(components, name, schema));
-        }
-        return Objects.isNull(resolved.schema) ? schemaOf(type) : resolved.schema;
-    }
-
-    /**
-     * 构造文件上传请求体模型
-     *
-     * @param fileParameters 文件参数定义
-     * @return 请求体模型
-     */
-    private Schema<?> fileBodySchema(List<ActionParameter> fileParameters) {
-        ObjectSchema schema = new ObjectSchema();
-        schema.setDescription("文件上传请求体：字段名与文件参数名一致");
-        fileParameters.forEach(item -> {
-            StringSchema fileSchema = new StringSchema();
-            fileSchema.setFormat("binary");
-            schema.addProperty(item.name(), fileSchema);
-        });
-        return schema;
-    }
-
-    /**
-     * 登记引用模型，已存在的同名模型不覆盖
-     *
-     * @param components 文档模型集合
-     * @param name       模型名
-     * @param schema     模型定义
-     */
-    @SuppressWarnings({"rawtypes"})
-    private void addSchema(Components components, String name, Schema<?> schema) {
-        Map<String, Schema> schemas = components.getSchemas();
-        if (Objects.isNull(schemas) || !schemas.containsKey(name)) {
-            components.addSchemas(name, schema);
-        }
     }
 
     /**
@@ -364,30 +250,5 @@ public class ApiActionOpenApiCustomizer implements OpenApiCustomizer {
                 new io.swagger.v3.oas.models.responses.ApiResponse();
         response.setDescription(description);
         return response;
-    }
-
-    /**
-     * 简单类型到文档模型的映射，其余类型按字符串描述
-     *
-     * @param type 参数类型
-     * @return 文档模型
-     */
-    private Schema<?> schemaOf(Class<?> type) {
-        if (Integer.class.equals(type) || int.class.equals(type)) {
-            return new IntegerSchema();
-        }
-        if (Long.class.equals(type) || long.class.equals(type)) {
-            IntegerSchema schema = new IntegerSchema();
-            schema.setFormat("int64");
-            return schema;
-        }
-        if (Boolean.class.equals(type) || boolean.class.equals(type)) {
-            return new BooleanSchema();
-        }
-        if (Double.class.equals(type) || double.class.equals(type)
-                || Float.class.equals(type) || float.class.equals(type)) {
-            return new NumberSchema();
-        }
-        return new StringSchema();
     }
 }

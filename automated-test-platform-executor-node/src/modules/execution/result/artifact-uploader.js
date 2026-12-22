@@ -15,6 +15,7 @@ import {
     DEFAULT_OCTET_STREAM_CONTENT_TYPE,
     NODE_TOKEN_HEADER,
 } from '../../../constants/index.js'
+import {joinUrl} from '../shared/url.js'
 
 /** 扩展名到内容类型的映射 */
 const CONTENT_TYPES = Object.freeze({
@@ -93,9 +94,8 @@ export function createArtifactUploader({config, log}) {
                 name,
             )
 
-            const baseUrl = String(settings.baseUrl ?? '').replace(/\/+$/, '')
             const response = await fetch(
-                `${baseUrl}${ARTIFACT_UPLOAD_PATH}`,
+                joinUrl(settings.baseUrl ?? '', ARTIFACT_UPLOAD_PATH),
                 {
                     method: 'POST',
                     headers: {[NODE_TOKEN_HEADER]: settings.nodeToken},

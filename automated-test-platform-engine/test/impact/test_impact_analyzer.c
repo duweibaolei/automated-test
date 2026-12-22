@@ -421,22 +421,30 @@ static int test_vue_impact(const char* repo_path) {
     ASSERT_TRUE(entry->evidence != NULL && strstr(entry->evidence, "UserRow.vue") != NULL,
                 "Vue 一层依赖依据应包含 UserRow.vue");
 
-    entry = find_scope(&result, "web/src/pages/UserView.vue");
-    ASSERT_TRUE(entry != NULL, "缺少二层受影响的 Vue 页面");
+    /* 前端页面在代码分析阶段解析 Vue Router，范围路径回填为完整路由路径 */
+    entry = find_scope(&result, "/home/user-view");
+    ASSERT_TRUE(entry != NULL, "缺少二层受影响的 Vue 页面（应按路由路径回填）");
     ASSERT_TRUE(strcmp(entry->scope_type, "frontend_page") == 0, "Vue 页面范围类型错误");
     ASSERT_TRUE(strcmp(entry->impact_kind, "transitive_dependent") == 0,
                 "Vue 二层依赖影响类型错误");
     ASSERT_TRUE(entry->evidence != NULL && strstr(entry->evidence, "使用组件 UserTable") !=
                                                NULL,
                 "Vue 组件引用依据应包含 UserTable");
+    ASSERT_TRUE(entry->evidence != NULL &&
+                    strstr(entry->evidence, "web/src/pages/UserView.vue") != NULL,
+                "Vue 页面依据应保留源码文件路径");
+    ASSERT_TRUE(entry->evidence != NULL && strstr(entry->evidence, "/home/user-view") != NULL,
+                "Vue 页面依据应包含前端路由");
+    ASSERT_TRUE(find_scope(&result, "web/src/pages/UserView.vue") == NULL,
+                "可解析路由的页面范围不应保留 .vue 文件路径");
     impact_result_free(&result);
 
     /* 别名 import：@/api/user 按唯一后缀解析到 web/src/api/user.ts */
     result = bridge_analyze_impact(7, repo_path, "main", NULL, api_changed, 1, NULL, NULL);
     ASSERT_TRUE(result.code == 200, "Vue 别名导入影响分析返回码错误");
 
-    entry = find_scope(&result, "web/src/pages/UserView.vue");
-    ASSERT_TRUE(entry != NULL, "缺少别名导入对应的 Vue 页面条目");
+    entry = find_scope(&result, "/home/user-view");
+    ASSERT_TRUE(entry != NULL, "缺少别名导入对应的 Vue 页面条目（应按路由路径回填）");
     ASSERT_TRUE(strcmp(entry->impact_kind, "direct_dependent") == 0, "Vue 别名导入影响类型错误");
     ASSERT_TRUE(entry->evidence != NULL && strstr(entry->evidence, "@/api/user") != NULL,
                 "Vue 页面依据应包含 @/api/user");
@@ -446,6 +454,22 @@ static int test_vue_impact(const char* repo_path) {
     ASSERT_TRUE(entry->evidence != NULL && strstr(entry->evidence, "@/api/user") != NULL,
                 "Vue 组件依据应包含 @/api/user");
     impact_result_free(&result);
+
+    /* 静态导入组件同样解析：Login.vue -> /login */
+    {
+        ImpactChangedFile login_changed[] = {{"web/src/pages/Login.vue", NULL, 0, NULL, 0}};
+
+        result = bridge_analyze_impact(7, repo_path, "main", NULL, login_changed, 1, NULL, NULL);
+        ASSERT_TRUE(result.code == 200, "静态导入页面影响分析返回码错误");
+        entry = find_scope(&result, "/login");
+        ASSERT_TRUE(entry != NULL, "静态导入页面应按路由路径 /login 回填");
+        ASSERT_TRUE(strcmp(entry->scope_type, "frontend_page") == 0,
+                    "静态导入页面范围类型错误");
+        ASSERT_TRUE(entry->evidence != NULL &&
+                        strstr(entry->evidence, "web/src/pages/Login.vue") != NULL,
+                    "静态导入页面依据应保留源码路径");
+        impact_result_free(&result);
+    }
 
     return 0;
 }

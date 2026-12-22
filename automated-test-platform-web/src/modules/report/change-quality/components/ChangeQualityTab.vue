@@ -5,6 +5,8 @@
   @Author ByDWL
 -->
 <script lang="ts" setup>
+import {CHANGE_CASE_COLUMNS} from '../config'
+
 const props = defineProps<{
   // 变更质量明细
   items: ChangeQualityItem[]
@@ -21,15 +23,6 @@ const emit = defineEmits<{
 const range = ref<string>(CHANGE_RANGE_OPTIONS[0].value)
 
 const cards = computed(() => buildChangeQualityCards(props.overview))
-
-// 用例粒度列
-const CASE_COLUMNS: TableColumnsType<ChangeCaseQualityItem> = [
-  {title: '用例', dataIndex: 'caseNo', key: 'caseName'},
-  {title: '执行次数', dataIndex: 'executionCount', key: 'executionCount', width: 100},
-  {title: '通过/失败', key: 'caseResult', width: 120},
-  {title: '用例通过率', dataIndex: 'passRate', key: 'casePassRate', width: 120},
-  {title: '缺陷数', dataIndex: 'defectCount', key: 'caseDefects', width: 100},
-]
 
 const cellRenderers = {
   passRate: textCell<ChangeQualityItem>(
@@ -114,7 +107,7 @@ const caseCellRenderers = {
         <template #expandedRowRender="{record}">
           <DataTable
               :cell-renderers="caseCellRenderers"
-              :columns="CASE_COLUMNS"
+              :columns="CHANGE_CASE_COLUMNS"
               :data-source="(record as ChangeQualityItem).cases ?? []"
               row-key="caseId"
               size="small"

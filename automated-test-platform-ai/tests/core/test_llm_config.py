@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from app.clients.llm_request import LLMRequestBuilder
+from app.clients.llm import LLMRequestBuilder
 from app.core.config import Settings
 from app.core.llm_config import ApiKeyConfig, LlmConfigProvider, load_catalog
 

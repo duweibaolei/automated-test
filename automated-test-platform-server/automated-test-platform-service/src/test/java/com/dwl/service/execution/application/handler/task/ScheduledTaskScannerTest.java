@@ -65,7 +65,7 @@ class ScheduledTaskScannerTest {
 
         verify(createTestTaskCommandHandler, times(1)).handle(any());
         verify(triggerTestTaskCommandHandler, times(2)).handle(any(TriggerTestTaskCommand.class));
-        verify(testTaskRepository, never()).releaseNextFireTime(any(), any(), any());
+        verify(testTaskRepository, never()).claimNextFireTime(any(), any(), any());
     }
 
     /**
@@ -85,7 +85,7 @@ class ScheduledTaskScannerTest {
 
         scanner().scanAt(now);
 
-        verify(testTaskRepository).releaseNextFireTime(TEMPLATE_ID, following, previous);
+        verify(testTaskRepository).claimNextFireTime(TEMPLATE_ID, following, previous);
         verify(triggerTestTaskCommandHandler, never()).handle(any(TriggerTestTaskCommand.class));
     }
 
@@ -104,7 +104,7 @@ class ScheduledTaskScannerTest {
 
         scanner().scanAt(now);
 
-        verify(testTaskRepository).releaseNextFireTime(TEMPLATE_ID, following, previous);
+        verify(testTaskRepository).claimNextFireTime(TEMPLATE_ID, following, previous);
         verify(createTestTaskCommandHandler, never()).handle(any());
         verify(triggerTestTaskCommandHandler, never()).handle(any(TriggerTestTaskCommand.class));
     }
@@ -124,7 +124,7 @@ class ScheduledTaskScannerTest {
 
         verify(createTestTaskCommandHandler, never()).handle(any());
         verify(triggerTestTaskCommandHandler, never()).handle(any(TriggerTestTaskCommand.class));
-        verify(testTaskRepository, never()).releaseNextFireTime(any(), any(), any());
+        verify(testTaskRepository, never()).claimNextFireTime(any(), any(), any());
     }
 
     /**

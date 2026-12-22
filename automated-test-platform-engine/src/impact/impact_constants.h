@@ -57,8 +57,6 @@ extern "C" {
 /** impact 模块动态数组初始容量（名称/符号/依赖/影响条目统一） */
 #define IMPACT_ARRAY_INITIAL_CAPACITY 16
 
-/** 依赖图反向邻接表初始容量（每个节点的入边数预期较小） */
-#define IMPACT_GRAPH_LIST_INITIAL_CAPACITY 4
 
 /** 路径索引动态数组初始容量（独立，因路径索引预期条目更多） */
 #define IMPACT_PATH_INDEX_INITIAL_CAPACITY 128
@@ -89,6 +87,15 @@ extern "C" {
 
 /** 结果条目总数上限 */
 #define IMPACT_MAX_IMPACTS          300
+
+/** 单个仓库最多解析的前端路由配置文件数 */
+#define IMPACT_MAX_ROUTER_FILES     8
+
+/** 前端路由映射条目上限 */
+#define IMPACT_MAX_ROUTE_ENTRIES    128
+
+/** 单个路由配置文件的词法记号上限 */
+#define IMPACT_MAX_ROUTE_TOKENS     16384
 
 /* ============================
  * Scope 字段长度上限

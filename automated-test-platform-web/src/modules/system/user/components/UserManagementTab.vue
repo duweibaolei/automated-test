@@ -71,14 +71,6 @@ function handleFilterChange(name: keyof UserFilterState): void {
       </template>
     </FilterBar>
 
-    <a-alert
-        class="api-alert"
-        description="用户分页、详情、创建、更新、删除和重置密码使用 system.query、system.command，resource=user；角色下拉使用 resource=role 的 list 查询。"
-        message="本面板已对接真实后端接口"
-        show-icon
-        type="success"
-    />
-
     <DataTable
         :cell-renderers="cellRenderers"
         :columns="USER_TABLE_COLUMNS"

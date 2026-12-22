@@ -49,14 +49,6 @@ const {
       </template>
     </FilterBar>
 
-    <a-alert
-        class="api-alert"
-        description="环境分页、详情与创建、更新、删除统一使用 system.query、system.command，resource=environment。"
-        message="本面板已对接真实后端接口"
-        show-icon
-        type="success"
-    />
-
     <DataTable
         :cell-renderers="cellRenderers"
         :columns="ENVIRONMENT_TABLE_COLUMNS"

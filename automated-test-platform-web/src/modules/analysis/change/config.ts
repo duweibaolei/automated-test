@@ -6,6 +6,7 @@
 import {NUMERIC_FLAG_TRUE} from '@/constants/backend'
 import {TRIGGER_SOURCE} from '@/constants/status'
 import {REGRESSION_TASK_NAME_MAX_LENGTH} from '@/constants/task'
+import {RISK_LEVEL_OPTIONS} from '@/modules/analysis/shared/config'
 import type {ChangeAnalysisFilterState} from './types'
 
 // 触发来源筛选项
@@ -57,11 +58,6 @@ export function createChangeAnalysisFilterFields(
         },
     ]
 }
-
-// 风险等级调整选项
-export const RISK_LEVEL_OPTIONS: SelectOption<RiskLevel>[] = (['high', 'medium', 'low'] as RiskLevel[]).map(
-    (value) => ({label: RISK_LEVEL_META[value].label, value}),
-)
 
 // 手动分析表单；必填星号沿用原视觉提示，提交校验仍由父级流程负责
 export const MANUAL_ANALYSIS_FORM_FIELDS: FieldSchema<ManualAnalysisForm>[] = [

@@ -22,10 +22,9 @@
 
 #include <git2.h>
 
-#include "../diff/diff_temp_dir.h"
-#include "common/string/engine_string.h"
+#include "common/fs/engine_temp_dir.h"
 #include "git/git_error.h"
-#include "git/repo_cache.h"
+#include "git/cache/repo_cache.h"
 #include "impact_constants.h"
 #include "impact_error.h"
 #include "impact_internal.h"
@@ -38,7 +37,7 @@ struct ImpactRepo {
     git_repository* repository;         /**< 仓库 */
     git_tree* tree;                     /**< 分支树 */
     ImpactPathIndex paths;              /**< 支持的文件路径 */
-    char temp_path[DIFF_TEMP_PATH_SIZE];/**< 临时目录 */
+    char temp_path[ENGINE_TEMP_PATH_SIZE];/**< 临时目录 */
     int has_temp_path;                  /**< 是否已创建临时目录 */
     int libgit2_ready;                  /**< 是否已初始化 libgit2 */
     char resolved_revision[ATP_BUFFER_SIZE_REVISION];  /**< 实际解析到的修订 */
@@ -127,12 +126,93 @@ static int resolve_branch_tree(git_repository* repository, const char* branch,
  * @param out_message 输出错误消息
  * @return 0 成功，非 0 失败
  */
+/**
+ * 初始化 libgit2 并打开仓库缓存会话
+ *
+ * @param repo 仓库状态
+ * @param repo_url 仓库 URL
+ * @param credential_type 凭证类型
+ * @param credential_key 凭证密钥
+ * @param repo_id 仓库 ID
+ * @param out_code 输出错误码
+ * @param out_message 输出错误消息
+ * @return 0 成功，-1 失败
+ */
+static int impact_repo_prepare_session(ImpactRepo* repo, const char* repo_url,
+                                       const char* credential_type,
+                                       const char* credential_key, long long repo_id,
+                                       int* out_code, const char** out_message) {
+    RepoCacheResult repo_session;
+    const char* message = NULL;
+    int code;
+
+    memset(&repo_session, 0, sizeof(repo_session));
+    if (git_libgit2_init() < 0) {
+        *out_code = ENGINE_INTERNAL_ERROR;
+        *out_message = "libgit2 初始化失败";
+        return -1;
+    }
+    repo->libgit2_ready = 1;
+    // 与 diff 共享同一仓库缓存：命中时不再完整克隆
+    if (repo_cache_open(repo_url, credential_type, credential_key, repo_id,
+                        &repo_session) != 0) {
+        // 错误分类、URL 掩码与文案统一由 git 模块生成，impact 不再维护重复实现
+        code = git_last_repository_access_error(&message);
+        *out_code = code;
+        *out_message = message;
+        return -1;
+    }
+    repo->repository = repo_session.repository;
+    memcpy(repo->temp_path, repo_session.path, sizeof(repo->temp_path));
+    repo->has_temp_path = repo_session.cached ? 0 : 1;
+    return 0;
+}
+
+/**
+ * 解析分支或提交修订为树对象
+ *
+ * @param repo 仓库状态
+ * @param branch 分支名称
+ * @param end_commit 结束提交
+ * @param out_code 输出错误码
+ * @param out_message 输出错误消息
+ * @return 0 成功，-1 失败
+ */
+static int impact_repo_resolve_tree(ImpactRepo* repo, const char* branch,
+                                    const char* end_commit, int* out_code,
+                                    const char** out_message) {
+    if (resolve_branch_tree(repo->repository, branch, end_commit, &repo->tree,
+                            repo->resolved_revision, sizeof(repo->resolved_revision),
+                            &repo->anchor_fallback) != 0) {
+        *out_code = ENGINE_NOT_FOUND;
+        *out_message = impact_set_error(
+            "分支或修订不存在：%s",
+            (end_commit != NULL && end_commit[0] != '\0')
+                ? end_commit
+                : ((branch != NULL && branch[0] != '\0') ? branch : ATP_GIT_REF_HEAD));
+        return -1;
+    }
+    return 0;
+}
+
+/**
+ * 打开仓库
+ *
+ * @param repo_url 仓库 URL
+ * @param branch 分支名称
+ * @param end_commit 结束提交
+ * @param credential_type 凭证类型
+ * @param credential_key 凭证密钥
+ * @param repo_id 仓库 ID
+ * @param out 输出句柄
+ * @param out_code 输出错误码
+ * @param out_message 输出错误消息
+ * @return 0 成功，非 0 失败
+ */
 int impact_repo_open(const char* repo_url, const char* branch, const char* end_commit,
                      const char* credential_type, const char* credential_key, long long repo_id,
                      ImpactRepo** out, int* out_code, const char** out_message) {
     ImpactRepo* repo;
-    RepoCacheResult repo_session;
-    int rc;
 
     if (out == NULL || out_code == NULL || out_message == NULL) {
         return -1;
@@ -140,14 +220,11 @@ int impact_repo_open(const char* repo_url, const char* branch, const char* end_c
     *out = NULL;
     *out_code = ENGINE_INTERNAL_ERROR;
     *out_message = "影响分析仓库打开失败";
-    memset(&repo_session, 0, sizeof(repo_session));
-
     if (repo_url == NULL || repo_url[0] == '\0') {
         *out_code = ENGINE_BAD_REQUEST;
         *out_message = ATP_ENGINE_MSG_REPO_URL_REQUIRED;
         return -1;
     }
-
     repo = (ImpactRepo*)calloc(1U, sizeof(ImpactRepo));
     if (repo == NULL) {
         *out_code = ENGINE_INTERNAL_ERROR;
@@ -155,63 +232,14 @@ int impact_repo_open(const char* repo_url, const char* branch, const char* end_c
         return -1;
     }
     impact_path_index_init(&repo->paths);
-
-    rc = git_libgit2_init();
-    if (rc < 0) {
-        free(repo);
-        *out_code = ENGINE_INTERNAL_ERROR;
-        *out_message = "libgit2 初始化失败";
-        return -1;
-    }
-    repo->libgit2_ready = 1;
-
-    // 与 diff 共享同一仓库缓存：命中时不再完整克隆
-    if (repo_cache_open(repo_url, credential_type, credential_key, repo_id,
-                        &repo_session) != 0) {
-        const char* detail = impact_last_git_error();
-        // 错误分类统一走 git 模块：优先返回码与类别，文案匹配仅作兜底
-        const git_error* error = git_error_last();
-        const int error_class = (error != NULL) ? error->klass : GIT_ERROR_NONE;
-        const int code = git_error_map_clone(-1, error_class, detail);
-        char masked_detail[ATP_URL_MASK_BUFFER_SIZE];
-        // 错误文案可能带 user:token@ 形式的克隆地址，返回前统一掩码
-        const char* safe_detail =
-            atp_mask_url_credentials(detail, masked_detail, sizeof(masked_detail));
-        const char* message = (code == ENGINE_UNAUTHORIZED)
-                                  ? impact_set_error(
-                                        ATP_ENGINE_MSG_REPO_AUTH_FAILED_FORMAT,
-                                        safe_detail)
-                                  : impact_set_error(ATP_ENGINE_MSG_REPO_UNREACHABLE_FORMAT,
-                                                     safe_detail);
-
+    if (impact_repo_prepare_session(repo, repo_url, credential_type, credential_key,
+                                    repo_id, out_code, out_message) != 0 ||
+        impact_repo_resolve_tree(repo, branch, end_commit, out_code, out_message) != 0) {
         impact_repo_close(repo);
-        *out_code = code;
-        *out_message = message;
         return -1;
     }
-
-    repo->repository = repo_session.repository;
-    memcpy(repo->temp_path, repo_session.path, sizeof(repo->temp_path));
-    repo->has_temp_path = repo_session.cached ? 0 : 1;
-
-    if (resolve_branch_tree(repo->repository, branch, end_commit, &repo->tree,
-                            repo->resolved_revision, sizeof(repo->resolved_revision),
-                            &repo->anchor_fallback) != 0) {
-        const char* message = impact_set_error(
-            "分支或修订不存在：%s",
-            (end_commit != NULL && end_commit[0] != '\0')
-                ? end_commit
-                : ((branch != NULL && branch[0] != '\0') ? branch : ATP_GIT_REF_HEAD));
-
-        impact_repo_close(repo);
-        *out_code = ENGINE_NOT_FOUND;
-        *out_message = message;
-        return -1;
-    }
-
     impact_repo_collect_tree_paths(repo->tree, &repo->paths);
     impact_path_index_sort(&repo->paths);
-
     *out = repo;
     *out_code = ENGINE_OK;
     *out_message = NULL;
@@ -234,7 +262,7 @@ void impact_repo_close(ImpactRepo* repo) {
 
     if (repo->has_temp_path) {
         // 影响分析同样需要暴露清理失败，避免残留仓库静默累积
-        if (diff_temp_dir_remove(repo->temp_path) != 0) {
+        if (engine_temp_dir_remove(repo->temp_path) != 0) {
             fprintf(stderr, "[atp-engine] impact 临时目录清理失败，需人工处理\n");
         }
     }
@@ -339,64 +367,6 @@ int impact_repo_read_file(ImpactRepo* repo, const char* path, char** out_content
     git_blob_free(blob);
     git_tree_entry_free(entry);
     return 0;
-}
-
-#else /* ATP_HAVE_LIBGIT2 */
-struct ImpactRepo {
-    int unused;
-};
-
-int impact_repo_open(const char* repo_url, const char* branch, const char* end_commit,
-                     const char* credential_type, const char* credential_key, long long repo_id,
-                     ImpactRepo** out, int* out_code, const char** out_message) {
-    (void)repo_url;
-    (void)branch;
-    (void)end_commit;
-    (void)credential_type;
-    (void)credential_key;
-    (void)repo_id;
-    if (out != NULL) {
-        *out = NULL;
-    }
-    if (out_code != NULL) {
-        *out_code = ENGINE_NOT_IMPLEMENTED;
-    }
-    if (out_message != NULL) {
-        *out_message = ATP_ENGINE_MSG_LIBGIT2_NOT_COMPILED;
-    }
-    return -1;
-}
-
-void impact_repo_close(ImpactRepo* repo) {
-    (void)repo;
-}
-
-const ImpactPathIndex* impact_repo_paths(const ImpactRepo* repo) {
-    (void)repo;
-    return NULL;
-}
-
-int impact_repo_anchor_fallback(const ImpactRepo* repo) {
-    (void)repo;
-    return 0;
-}
-
-const char* impact_repo_resolved_revision(const ImpactRepo* repo) {
-    (void)repo;
-    return "";
-}
-
-int impact_repo_read_file(ImpactRepo* repo, const char* path, char** out_content,
-                          size_t* out_size) {
-    (void)repo;
-    (void)path;
-    if (out_content != NULL) {
-        *out_content = NULL;
-    }
-    if (out_size != NULL) {
-        *out_size = 0U;
-    }
-    return -1;
 }
 
 #endif /* ATP_HAVE_LIBGIT2 */

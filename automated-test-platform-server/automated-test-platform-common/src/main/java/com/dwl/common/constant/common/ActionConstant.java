@@ -18,6 +18,38 @@ public final class ActionConstant {
      */
     public static final String API_DOMAIN = "atp";
     /**
+     * 系统管理模块编码
+     */
+    public static final String MODULE_SYSTEM = "system";
+    /**
+     * 代码分析模块编码
+     */
+    public static final String MODULE_CODE_ANALYSIS = "code_analysis";
+    /**
+     * 测试管理模块编码
+     */
+    public static final String MODULE_TEST_MANAGEMENT = "test_management";
+    /**
+     * 执行管控模块编码
+     */
+    public static final String MODULE_EXECUTION = "execution";
+    /**
+     * 质量报表模块编码
+     */
+    public static final String MODULE_QUALITY = "quality";
+    /**
+     * 智能体模块编码
+     */
+    public static final String MODULE_AGENT = "agent";
+    /**
+     * 知识库模块编码
+     */
+    public static final String MODULE_KNOWLEDGE = "knowledge";
+    /**
+     * 跨业务域通用动作模块编码
+     */
+    public static final String MODULE_COMMON = "common";
+    /**
      * 普通业务动作入口路径
      */
     public static final String ACTION_PATH = "/api/atp/actions";

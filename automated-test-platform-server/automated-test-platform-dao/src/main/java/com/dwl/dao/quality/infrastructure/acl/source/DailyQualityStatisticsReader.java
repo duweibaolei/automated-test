@@ -10,6 +10,7 @@ import com.dwl.dao.system.mapper.environment.EnvironmentMapper;
 import com.dwl.dao.test_management.mapper.testcase.TestCaseMapper;
 import com.dwl.model.domain.execution.aggregate.TaskExecution;
 import com.dwl.model.domain.execution.aggregate.TestTask;
+import com.dwl.model.domain.execution.support.ExecutionAttemptSupport;
 import com.dwl.model.domain.quality.aggregate.DefectRecord;
 import com.dwl.model.domain.quality.port.DailyQualitySnapshot;
 import com.dwl.model.domain.system.aggregate.Environment;

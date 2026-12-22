@@ -6,26 +6,10 @@
   @Author ByDWL
 -->
 <script lang="ts" setup>
-import {DEBUG_SESSION_STATUS} from '@/constants/status'
-import {
-  continueDebugSession,
-  createDebugSession,
-  getDebugSession,
-  nextDebugSession,
-  stopDebugSession,
-} from '../debug-api'
-import type {DebugSessionDetail} from '../debug-types'
-
-// 轮询间隔统一维护在 constants/common，此处保留语义化别名
-const POLL_INTERVAL_MS = DEFAULT_POLL_INTERVAL_MS
-
-// 终态集合
-const TERMINAL_STATUSES = [
-  DEBUG_SESSION_STATUS.COMPLETED,
-  DEBUG_SESSION_STATUS.STOPPED,
-  DEBUG_SESSION_STATUS.FAILED,
-  DEBUG_SESSION_STATUS.EXPIRED,
-] as const
+import {continueDebugSession, nextDebugSession, stopDebugSession} from '../debug-api'
+import DebugSessionInfo from './debug-session/DebugSessionInfo.vue'
+import DebugScreenshotPanel from './debug-session/DebugScreenshotPanel.vue'
+import {useDebugSession} from './debug-session/useDebugSession'
 
 const props = defineProps<{
   // 是否显示
@@ -45,160 +29,23 @@ const visible = computed<boolean>({
   set: (value) => emit('update:open', value),
 })
 
-const sessionId = ref<Id>()
-const detail = ref<DebugSessionDetail | null>(null)
-const loading = ref(false)
-const actionLoading = ref(false)
-const errorMessage = ref('')
-let timer: ReturnType<typeof setInterval> | null = null
-
-const title = computed(() => `单步调试 — ${props.executionLabel || props.executionId || ''}`)
-const statusMeta = computed(() => debugStatusMeta(detail.value?.status))
-const actions = computed(() => debugActions(detail.value?.status))
-const isTerminal = computed(() =>
-    TERMINAL_STATUSES.includes(detail.value?.status as (typeof TERMINAL_STATUSES)[number]),
-)
-const screenshotSrc = computed(() => {
-  const shot = detail.value?.currentScreenshot
-  return shot ? `data:image/png;base64,${shot}` : ''
-})
-const errorText = computed(() => {
-  const current = detail.value
-  if (!current) {
-    return errorMessage.value
-  }
-  if (current.errorMessage) {
-    return current.errorMessage
-  }
-  if (current.status === DEBUG_SESSION_STATUS.FAILED) {
-    return '调试执行失败，请查看节点日志'
-  }
-  if (current.status === DEBUG_SESSION_STATUS.EXPIRED) {
-    return '调试会话已超时或失联，请重新发起'
-  }
-  return errorMessage.value
-})
-
-// 停止轮询并清理定时器
-function stopPolling(): void {
-  if (timer !== null) {
-    clearInterval(timer)
-    timer = null
-  }
-}
-
-// 启动轮询
-function startPolling(): void {
-  stopPolling()
-  timer = setInterval(() => {
-    void refresh()
-  }, POLL_INTERVAL_MS)
-}
-
-// 刷新一次详情
-async function refresh(): Promise<void> {
-  if (!sessionId.value) {
-    return
-  }
-  try {
-    detail.value = await getDebugSession(sessionId.value)
-    if (isTerminal.value) {
-      stopPolling()
-    }
-  } catch {
-    errorMessage.value = '调试会话详情加载失败'
-    stopPolling()
-  }
-}
-
-// 打开抽屉时创建会话并开始轮询
-async function openSession(): Promise<void> {
-  stopPolling()
-  sessionId.value = undefined
-  detail.value = null
-  errorMessage.value = ''
-  if (!props.executionId) {
-    errorMessage.value = '缺少执行记录，无法发起调试'
-    return
-  }
-  loading.value = true
-  try {
-    sessionId.value = await createDebugSession(props.executionId)
-    await refresh()
-    if (!isTerminal.value) {
-      startPolling()
-    }
-  } catch {
-    errorMessage.value = '调试会话创建失败'
-  } finally {
-    loading.value = false
-  }
-}
-
-// 执行控制操作并立即刷新
-async function runAction(action: (id: Id) => Promise<void>): Promise<void> {
-  if (!sessionId.value || actionLoading.value) {
-    return
-  }
-  actionLoading.value = true
-  try {
-    await action(sessionId.value)
-    await refresh()
-  } catch {
-    // 统一请求层已提示错误
-  } finally {
-    actionLoading.value = false
-  }
-}
-
-watch(
-    () => props.open,
-    (open) => {
-      if (open) {
-        void openSession()
-      } else {
-        stopPolling()
-      }
-    },
-)
-
-onUnmounted(stopPolling)
+const {detail, loading, actionLoading, title, statusMeta, actions, screenshotSrc, errorText, runAction} =
+    useDebugSession({
+      open: toRef(props, 'open'),
+      executionId: toRef(props, 'executionId'),
+      executionLabel: toRef(props, 'executionLabel'),
+    })
 </script>
 
 <template>
   <a-drawer v-model:open="visible" :title="title" :width="520">
     <a-spin :spinning="loading">
       <div class="debug-panel">
-        <div class="debug-row">
-          <span class="debug-label">状态</span>
-          <StatusTag :meta="statusMeta"/>
-        </div>
-        <div class="debug-row">
-          <span class="debug-label">当前步骤</span>
-          <span class="debug-value">
-                        {{ detail?.currentStepOrder ?? 0 }} / {{ detail?.totalSteps ?? 0 }}
-                    </span>
-        </div>
-        <div class="debug-row">
-          <span class="debug-label">最后事件</span>
-          <span class="debug-value">
-                        <DisplayValue :value="detail?.lastEventAt" type="datetime"/>
-                    </span>
-        </div>
-        <div class="debug-row">
-          <span class="debug-label">过期时间</span>
-          <span class="debug-value">
-                        <DisplayValue :value="detail?.expiresAt" type="datetime"/>
-                    </span>
-        </div>
+        <DebugSessionInfo :detail="detail" :status-meta="statusMeta"/>
 
         <a-alert v-if="errorText" :message="errorText" show-icon type="error"/>
 
-        <div class="debug-section-title">当前步骤截图</div>
-        <div class="debug-screenshot">
-          <img v-if="screenshotSrc" :src="screenshotSrc" alt="当前步骤截图"/>
-          <a-empty v-else description="暂无截图"/>
-        </div>
+        <DebugScreenshotPanel :src="screenshotSrc"/>
 
         <div class="debug-actions">
           <ActionButton
@@ -239,44 +86,6 @@ onUnmounted(stopPolling)
   display: flex;
   flex-direction: column;
   gap: 12px;
-}
-
-.debug-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.debug-label {
-  width: 76px;
-  color: rgba(0, 0, 0, 0.55);
-}
-
-.debug-value {
-  font-weight: 600;
-}
-
-.debug-section-title {
-  margin-top: 8px;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.debug-screenshot {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 180px;
-  padding: 8px;
-  border: 1px dashed #d9d9d9;
-  border-radius: 8px;
-  background: #fafafa;
-}
-
-.debug-screenshot img {
-  max-width: 100%;
-  max-height: 320px;
-  object-fit: contain;
 }
 
 .debug-actions {

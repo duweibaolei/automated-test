@@ -4,27 +4,22 @@
 @Author ByDWL
 """
 
-import time
-
-from app.agents.contracts.context import AgentExecutionContext
 from app.agents.contracts.enums.agent_type import AgentType
-from app.agents.contracts.enums.task_status import TaskStatus
-from app.agents.contracts.outcome import SubTaskOutcome
-from app.agents.contracts.plan import SubTask
 from app.agents.contracts.required_inputs import REQUIRED_INPUTS
 from app.agents.contracts.tasks.summary import SummaryTaskInput
+from app.agents.subagents.base import CapabilitySubAgent
 from app.agents.subagents.summary.ports import SummaryCapabilityPort
-from app.utils.timing import elapsed_ms
+from app.models.summary.result import ChangeSummaryResult
 
 
-class SummaryAgent:
+class SummaryAgent(CapabilitySubAgent[SummaryTaskInput]):
     """
     变更摘要子 Agent
     """
 
     name = AgentType.SUMMARY
     required_inputs = frozenset(REQUIRED_INPUTS[AgentType.SUMMARY])
-    allowed_tools: tuple[str, ...] = ()
+    input_type = SummaryTaskInput
 
     def __init__(self, capability: SummaryCapabilityPort) -> None:
         """
@@ -35,29 +30,14 @@ class SummaryAgent:
         """
         self._capability = capability
 
-    async def execute(self, task: SubTask, ctx: AgentExecutionContext) -> SubTaskOutcome:
+    async def _invoke(self, task_input: SummaryTaskInput) -> ChangeSummaryResult:
         """
-        执行变更摘要
+        调用变更摘要能力
 
         参数：
-            task: 子任务
-            ctx: 执行上下文
+            task_input: 变更摘要入参
 
         返回：
-            SubTaskOutcome: 子任务结果
-
-        异常：
-            TypeError: 入参类型不匹配
+            ChangeSummaryResult: 变更摘要结果
         """
-        started = time.perf_counter()
-        task_input = task.inputs
-        if not isinstance(task_input, SummaryTaskInput):
-            raise TypeError(f"{self.name.value} 的输入类型不符合预期")
-        result = await self._capability.generate(task_input.changed_files, task_input.diff_content)
-        return SubTaskOutcome(
-            task_id=task.task_id,
-            agent_type=self.name,
-            status=TaskStatus.SUCCESS,
-            result=result,
-            latency_ms=elapsed_ms(started),
-        )
+        return await self._capability.generate(task_input.changed_files, task_input.diff_content)

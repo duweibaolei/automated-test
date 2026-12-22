@@ -12,6 +12,10 @@
 #define ATP_ENGINE_GRPC_SERVER_H
 
 #ifdef __cplusplus
+extern "C" {
+#endif
+
+#ifdef __cplusplus
 
 /**
  * 启动 gRPC 服务器
@@ -28,5 +32,9 @@
 int run_grpc_server(int port, bool use_tls);
 
 #endif /* __cplusplus */
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* ATP_ENGINE_GRPC_SERVER_H */

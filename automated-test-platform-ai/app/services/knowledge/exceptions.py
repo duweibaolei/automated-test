@@ -1,33 +1,20 @@
 """
 知识库服务异常
+继承向量共享内核异常基类，接口层捕获基类即可完成错误映射。
 
 @Author ByDWL
 """
 
+from app.vector.errors import VectorEmbeddingError, VectorRequestError
 
-class KnowledgeError(Exception):
+
+class KnowledgeEmbeddingError(VectorEmbeddingError):
     """
-    知识库异常基类
-    """
-
-    def __init__(self, message: str) -> None:
-        """
-        初始化异常
-
-        参数：
-            message: 中英双语错误信息
-        """
-        super().__init__(message)
-        self.message = message
-
-
-class KnowledgeEmbeddingError(KnowledgeError):
-    """
-    向量化失败或未配置
+    知识向量化失败或未配置
     """
 
 
-class KnowledgeRequestError(KnowledgeError):
+class KnowledgeRequestError(VectorRequestError):
     """
-    请求参数非法（候选超限、维度不一致等）
+    知识请求参数非法（候选超限、维度不一致等）
     """

@@ -20,7 +20,9 @@ import com.dwl.service.execution.application.command.task.DeleteTestTaskCommand;
 import com.dwl.service.execution.application.command.task.UpdateTestTaskCommand;
 import com.dwl.service.execution.application.query.TestTaskDetailQuery;
 import com.dwl.service.execution.application.query.TestTaskPageQuery;
-import com.dwl.service.execution.application.service.task.TestTaskApplicationService;
+import com.dwl.service.execution.application.service.task.testtask.TestTaskCommandService;
+import com.dwl.service.execution.application.service.task.testtask.TestTaskLifecycleService;
+import com.dwl.service.execution.application.service.task.testtask.TestTaskQueryService;
 import com.dwl.service.execution.application.vo.task.TaskOverviewVO;
 import com.dwl.service.execution.application.vo.task.TestTaskDetailVO;
 import com.dwl.service.execution.application.vo.task.TestTaskVO;
@@ -47,7 +49,7 @@ import static com.dwl.common.constant.common.PageConstant.DEFAULT_PAGE_SIZE_VALU
 /**
  * 测试任务控制器
  * <p>
- * 执行管控域任务接口，Controller 只依赖 TestTaskApplicationService，
+ * 执行管控域任务接口，Controller 按配置、生命周期与查询分组依赖任务应用服务，
  * 不直接注入 Handler / Repository / Mapper；读接口要求 test:task:read，
  * 写接口要求 test:task:write
  *
@@ -58,13 +60,15 @@ import static com.dwl.common.constant.common.PageConstant.DEFAULT_PAGE_SIZE_VALU
 @Tag(name = "测试任务", description = """
         测试任务控制器
         
-        执行管控域任务接口，Controller 只依赖 TestTaskApplicationService，
+        执行管控域任务接口，Controller 按配置、生命周期与查询分组依赖任务应用服务，
         不直接注入 Handler / Repository / Mapper；读接口要求 test:task:read，
         写接口要求 test:task:write
         """)
 public class TestTaskController implements ApiActionProvider {
 
-    private final TestTaskApplicationService testTaskApplicationService;
+    private final TestTaskCommandService testTaskCommandService;
+    private final TestTaskLifecycleService testTaskLifecycleService;
+    private final TestTaskQueryService testTaskQueryService;
 
     /**
      * 分页查询测试任务
@@ -96,7 +100,7 @@ public class TestTaskController implements ApiActionProvider {
                 .status(status)
                 .triggerSource(triggerSource)
                 .build();
-        return R.ok(testTaskApplicationService.page(query));
+        return R.ok(testTaskQueryService.page(query));
     }
 
     /**
@@ -109,7 +113,7 @@ public class TestTaskController implements ApiActionProvider {
     @Operation(summary = "查询任务全局概览", description = "按任务状态统计全库任务数量，不受列表分页影响")
     @ApiResponses(@ApiResponse(responseCode = "200", description = "查询成功"))
     public R<TaskOverviewVO> overviewTasks() {
-        return R.ok(testTaskApplicationService.overview());
+        return R.ok(testTaskQueryService.overview());
     }
 
     /**
@@ -127,7 +131,7 @@ public class TestTaskController implements ApiActionProvider {
     })
     public R<TestTaskDetailVO> getTask(
             @RequestParam Long id) {
-        return R.ok(testTaskApplicationService.getDetail(TestTaskDetailQuery.builder().taskId(id).build()));
+        return R.ok(testTaskQueryService.getDetail(TestTaskDetailQuery.builder().taskId(id).build()));
     }
 
     /**
@@ -147,7 +151,7 @@ public class TestTaskController implements ApiActionProvider {
             @ApiResponse(responseCode = "500", description = "任务名称不合法、未关联用例或关联用例不存在")
     })
     public R<String> createTask(@Valid @RequestBody CreateTestTaskCommand command) {
-        return R.ok(String.valueOf(testTaskApplicationService.create(command)));
+        return R.ok(String.valueOf(testTaskCommandService.create(command)));
     }
 
     /**
@@ -174,7 +178,7 @@ public class TestTaskController implements ApiActionProvider {
             @AuditTargetId @RequestParam Long id,
             @Valid @RequestBody UpdateTestTaskCommand command) {
         command.setTaskId(id);
-        testTaskApplicationService.update(command);
+        testTaskCommandService.update(command);
         return R.ok();
     }
 
@@ -196,7 +200,7 @@ public class TestTaskController implements ApiActionProvider {
     })
     public R<Void> deleteTask(
             @AuditTargetId @RequestParam Long id) {
-        testTaskApplicationService.delete(DeleteTestTaskCommand.builder().taskId(id).build());
+        testTaskCommandService.delete(DeleteTestTaskCommand.builder().taskId(id).build());
         return R.ok();
     }
 
@@ -225,7 +229,7 @@ public class TestTaskController implements ApiActionProvider {
             case DISABLE -> false;
             default -> throw new BusinessException(ErrorCode.BAD_REQUEST, "不支持的任务启停操作：" + operation);
         };
-        testTaskApplicationService.toggleEnabled(
+        testTaskCommandService.toggleEnabled(
                 ToggleTestTaskEnabledCommand.builder().taskId(id).enabled(enabled).build());
         return R.ok();
     }
@@ -251,9 +255,9 @@ public class TestTaskController implements ApiActionProvider {
             @RequestParam String operation) {
         ActionOperation action = ActionOperation.fromCode(operation);
         switch (Objects.requireNonNull(action)) {
-            case CANCEL -> testTaskApplicationService.cancel(CancelTestTaskCommand.builder().taskId(id).build());
-            case PAUSE -> testTaskApplicationService.pause(PauseTestTaskCommand.builder().taskId(id).build());
-            case RESUME -> testTaskApplicationService.resume(ResumeTestTaskCommand.builder().taskId(id).build());
+            case CANCEL -> testTaskLifecycleService.cancel(CancelTestTaskCommand.builder().taskId(id).build());
+            case PAUSE -> testTaskLifecycleService.pause(PauseTestTaskCommand.builder().taskId(id).build());
+            case RESUME -> testTaskLifecycleService.resume(ResumeTestTaskCommand.builder().taskId(id).build());
             default -> throw new BusinessException(ErrorCode.BAD_REQUEST, "不支持的任务流转操作：" + operation);
         }
         return R.ok();
@@ -282,9 +286,9 @@ public class TestTaskController implements ApiActionProvider {
             @RequestParam String operation,
             @RequestParam(required = false) Long executionId) {
         Long taskId = switch (operation) {
-            case "rerun" -> testTaskApplicationService.rerun(
+            case "rerun" -> testTaskLifecycleService.rerun(
                     RerunTestTaskCommand.builder().taskId(id).build());
-            case "rerun_failed" -> testTaskApplicationService.rerunFailed(
+            case "rerun_failed" -> testTaskLifecycleService.rerunFailed(
                     RerunFailedCasesCommand.builder().taskId(id).executionId(executionId).build());
             default -> throw new BusinessException(ErrorCode.BAD_REQUEST, "不支持的任务重跑操作：" + operation);
         };

@@ -10,7 +10,7 @@ import pytest
 
 from app.services.knowledge.exceptions import KnowledgeEmbeddingError, KnowledgeRequestError
 from app.services.knowledge.prepare_service import KnowledgePrepareService
-from app.services.knowledge.vector_math import decode_embedding
+from app.vector.encoding import decode_embedding
 
 
 class FakeEmbedding:

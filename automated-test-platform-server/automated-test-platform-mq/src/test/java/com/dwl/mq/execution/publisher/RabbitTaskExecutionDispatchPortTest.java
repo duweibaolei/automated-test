@@ -197,6 +197,6 @@ class RabbitTaskExecutionDispatchPortTest {
     private TaskExecutionCommand command() {
         return new TaskExecutionCommand(1L, 100L, 10L, "CASE-0001", "登录用例", 5L,
                 "chromium", 0, List.of(), 2, "dev", "开发环境", "http://localhost",
-                List.of(), null, null, null, Map.of(), List.of());
+                List.of(), null, null, null, Map.of(), List.of(), null);
     }
 }

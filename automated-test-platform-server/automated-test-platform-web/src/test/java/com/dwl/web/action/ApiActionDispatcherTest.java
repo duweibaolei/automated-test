@@ -1,5 +1,6 @@
 package com.dwl.web.action;
 
+import com.dwl.common.constant.common.ActionConstant;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.service.test_management.application.command.testcase.DeleteTestCaseCommand;
 import com.dwl.service.test_management.application.service.testcase.crud.TestCaseCommandService;
@@ -65,7 +66,7 @@ class ApiActionDispatcherTest {
         ApiActionDispatcher dispatcher = dispatcher(new EchoActionProvider());
         ApiActionContext context = context(null, Map.of("id", "123"));
 
-        Object result = dispatcher.dispatch("atp", "echo.get", context, false);
+        Object result = dispatcher.dispatch("echo.get", context, false);
 
         assertEquals("123", result);
     }
@@ -75,7 +76,7 @@ class ApiActionDispatcherTest {
         ApiActionDispatcher dispatcher = dispatcher(new EchoActionProvider());
 
         assertThrows(ConstraintViolationException.class, () -> dispatcher.dispatch(
-                "atp", "echo.save", context(objectMapper.readTree("{}"), Map.of()), false));
+                "echo.save", context(objectMapper.readTree("{}"), Map.of()), false));
     }
 
     @Test
@@ -84,7 +85,7 @@ class ApiActionDispatcherTest {
         JsonNode payload = objectMapper.readTree("{\"taskName\":\"回归任务\"}");
 
         Object result = dispatcher.dispatch(
-                "atp", "echo.update", context(payload, Map.of("id", "123")), false);
+                "echo.update", context(payload, Map.of("id", "123")), false);
 
         assertEquals("123:回归任务", result);
     }
@@ -94,7 +95,7 @@ class ApiActionDispatcherTest {
         ApiActionDispatcher dispatcher = dispatcher(new EchoActionProvider());
 
         BusinessException exception = assertThrows(BusinessException.class,
-                () -> dispatcher.dispatch("atp", "echo.missing", context(null, Map.of()), false));
+                () -> dispatcher.dispatch("echo.missing", context(null, Map.of()), false));
 
         assertEquals(400, exception.getCode());
     }
@@ -118,9 +119,15 @@ class ApiActionDispatcherTest {
                 "relation", "step", "list-steps", "list-versions", "rollbackVersion");
 
         for (String action : actions) {
-            assertEquals("testCase." + action, "testCase." + action);
-            registry.find("atp", "testCase." + action);
+            ActionDefinition definition = registry.find("testCase." + action);
+            assertEquals(ActionConstant.MODULE_TEST_MANAGEMENT, definition.module());
         }
+    }
+
+    @Test
+    void shouldRejectDuplicateActionAcrossModules() {
+        assertThrows(IllegalStateException.class, () -> new ApiActionRegistry(List.of(
+                new EchoActionProvider(), new DuplicateEchoActionProvider())));
     }
 
     /**
@@ -184,6 +191,25 @@ class ApiActionDispatcherTest {
                 @RequestParam Long id,
                 @RequestBody EchoUpdateCommand command) {
             return id + ":" + command.taskName();
+        }
+    }
+
+    /**
+     * 测试用跨模块重复动作提供器
+     *
+     * @Author ByDWL
+     */
+    @ApiDomain(code = ActionConstant.MODULE_EXECUTION, resource = "echo")
+    static class DuplicateEchoActionProvider implements ApiActionProvider {
+
+        /**
+         * 与 echo.get 冲突的动作
+         *
+         * @return 固定值
+         */
+        @ApiAction
+        public String get() {
+            return "duplicate";
         }
     }
 

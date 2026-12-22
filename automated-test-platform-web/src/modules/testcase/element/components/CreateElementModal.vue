@@ -4,8 +4,8 @@
   @Author ByDWL
 -->
 <script lang="ts" setup>
-import type {ElementFormState} from '../config'
 import {createElementForm} from '../config'
+import type {ElementFormState} from '../../shared/form-types'
 
 const visible = defineModel<boolean>('open', {default: false})
 

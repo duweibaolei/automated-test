@@ -2,12 +2,12 @@ package com.dwl.service.execution.application.service.task;
 
 import com.dwl.common.ddd.DomainEventPublisher;
 import com.dwl.common.enums.execution.ExecutionTaskStatus;
-import com.dwl.dao.quality.infrastructure.acl.source.ExecutionAttemptSupport;
 import com.dwl.model.domain.execution.aggregate.TaskExecution;
 import com.dwl.model.domain.execution.aggregate.TestTask;
 import com.dwl.model.domain.execution.event.TaskCompletedEvent;
 import com.dwl.model.domain.execution.repository.TaskExecutionRepository;
 import com.dwl.model.domain.execution.repository.TestTaskRepository;
+import com.dwl.model.domain.execution.support.ExecutionAttemptSupport;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

@@ -15,8 +15,8 @@ import {
     mapStep,
     normalizeAssertType,
     supportedActionTypes,
-} from '../../../src/modules/execution/step/step-mapper.js'
-import {toSelector} from '../../../src/modules/execution/step/locator-selector.js'
+} from '../../../src/modules/execution/step/mapping/step-mapper.js'
+import {toSelector} from '../../../src/modules/execution/step/action/locator-selector.js'
 
 test('导航动作映射：保留解析后地址与缺省超时', () => {
     const mapped = mapStep(
@@ -186,7 +186,17 @@ test('支持的动作类型覆盖平台字典', () => {
         'hover',
         'scroll',
         'assert',
+        'login',
     ]) {
         assert.ok(types.includes(expected), `缺少动作类型 ${expected}`)
     }
+})
+
+test('登录动作映射为登录类别且不要求元素定位', () => {
+    const mapped = mapStep({
+        stepOrder: 1,
+        actionType: 'login',
+    })
+    assert.equal(mapped.kind, 'login')
+    assert.equal(mapped.actionType, 'login')
 })

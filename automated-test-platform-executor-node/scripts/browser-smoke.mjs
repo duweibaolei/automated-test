@@ -4,6 +4,8 @@
  * 启动本地静态页面, 用 headless Chromium 跑完整执行链路: 导航 -> 输入 -> 点击 -> 断言;
  * 同时验证单步失败不中断后续步骤
  *
+ * @Author ByDWL
+ *
  * 运行: node scripts/browser-smoke.mjs
  */
 

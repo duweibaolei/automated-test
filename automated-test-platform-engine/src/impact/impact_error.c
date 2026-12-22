@@ -6,19 +6,10 @@
  */
 
 #include "impact_error.h"
-#include "impact_constants.h"
 
-#include "common/engine_platform.h"
+#include "common/error/engine_error.h"
 
 #include <stdarg.h>
-#include <stdio.h>
-
-#if defined(ATP_HAVE_LIBGIT2)
-#include <git2.h>
-#endif
-
-/** 线程局部错误缓冲区 */
-static ATP_THREAD_LOCAL char g_impact_error_buffer[ATP_BUFFER_SIZE_SMALL];
 
 /**
  * 格式化错误消息到线程局部缓冲区
@@ -28,29 +19,12 @@ static ATP_THREAD_LOCAL char g_impact_error_buffer[ATP_BUFFER_SIZE_SMALL];
  */
 const char* impact_set_error(const char* format, ...) {
     va_list args;
+    const char* message;
 
     va_start(args, format);
-    (void)vsnprintf(g_impact_error_buffer, sizeof(g_impact_error_buffer), format, args);
+    message = engine_vset_error(format, args);
     va_end(args);
-    g_impact_error_buffer[sizeof(g_impact_error_buffer) - 1] = '\0';
-
-    return g_impact_error_buffer;
-}
-
-/**
- * 读取 libgit2 最近一次错误描述
- *
- * @return 错误描述
- */
-const char* impact_last_git_error(void) {
-#if defined(ATP_HAVE_LIBGIT2)
-    const git_error* error = git_error_last();
-
-    if (error != NULL && error->message != NULL) {
-        return error->message;
-    }
-#endif
-    return "未知的仓库错误";
+    return message;
 }
 
 /**

@@ -9,7 +9,7 @@ from app.agents.contracts.context import AgentContext
 from app.agents.contracts.enums.agent_type import AgentType
 from app.agents.contracts.plan import TaskPlan
 from app.agents.contracts.request import AgentRunRequest
-from app.agents.master.planner import build_plan
+from app.agents.master.planning.planner import build_plan
 
 
 class RuleTaskPlanner:

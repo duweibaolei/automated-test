@@ -5,8 +5,9 @@
   @Author ByDWL
 -->
 <script lang="ts" setup>
-import type {ExecNodeFilter, NodeFilterState} from '../config'
+import type {NodeFilterState} from '../config'
 import {buildNodeOverviewCards, execNodeStatusMeta, NODE_FILTER_FIELDS, nodeLoadPercent} from '../config'
+import type {ExecNodeFilter} from '../../shared/types'
 
 const props = defineProps<{
   // 节点列表

@@ -13,6 +13,7 @@
 
 #include "types/impact_types.h"
 
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -24,13 +25,6 @@ extern "C" {
  * @return 缓冲区指针
  */
 const char* impact_set_error(const char* format, ...);
-
-/**
- * 读取 libgit2 最近一次错误描述
- *
- * @return 错误描述（无错误时返回固定文本）
- */
-const char* impact_last_git_error(void);
 
 /**
  * 构造错误结果

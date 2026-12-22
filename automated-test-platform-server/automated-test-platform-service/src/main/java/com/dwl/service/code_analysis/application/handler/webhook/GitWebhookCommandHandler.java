@@ -15,7 +15,7 @@ import com.dwl.model.domain.code_analysis.repository.GitCommitRepository;
 import com.dwl.service.code_analysis.application.command.CreateChangeAnalysisCommand;
 import com.dwl.service.code_analysis.application.command.GitWebhookCommand;
 import com.dwl.service.code_analysis.application.dto.GitWebhookDTO;
-import com.dwl.service.code_analysis.application.service.ChangeAnalysisApplicationService;
+import com.dwl.service.code_analysis.application.service.ChangeAnalysisCommandService;
 import com.dwl.service.code_analysis.application.webhook.GitWebhookPayloadParser;
 import com.dwl.service.code_analysis.application.webhook.WebhookSignatureVerifier;
 import lombok.RequiredArgsConstructor;
@@ -49,7 +49,7 @@ public class GitWebhookCommandHandler {
     private final GitRepositoryInfoPort gitRepositoryInfoPort;
     private final GitCommitRepository gitCommitRepository;
     private final ChangeAnalysisRepository changeAnalysisRepository;
-    private final ChangeAnalysisApplicationService changeAnalysisApplicationService;
+    private final ChangeAnalysisCommandService changeAnalysisCommandService;
     private final WebhookSignatureVerifier signatureVerifier;
     private final GitWebhookPayloadParser payloadParser;
 
@@ -187,7 +187,7 @@ public class GitWebhookCommandHandler {
                     target.setAdditions(nullToZero(source.getAdditions()));
                     target.setDeletions(nullToZero(source.getDeletions()));
                 });
-        Long analysisId = changeAnalysisApplicationService.create(analysisCommand);
+        Long analysisId = changeAnalysisCommandService.create(analysisCommand);
 
         log.info("提交处理完成：repoId={}，commitHash={}，analysisId={}",
                 repoId, payload.getCommitHash(), analysisId);

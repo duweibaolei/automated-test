@@ -13,12 +13,9 @@ import pytest
 import respx
 from fastapi import Request
 
-from app.api.exception_handlers import handle_llm_call_error
+from app.api.infrastructure.exception_handlers import handle_llm_call_error
 from app.clients.exceptions import LLMCallError
-from app.clients.llm_client import LLMClient
-from app.clients.llm_request import LLMRequestBuilder
-from app.clients.llm_response import LLMResponseParser
-from app.clients.llm_retry import LLMRetryPolicy
+from app.clients.llm import LLMClient, LLMRequestBuilder, LLMResponseParser, LLMRetryPolicy
 from app.core.config import get_settings
 from app.models.enums.error_code import ErrorCode
 from app.models.enums.llm_status import LLMStatus

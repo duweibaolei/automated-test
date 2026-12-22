@@ -3,7 +3,7 @@ package com.dwl.web.code_analysis.controller;
 import com.dwl.common.constant.system.PermissionConstant;
 import com.dwl.common.result.R;
 import com.dwl.service.code_analysis.application.query.impactgraph.ImpactGraphQuery;
-import com.dwl.service.code_analysis.application.service.ChangeAnalysisApplicationService;
+import com.dwl.service.code_analysis.application.service.ChangeAnalysisQueryService;
 import com.dwl.service.code_analysis.application.vo.impactgraph.ImpactGraphVO;
 import com.dwl.web.action.ApiAction;
 import com.dwl.web.action.ApiActionProvider;
@@ -34,7 +34,7 @@ import org.springframework.web.bind.annotation.RequestParam;
         """)
 public class ImpactGraphController implements ApiActionProvider {
 
-    private final ChangeAnalysisApplicationService changeAnalysisApplicationService;
+    private final ChangeAnalysisQueryService changeAnalysisQueryService;
 
     /**
      * 查询影响关系图
@@ -54,7 +54,7 @@ public class ImpactGraphController implements ApiActionProvider {
     })
     public R<ImpactGraphVO> getImpactGraph(
             @RequestParam Long id) {
-        return R.ok(changeAnalysisApplicationService.getImpactGraph(
+        return R.ok(changeAnalysisQueryService.getImpactGraph(
                 ImpactGraphQuery.builder().analysisId(id).build()));
     }
 }

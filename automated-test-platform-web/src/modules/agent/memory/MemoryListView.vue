@@ -5,7 +5,14 @@
   @Author ByDWL
 -->
 <script lang="ts" setup>
-import {formatConfidence, MEMORY_FILTER_FIELDS, memoryTypeLabel, sourceTypeLabel, truncateValue} from './config'
+import {
+  formatConfidence,
+  MEMORY_COLUMNS,
+  MEMORY_FILTER_FIELDS,
+  memoryTypeLabel,
+  sourceTypeLabel,
+  truncateValue,
+} from './config'
 import MemoryDetailModal from './components/MemoryDetailModal.vue'
 
 const authStore = useAuthStore()
@@ -33,18 +40,6 @@ const cellRenderers = {
   confidence: textCell<AgentMemory>((record) => formatConfidence(record.confidence)),
   updatedAt: displayCell<AgentMemory>((record) => record.updatedAt, 'datetime'),
 }
-
-// 记忆列表列
-const columns = [
-  {title: '记忆类型', dataIndex: 'memoryType', key: 'memoryType', width: 110},
-  {title: '来源类型', dataIndex: 'sourceType', key: 'sourceType', width: 120},
-  {title: '模式键', dataIndex: 'patternKey', key: 'patternKey'},
-  {title: '模式值', dataIndex: 'patternValue', key: 'patternValue'},
-  {title: '置信度', dataIndex: 'confidence', key: 'confidence', width: 90},
-  {title: '命中次数', dataIndex: 'hitCount', key: 'hitCount', width: 90},
-  {title: '更新时间', dataIndex: 'updatedAt', key: 'updatedAt', width: 160},
-  {title: '操作', key: 'action', width: 90},
-]
 
 // 下拉框变化立即查询；关键词等待搜索事件，避免输入过程中频繁请求
 function handleFilterChange(name: keyof MemoryFilterState): void {
@@ -92,7 +87,7 @@ function handleOpenDetail(record: Record<string, unknown>): void {
 
       <DataTable
           :cell-renderers="cellRenderers"
-          :columns="columns"
+          :columns="MEMORY_COLUMNS"
           :data-source="memories"
           :loading="loading"
           :pagination="pagination"

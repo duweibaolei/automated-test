@@ -2,7 +2,7 @@ package com.dwl.service.quality.application.handler.report;
 
 import com.dwl.common.enums.ErrorCode;
 import com.dwl.common.exception.BusinessException;
-import com.dwl.dao.quality.infrastructure.acl.source.ExecutionAttemptSupport;
+import com.dwl.model.domain.execution.support.ExecutionAttemptSupport;
 import com.dwl.model.domain.quality.aggregate.TestReport;
 import com.dwl.model.domain.quality.port.ReportSourcePort;
 import com.dwl.model.domain.quality.port.TaskCompletionSnapshot;

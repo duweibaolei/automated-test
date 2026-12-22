@@ -82,6 +82,93 @@ int impact_resolve_append_text(char *buffer, size_t capacity, int length,
 }
 
 /**
+ * 分解合并路径的规范化段序列
+ *
+ * @param combined 合并路径
+ * @param combined_length 合并路径长度
+ * @param segment_starts 输出各段起始偏移
+ * @param segment_lengths 输出各段长度
+ * @return 规范化段数量
+ */
+static int resolve_collect_segments(const char *combined, size_t combined_length,
+                                    int *segment_starts, int *segment_lengths) {
+  const int max_segments =
+      (int)(IMPACT_PATH_MAX_SEGMENTS > 0 ? IMPACT_PATH_MAX_SEGMENTS : 1);
+  int segment_count = 0;
+  size_t cursor = 0U;
+
+  while (cursor < combined_length) {
+    size_t start;
+    size_t segment_length;
+
+    while (cursor < combined_length && combined[cursor] == '/') {
+      ++cursor;
+    }
+    if (cursor >= combined_length) {
+      break;
+    }
+    start = cursor;
+    while (cursor < combined_length && combined[cursor] != '/') {
+      ++cursor;
+    }
+    segment_length = cursor - start;
+    if (segment_length == 1U && combined[start] == '.') {
+      continue;
+    }
+    if (segment_length == 2U && combined[start] == '.' &&
+        combined[start + 1U] == '.') {
+      if (segment_count > 0) {
+        --segment_count;
+      }
+      continue;
+    }
+    if (segment_count < max_segments) {
+      segment_starts[segment_count] = (int)start;
+      segment_lengths[segment_count] = (int)segment_length;
+      ++segment_count;
+    }
+  }
+  return segment_count;
+}
+
+/**
+ * 把规范化段序列写回输出缓冲区
+ *
+ * @param out 输出缓冲区
+ * @param capacity 容量
+ * @param combined 合并路径
+ * @param segment_starts 段起始偏移数组
+ * @param segment_lengths 段长度数组
+ * @param segment_count 段数量
+ */
+static void resolve_write_segments(char *out, size_t capacity,
+                                   const char *combined,
+                                   const int *segment_starts,
+                                   const int *segment_lengths,
+                                   int segment_count) {
+  int length = 0;
+  int index;
+
+  out[0] = '\0';
+  for (index = 0; index < segment_count; ++index) {
+    if (index > 0) {
+      length = impact_resolve_append_text(out, capacity, length, "/");
+    }
+    if (length < (int)capacity - 1) {
+      const int available = (int)capacity - 1 - length;
+      const int copy_length = segment_lengths[index] < available
+                                  ? segment_lengths[index]
+                                  : available;
+
+      memcpy(out + length, combined + segment_starts[index],
+             (size_t)copy_length);
+      length += copy_length;
+      out[length] = '\0';
+    }
+  }
+}
+
+/**
  * 拼接并规范化路径
  *
  * @param base 基准目录
@@ -95,15 +182,12 @@ int impact_resolve_join_and_normalize(const char *base, const char *relative,
   char combined[IMPACT_PATH_CAPACITY];
   int segment_starts[IMPACT_PATH_MAX_SEGMENTS];
   int segment_lengths[IMPACT_PATH_MAX_SEGMENTS];
-  int segment_count = 0;
-  size_t cursor = 0U;
-  size_t combined_length = 0U;
   int length = 0;
+  int segment_count;
 
   if (capacity == 0U) {
     return -1;
   }
-
   combined[0] = '\0';
   if (base != NULL && base[0] != '\0') {
     length = impact_resolve_append_text(combined, sizeof(combined), 0, base);
@@ -111,61 +195,10 @@ int impact_resolve_join_and_normalize(const char *base, const char *relative,
   }
   (void)impact_resolve_append_text(combined, sizeof(combined), length,
                                    relative != NULL ? relative : "");
-  combined_length = strlen(combined);
-
-  while (cursor < combined_length) {
-
-    while (cursor < combined_length && combined[cursor] == '/') {
-      ++cursor;
-    }
-    if (cursor >= combined_length) {
-      break;
-    }
-    const size_t start = cursor;
-    while (cursor < combined_length && combined[cursor] != '/') {
-      ++cursor;
-    }
-    const size_t segment_length = cursor - start;
-
-    if (segment_length == 1U && combined[start] == '.') {
-      continue;
-    }
-    if (segment_length == 2U && combined[start] == '.' &&
-        combined[start + 1U] == '.') {
-      if (segment_count > 0) {
-        --segment_count;
-      }
-      continue;
-    }
-    if (segment_count <
-        (int)(sizeof(segment_starts) / sizeof(segment_starts[0]))) {
-      segment_starts[segment_count] = (int)start;
-      segment_lengths[segment_count] = (int)segment_length;
-      ++segment_count;
-    }
-  }
-
-  out[0] = '\0';
-  length = 0;
-  {
-    for (int index = 0; index < segment_count; ++index) {
-      if (index > 0) {
-        length = impact_resolve_append_text(out, capacity, length, "/");
-      }
-      if (length < (int)capacity - 1) {
-        const int available = (int)capacity - 1 - length;
-        const int copy_length = segment_lengths[index] < available
-                                    ? segment_lengths[index]
-                                    : available;
-
-        memcpy(out + length, combined + segment_starts[index],
-               (size_t)copy_length);
-        length += copy_length;
-        out[length] = '\0';
-      }
-    }
-  }
-
+  segment_count = resolve_collect_segments(combined, strlen(combined),
+                                           segment_starts, segment_lengths);
+  resolve_write_segments(out, capacity, combined, segment_starts,
+                         segment_lengths, segment_count);
   return 0;
 }
 

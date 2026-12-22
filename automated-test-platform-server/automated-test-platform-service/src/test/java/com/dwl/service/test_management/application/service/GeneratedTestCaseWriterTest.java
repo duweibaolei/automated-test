@@ -2,6 +2,9 @@ package com.dwl.service.test_management.application.service;
 
 import com.dwl.common.transaction.IndependentTransactionExecutor;
 import com.dwl.model.domain.test_management.aggregate.TestCase;
+import com.dwl.model.domain.test_management.port.login.TestLoginConfig;
+import com.dwl.model.domain.test_management.port.login.TestLoginConfigPort;
+import com.dwl.model.domain.test_management.port.login.TestUserAccount;
 import com.dwl.model.domain.test_management.repository.TestCaseRepository;
 import com.dwl.service.test_management.application.dto.GeneratedCaseWriteResult;
 import com.dwl.service.test_management.application.port.dto.AiGeneratedCaseDraft;
@@ -11,6 +14,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.dao.DuplicateKeyException;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
 
@@ -33,8 +38,10 @@ class GeneratedTestCaseWriterTest {
     private final IndependentTransactionExecutor independentTransactionExecutor =
             mock(IndependentTransactionExecutor.class);
 
+    private final TestLoginConfigPort testLoginConfigPort = mock(TestLoginConfigPort.class);
+
     private final GeneratedTestCaseWriter writer = new GeneratedTestCaseWriter(
-            testCaseRepository, independentTransactionExecutor);
+            testCaseRepository, independentTransactionExecutor, testLoginConfigPort);
 
     private final AtomicInteger caseNoSequence = new AtomicInteger();
 
@@ -45,6 +52,7 @@ class GeneratedTestCaseWriterTest {
         when(testCaseRepository.findByModuleAndNames(anyString(), anyList())).thenReturn(List.of());
         when(testCaseRepository.findMaxCaseNoNumber())
                 .thenAnswer(invocation -> (long) caseNoSequence.incrementAndGet());
+        when(testLoginConfigPort.load()).thenReturn(Optional.empty());
     }
 
     @Test
@@ -65,6 +73,7 @@ class GeneratedTestCaseWriterTest {
                 .containsExactly("用例一", "用例三");
         assertThat(result.getSkipped()).containsExactly("用例二");
         verify(independentTransactionExecutor, times(3)).execute(any());
+        verify(testLoginConfigPort, times(1)).load();
     }
 
     @Test
@@ -79,6 +88,27 @@ class GeneratedTestCaseWriterTest {
         assertThat(result.getCreated()).hasSize(2);
         assertThat(result.getSkipped()).isEmpty();
         verify(independentTransactionExecutor, times(2)).execute(any());
+    }
+
+    @Test
+    @DisplayName("字典存在登录配置时只读取一次并为生成用例前置登录步骤")
+    void shouldLoadLoginConfigOnceAndPrependLoginStep() {
+        TestLoginConfig loginConfig = new TestLoginConfig(
+                "/api/login", "POST", "application/json",
+                Map.of("username", "{username}", "password", "{password}"),
+                "Authorization", "", "token", "token",
+                new TestUserAccount("test-user", "test-password", null, null));
+        when(testLoginConfigPort.load()).thenReturn(Optional.of(loginConfig));
+        doAnswer(invocation -> invocation.getArgument(0))
+                .when(testCaseRepository).save(any(TestCase.class));
+
+        GeneratedCaseWriteResult result = writer.write("登录模块", List.of(), "AI 生成用例",
+                null, "heuristic", List.of(draft("登录用例")));
+
+        assertThat(result.getCreated()).hasSize(1);
+        assertThat(result.getCreated().getFirst().getSteps().getFirst().getActionType())
+                .isEqualTo("login");
+        verify(testLoginConfigPort, times(1)).load();
     }
 
     /**

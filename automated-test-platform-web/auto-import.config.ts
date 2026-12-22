@@ -117,6 +117,8 @@ export const autoImportOptions: Options = {
                 normalizedFile.endsWith('.ts') &&
                 !normalizedFile.endsWith('.spec.ts') &&
                 !normalizedFile.endsWith('.d.ts') &&
+                // 业务模块清单由调度入口显式引入，不加入全局自动导入
+                !/\/modules\/[^/]+\/module\.ts$/.test(normalizedFile) &&
                 !barrelFiles.some((barrelFile) => normalizedFile.endsWith(barrelFile))
             )
         },

@@ -10,7 +10,7 @@ import com.dwl.model.domain.code_analysis.repository.GitCommitRepository;
 import com.dwl.service.code_analysis.application.command.CreateChangeAnalysisCommand;
 import com.dwl.service.code_analysis.application.command.GitWebhookCommand;
 import com.dwl.service.code_analysis.application.dto.GitWebhookDTO;
-import com.dwl.service.code_analysis.application.service.ChangeAnalysisApplicationService;
+import com.dwl.service.code_analysis.application.service.ChangeAnalysisCommandService;
 import com.dwl.service.code_analysis.application.webhook.GitWebhookPayloadParser;
 import com.dwl.service.code_analysis.application.webhook.WebhookSignatureVerifier;
 import org.junit.jupiter.api.BeforeEach;
@@ -39,8 +39,8 @@ class GitWebhookCommandHandlerTest {
     private final GitRepositoryInfoPort gitRepositoryInfoPort = mock(GitRepositoryInfoPort.class);
     private final GitCommitRepository gitCommitRepository = mock(GitCommitRepository.class);
     private final ChangeAnalysisRepository changeAnalysisRepository = mock(ChangeAnalysisRepository.class);
-    private final ChangeAnalysisApplicationService changeAnalysisApplicationService =
-            mock(ChangeAnalysisApplicationService.class);
+    private final ChangeAnalysisCommandService changeAnalysisCommandService =
+            mock(ChangeAnalysisCommandService.class);
     private final WebhookSignatureVerifier signatureVerifier = mock(WebhookSignatureVerifier.class);
     private final GitWebhookPayloadParser payloadParser = mock(GitWebhookPayloadParser.class);
     private final IndependentTransactionExecutor independentTransactionExecutor =
@@ -48,7 +48,7 @@ class GitWebhookCommandHandlerTest {
 
     private final GitWebhookCommandHandler handler = new GitWebhookCommandHandler(
             gitRepositoryInfoPort, gitCommitRepository, changeAnalysisRepository,
-            changeAnalysisApplicationService, signatureVerifier, payloadParser,
+            changeAnalysisCommandService, signatureVerifier, payloadParser,
             independentTransactionExecutor);
 
     /**
@@ -79,7 +79,7 @@ class GitWebhookCommandHandlerTest {
             saved.setId(700L);
             return saved;
         });
-        when(changeAnalysisApplicationService.create(any(CreateChangeAnalysisCommand.class)))
+        when(changeAnalysisCommandService.create(any(CreateChangeAnalysisCommand.class)))
                 .thenAnswer(invocation -> {
                     CreateChangeAnalysisCommand command = invocation.getArgument(0);
                     assertThat(command.getCommitId()).isEqualTo(700L);
@@ -90,7 +90,7 @@ class GitWebhookCommandHandlerTest {
 
         assertThat(analysisId).isEqualTo(900L);
         verify(gitCommitRepository).save(any(GitCommit.class));
-        verify(changeAnalysisApplicationService).create(any(CreateChangeAnalysisCommand.class));
+        verify(changeAnalysisCommandService).create(any(CreateChangeAnalysisCommand.class));
     }
 
     /**
@@ -109,7 +109,7 @@ class GitWebhookCommandHandlerTest {
 
         assertThat(analysisId).isEqualTo(900L);
         verify(gitCommitRepository, never()).save(any(GitCommit.class));
-        verify(changeAnalysisApplicationService, never()).create(any());
+        verify(changeAnalysisCommandService, never()).create(any());
     }
 
     /**
@@ -124,7 +124,7 @@ class GitWebhookCommandHandlerTest {
         /* 两次调用依次返回：幂等判定未命中、冲突回查命中并发方提交 */
         when(gitCommitRepository.findByRepoIdAndCommitHash(1L, "abc123"))
                 .thenReturn(Optional.empty(), Optional.of(savedCommit()));
-        when(changeAnalysisApplicationService.create(any(CreateChangeAnalysisCommand.class)))
+        when(changeAnalysisCommandService.create(any(CreateChangeAnalysisCommand.class)))
                 .thenAnswer(invocation -> {
                     CreateChangeAnalysisCommand command = invocation.getArgument(0);
                     assertThat(command.getCommitId()).isEqualTo(700L);
@@ -134,7 +134,7 @@ class GitWebhookCommandHandlerTest {
         Long analysisId = handler.handle(command());
 
         assertThat(analysisId).isEqualTo(900L);
-        verify(changeAnalysisApplicationService).create(any(CreateChangeAnalysisCommand.class));
+        verify(changeAnalysisCommandService).create(any(CreateChangeAnalysisCommand.class));
     }
 
     /**
@@ -150,7 +150,7 @@ class GitWebhookCommandHandlerTest {
         when(gitCommitRepository.save(any(GitCommit.class))).thenThrow(conflict);
 
         assertThatThrownBy(() -> handler.handle(command())).isSameAs(conflict);
-        verify(changeAnalysisApplicationService, never()).create(any());
+        verify(changeAnalysisCommandService, never()).create(any());
     }
 
     /**

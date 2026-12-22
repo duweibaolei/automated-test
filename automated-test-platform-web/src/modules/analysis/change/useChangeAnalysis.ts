@@ -1,10 +1,14 @@
 /**
  * 变更分析页面状态
- * 职责：承载列表分页、筛选、详情按需加载、失败态与手动发起分析
+ * 职责：承载列表分页、筛选、统计概览、手动发起分析与组合入口；
+ * 详情加载、风险调整、回归任务分别下沉到 composables 下的专用组合函数
  *
  * @Author ByDWL
  */
 import {TRIGGER_SOURCE} from '@/constants/status'
+import {useAnalysisDetail} from './composables/useAnalysisDetail'
+import {useRiskAdjust} from './composables/useRiskAdjust'
+import {useRegressionTask} from './composables/useRegressionTask'
 
 export function useChangeAnalysis() {
     const auth = useAuthStore()
@@ -25,28 +29,14 @@ export function useChangeAnalysis() {
     // 统计概览
     const statistics = ref<ChangeAnalysisStatistics | null>(null)
 
-    // 详情状态
-    const selectedId = ref<Id | null>(null)
-    const detail = ref<ChangeAnalysisDetail | null>(null)
-    const detailLoading = ref(false)
-    const detailError = ref(false)
+    // 详情状态与按需加载
+    const {selectedId, detail, detailLoading, detailError, selectAnalysis, retryDetail} = useAnalysisDetail()
 
     // 手动发起分析
     const repoOptions = ref<SelectOption<Id>[]>([])
     const repoError = ref(false)
     const manualModalOpen = ref(false)
     const submitting = ref(false)
-
-    // 风险等级调整
-    const riskModalOpen = ref(false)
-    const riskAdjustSubmitting = ref(false)
-
-    // 生成回归任务
-    const regressionModalOpen = ref(false)
-    const regressionSubmitting = ref(false)
-
-    // 详情请求序号，避免快速切换时旧响应覆盖新选择
-    let detailRequestSeq = 0
 
     // 列表请求序号，快速切换仓库/分支/触发方式时丢弃旧响应
     let listRequestSeq = 0
@@ -94,34 +84,6 @@ export function useChangeAnalysis() {
             if (seq === listRequestSeq) {
                 loading.value = false
             }
-        }
-    }
-
-    async function selectAnalysis(id: Id): Promise<void> {
-        selectedId.value = id
-        detail.value = null
-        detailError.value = false
-        detailLoading.value = true
-        const seq = ++detailRequestSeq
-        try {
-            const result = await getChangeAnalysis(id)
-            if (seq === detailRequestSeq) {
-                detail.value = result
-            }
-        } catch {
-            if (seq === detailRequestSeq) {
-                detailError.value = true
-            }
-        } finally {
-            if (seq === detailRequestSeq) {
-                detailLoading.value = false
-            }
-        }
-    }
-
-    function retryDetail(): void {
-        if (selectedId.value !== null) {
-            void selectAnalysis(selectedId.value)
         }
     }
 
@@ -204,68 +166,23 @@ export function useChangeAnalysis() {
         void loadStatistics()
     }
 
-    function openRiskAdjust(): void {
-        if (selectedId.value !== null) {
-            riskModalOpen.value = true
-        }
-    }
-
-    async function submitRiskAdjust(form: RiskAdjustForm): Promise<boolean> {
-        if (selectedId.value === null || form.riskLevelManual === undefined) {
-            return false
-        }
-        riskAdjustSubmitting.value = true
-        try {
-            await adjustRiskLevel(selectedId.value, {
-                riskLevelManual: form.riskLevelManual,
-                riskAdjustReason: form.riskAdjustReason.trim() || undefined,
-            })
-            riskModalOpen.value = false
-            message.success('风险等级已更新')
-            await selectAnalysis(selectedId.value)
+    // 风险等级调整，成功后同步重载详情、保留选中的列表与统计概览
+    const {riskModalOpen, riskAdjustSubmitting, openRiskAdjust, submitRiskAdjust} = useRiskAdjust(
+        selectedId,
+        async () => {
+            const currentId = selectedId.value
+            if (currentId === null) {
+                return
+            }
+            await selectAnalysis(currentId)
             await loadList(true)
             void loadStatistics()
-            return true
-        } catch {
-            // 统一错误提示由请求拦截器处理
-            return false
-        } finally {
-            riskAdjustSubmitting.value = false
-        }
-    }
+        },
+    )
 
-    // 打开生成回归任务弹窗
-    function openRegressionTask(): void {
-        if (selectedId.value !== null) {
-            regressionModalOpen.value = true
-        }
-    }
-
-    /**
-     * 按当前分析圈选用例生成待执行回归任务
-     *
-     * @param taskName 任务名称，留空时后端使用默认名称
-     * @return 是否创建成功
-     */
-    async function submitRegressionTask(taskName: string): Promise<boolean> {
-        if (selectedId.value === null) {
-            return false
-        }
-        regressionSubmitting.value = true
-        try {
-            await createRegressionTask(selectedId.value, {
-                taskName: taskName.trim() || undefined,
-            })
-            regressionModalOpen.value = false
-            message.success('回归任务已创建，可在任务中心查看')
-            return true
-        } catch {
-            // 统一错误提示由请求拦截器处理
-            return false
-        } finally {
-            regressionSubmitting.value = false
-        }
-    }
+    // 生成回归任务
+    const {regressionModalOpen, regressionSubmitting, openRegressionTask, submitRegressionTask} =
+        useRegressionTask(selectedId)
 
     async function loadRepoOptions(): Promise<void> {
         repoError.value = false

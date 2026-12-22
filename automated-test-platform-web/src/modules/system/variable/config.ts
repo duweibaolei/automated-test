@@ -3,6 +3,7 @@
  *
  * @Author ByDWL
  */
+import type {EnvironmentOption} from '../shared/types'
 
 // 环境变量表单状态
 export interface VariableFormState {
@@ -102,7 +103,7 @@ export const ENV_VARIABLE_TABLE_COLUMNS: TableColumnsType<EnvironmentVariableIte
 ]
 
 // 构造环境变量可选环境（'0' 表示全局默认）
-export function buildEnvVariableEnvOptions(environments: EnvironmentItem[]): SelectOption<Id>[] {
+export function buildEnvVariableEnvOptions(environments: EnvironmentOption[]): SelectOption<Id>[] {
     return [
         {label: '全局默认', value: '0'},
         ...environments.map((environment) => ({

@@ -6,5 +6,4 @@
 -- 回滚: 先确认无超长密文, 再 ALTER TABLE sys_repository MODIFY credential_key VARCHAR(512)。
 
 ALTER TABLE sys_repository MODIFY COLUMN credential_key VARCHAR (
-    1024
-) NOT NULL COMMENT '认证密钥(加密存储)';
+    1024) NOT NULL COMMENT '认证密钥(加密存储)';

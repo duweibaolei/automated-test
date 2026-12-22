@@ -17,10 +17,10 @@
 extern "C" {
 #endif
 
-#if defined(ATP_HAVE_LIBGIT2)
-
 /** 证据缓冲区大小 */
 #define IMPACT_EVIDENCE_BUFFER ATP_BUFFER_SIZE_SMALL
+
+#if defined(ATP_HAVE_LIBGIT2)
 
 /**
  * 依赖种类对应的可读动词

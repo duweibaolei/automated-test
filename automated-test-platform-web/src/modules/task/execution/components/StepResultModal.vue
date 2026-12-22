@@ -7,6 +7,7 @@
 <script lang="ts" setup>
 import {LOCATOR_STRATEGY} from '@/constants/status'
 import {assertTypeLabel, EXECUTION_COLUMNS, STEP_RESULT_COLUMNS, stepResultMeta} from '../config'
+import StepArtifactPanel from './step-result/StepArtifactPanel.vue'
 
 const props = defineProps<{
   // 是否显示
@@ -41,11 +42,6 @@ const visible = computed<boolean>({
 })
 
 const title = computed(() => `执行结果 — ${props.task?.taskNo ?? ''} · ${props.task?.taskName ?? ''}`)
-
-// 当前选中的执行记录，用于展示截图与录像
-const selectedExecution = computed<TaskExecution | null>(
-    () => props.executions.find((item) => item.id === props.selectedExecutionId) ?? null,
-)
 
 function customRow(record: TaskExecution): { onClick: () => void } {
   return {
@@ -131,20 +127,7 @@ const stepCellRenderers = {
       <a-empty v-else-if="!executionsLoading" description="暂无执行记录，等待节点执行（TD-125）"/>
     </a-spin>
 
-    <div v-if="selectedExecution?.screenshotUrl || selectedExecution?.videoUrl" class="media-block">
-      <div class="section-title">执行截图与录像</div>
-      <div class="media-row">
-        <a-image v-if="selectedExecution?.screenshotUrl" :src="selectedExecution.screenshotUrl" :width="240"/>
-        <a
-            v-if="selectedExecution?.videoUrl"
-            :href="selectedExecution.videoUrl"
-            rel="noopener noreferrer"
-            target="_blank"
-        >
-          查看录像
-        </a>
-      </div>
-    </div>
+    <StepArtifactPanel :executions="executions" :selected-execution-id="selectedExecutionId"/>
 
     <div class="section-title">步骤结果</div>
     <div class="step-summary">
@@ -205,16 +188,6 @@ const stepCellRenderers = {
 
 .case-name {
   margin-inline-start: 8px;
-}
-
-.media-block {
-  margin-top: 12px;
-}
-
-.media-row {
-  display: flex;
-  align-items: center;
-  gap: 16px;
 }
 
 .execution-row {

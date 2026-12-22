@@ -8,7 +8,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 
-import {createTaskExecutionConsumer} from '../../src/modules/execution/task-consumer.js'
+import {createTaskExecutionConsumer} from '../../src/modules/execution/consumer/task-consumer.js'
 import {createExecutionDedupeRegistry} from '../../src/modules/execution/dedupe/execution-dedupe-registry.js'
 
 /**
@@ -32,8 +32,8 @@ function buildDeps(overrides = {}) {
             warn: (message, meta) => calls.logs.push({level: 'warn', message, meta}),
             error: (message, meta) => calls.logs.push({level: 'error', message, meta}),
         },
-        broker: {
-            publish: async (routingKey, payload) => {
+        resultPublisher: {
+            publish: async (payload) => {
                 calls.published.push(payload)
             },
         },
@@ -133,8 +133,8 @@ test('结果投递失败: 回传 error 兜底结果后 ACK', async () => {
     let attempts = 0
     const published = []
     const {deps, calls} = buildDeps({
-        broker: {
-            publish: async (routingKey, payload) => {
+        resultPublisher: {
+            publish: async (payload) => {
                 attempts += 1
                 if (attempts === 1) {
                     throw new Error('发布确认超时')
@@ -157,7 +157,7 @@ test('结果投递失败: 回传 error 兜底结果后 ACK', async () => {
 
 test('结果与兜底结果均投递失败: nack(requeue=false) 并告警', async () => {
     const {deps, calls} = buildDeps({
-        broker: {
+        resultPublisher: {
             publish: async () => {
                 throw new Error('RabbitMQ 未连接')
             },
@@ -183,7 +183,7 @@ test('结果与兜底结果均投递失败: nack(requeue=false) 并告警', asyn
 
 test('兜底失败后重投: 重跑一次并记录 retryReason', async () => {
     const {deps, calls} = buildDeps({
-        broker: {
+        resultPublisher: {
             publish: async () => {
                 throw new Error('RabbitMQ 未连接')
             },
@@ -211,7 +211,7 @@ test('兜底失败后重投: 重跑一次并记录 retryReason', async () => {
 
 test('可重试重跑次数用尽: 再次投递只 ACK 不执行', async () => {
     const {deps, calls} = buildDeps({
-        broker: {
+        resultPublisher: {
             publish: async () => {
                 throw new Error('RabbitMQ 未连接')
             },
@@ -321,8 +321,8 @@ test('调试事件发布失败: 回传 error 兜底结果后 ACK', async () => {
     let attempts = 0
     const published = []
     const {deps} = buildDeps({
-        broker: {
-            publish: async (routingKey, payload) => {
+        resultPublisher: {
+            publish: async (payload) => {
                 attempts += 1
                 if (attempts === 1) {
                     throw new Error('RabbitMQ 未连接')
@@ -349,8 +349,8 @@ test('调试事件发布失败: 回传 error 兜底结果后 ACK', async () => {
 test('runner 自身异常: 回传一个执行异常结果并 ACK', async () => {
     const published = []
     const {deps} = buildDeps({
-        broker: {
-            publish: async (routingKey, payload) => {
+        resultPublisher: {
+            publish: async (payload) => {
                 published.push(payload)
             },
         },

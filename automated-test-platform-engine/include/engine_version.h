@@ -12,8 +12,16 @@
 #ifndef ATP_ENGINE_ENGINE_VERSION_H
 #define ATP_ENGINE_ENGINE_VERSION_H
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #ifndef ATP_ENGINE_VERSION
 #define ATP_ENGINE_VERSION "0.1.0"
+#endif
+
+#ifdef __cplusplus
+}
 #endif
 
 #endif /* ATP_ENGINE_ENGINE_VERSION_H */

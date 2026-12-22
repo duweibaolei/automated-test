@@ -14,10 +14,10 @@ from app.agents.contracts.context import AgentContext
 from app.agents.contracts.enums.agent_type import AgentType
 from app.agents.contracts.plan import SubTask, TaskPlan
 from app.agents.contracts.request import AgentRunRequest
-from app.agents.master.planner import build_plan
+from app.agents.master.planning.planner import build_plan
 from app.agents.master.planning.rule_planner import RuleTaskPlanner
-from app.clients.llm_client import LLMClient
-from app.prompts.plan import PLAN_SYSTEM_PROMPT, PLAN_USER_PROMPT
+from app.clients.llm import LLMClient
+from app.prompts.agent.plan import PLAN_SYSTEM_PROMPT, PLAN_USER_PROMPT
 from app.utils.json_extract import extract_json_object
 
 

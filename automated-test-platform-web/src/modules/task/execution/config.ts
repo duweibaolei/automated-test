@@ -7,7 +7,7 @@ import type {TableColumnsType} from 'ant-design-vue'
 import type {AssertType} from '@/modules/testcase/shared/types'
 import type {Id, SelectOption, StatCardItem} from '@/types/common'
 import {ASSERT_TYPE_META} from '@/utils/status'
-import {ASSERT_RESULT, LOG_FILTER, TASK_STATUS} from '@/constants/status'
+import {ASSERT_RESULT, LOG_FILTER, TASK_LOG_LEVEL, TASK_STATUS} from '@/constants/status'
 import {DEFAULT_BROWSER_TYPE, TASK_CASE_SCOPE} from '@/constants/task'
 import type {
     ExecutionStepResult,
@@ -17,6 +17,26 @@ import type {
     TaskOverview,
     TestTask,
 } from '../shared/types'
+
+// 实时日志级别筛选项
+export const TASK_LOG_LEVEL_OPTIONS: SelectOption<string>[] = [
+    {label: '全部', value: FILTER_ALL_VALUE},
+    {label: 'INFO', value: TASK_LOG_LEVEL.INFO},
+    {label: 'WARN', value: TASK_LOG_LEVEL.WARN},
+    {label: 'ERROR', value: TASK_LOG_LEVEL.ERROR},
+]
+
+// 实时日志级别展示元数据
+const TASK_LOG_LEVEL_META: Record<string, { color: string; label: string }> = {
+    [TASK_LOG_LEVEL.INFO]: {color: 'blue', label: 'INFO'},
+    [TASK_LOG_LEVEL.WARN]: {color: 'orange', label: 'WARN'},
+    [TASK_LOG_LEVEL.ERROR]: {color: 'red', label: 'ERROR'},
+}
+
+// 获取日志级别颜色与标签，未知级别回退为原值大写
+export function taskLogLevelMeta(level: string): { color: string; label: string } {
+    return TASK_LOG_LEVEL_META[level] ?? {color: 'default', label: level.toUpperCase()}
+}
 
 // 任务列表筛选
 export type TaskFilter = 'all' | 'running' | 'completed' | 'pending'

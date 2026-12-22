@@ -3,7 +3,7 @@
  *
  * @Author ByDWL
  */
-import type {EnableStatus, Id} from '@/types/common'
+import type {EnableStatus, Id, ResourceType} from '@/types/common'
 
 // 角色视图对象，对应 RoleVO
 export interface RoleItem {
@@ -31,9 +31,6 @@ export interface RoleUpdatePayload {
     status: EnableStatus
     permissionIds: Id[]
 }
-
-// 资源类型
-export type ResourceType = 'menu' | 'button' | 'api'
 
 // 权限树节点，对应 PermissionVO（注意：出参字段名是 permissionType）
 export interface PermissionNode {

@@ -5,10 +5,14 @@
  * @Author ByDWL
  */
 import type {Router} from 'vue-router'
-import type {useAuthStore} from '../stores/auth'
+
+// 退出登录所需的最小登录态契约
+interface LogoutAuthStore {
+    logout: () => Promise<void>
+}
 
 // 退出登录并跳转登录页；接口失败不阻断登录态清理与跳转，失败提示由请求层统一弹出
-export async function logoutAndRedirect(authStore: ReturnType<typeof useAuthStore>, router: Router): Promise<void> {
+export async function logoutAndRedirect(authStore: LogoutAuthStore, router: Router): Promise<void> {
     try {
         await authStore.logout()
         message.success('已退出登录')

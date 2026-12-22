@@ -8,8 +8,8 @@ import base64
 
 import pytest
 
-from app.services.knowledge.exceptions import KnowledgeEmbeddingError
 from app.services.memory.embed_service import MemoryEmbedService
+from app.services.memory.exceptions import MemoryEmbeddingError
 
 
 class FakeEmbedding:
@@ -79,5 +79,5 @@ class TestMemoryEmbedService:
         """
         service = MemoryEmbedService(FakeEmbedding(dim=3, vector_dim=2))
 
-        with pytest.raises(KnowledgeEmbeddingError):
+        with pytest.raises(MemoryEmbeddingError):
             await service.embed(["高风险"])

@@ -1,11 +1,13 @@
 """
-LLM 客户端异常
-把"未启用"与"调用失败"区分开：未启用由客户端返回 None，调用失败一律抛出本异常。
+外部客户端异常
+LLM 部分把"未启用"与"调用失败"区分开：未启用由客户端返回 None，调用失败一律抛出本异常；
+Embedding 部分统一抛出向量化异常，供业务域翻译为领域异常。
 
 @Author ByDWL
 """
 
 from app.models.enums.llm_status import LLMStatus
+from app.vector.errors import VectorEmbeddingError
 
 
 class LLMCallError(Exception):
@@ -35,3 +37,9 @@ class LLMCallError(Exception):
         self.message = message
         self.http_status = http_status
         self.provider_code = provider_code
+
+
+class EmbeddingClientError(VectorEmbeddingError):
+    """
+    Embedding 调用失败或配置缺失
+    """

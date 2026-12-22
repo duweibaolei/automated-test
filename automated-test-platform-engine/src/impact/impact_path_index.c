@@ -179,3 +179,40 @@ const char* impact_path_index_get(const ImpactPathIndex* index, int position) {
 
     return index->paths[position];
 }
+
+/**
+ * 规范化变更文件路径输入
+ * <p>
+ * 统一分隔符、去掉前导 './' 与 '/'，使入参与仓库树路径可比。
+ * </p>
+ *
+ * @param input 输入路径
+ * @param out 输出缓冲区
+ * @param capacity 容量
+ */
+void impact_path_index_normalize_input(const char* input, char* out, size_t capacity) {
+    size_t length = 0U;
+    const char* cursor = input;
+
+    if (capacity == 0U) {
+        return;
+    }
+    out[0] = '\0';
+    if (input == NULL) {
+        return;
+    }
+
+    while (cursor[0] == '.' && cursor[1] == '/') {
+        cursor += 2;
+    }
+    while (cursor[0] == '/') {
+        ++cursor;
+    }
+
+    while (*cursor != '\0' && length + 1U < capacity) {
+        out[length] = (*cursor == '\\') ? '/' : *cursor;
+        ++length;
+        ++cursor;
+    }
+    out[length] = '\0';
+}

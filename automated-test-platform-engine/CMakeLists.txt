@@ -100,18 +100,27 @@ target_include_directories(atp_tree_sitter PRIVATE
 # 始终构建，零 C++ 依赖
 add_library(atp_engine_core STATIC
         src/branch/branch_lister.c
+        src/branch/collector/branch_collector.c
+        src/branch/remote/branch_remote.c
+        src/branch/module/branch_module.c
         src/diff/diff_engine.c
-        src/diff/diff_temp_dir.c
-        src/diff/diff_callbacks.c
-        src/diff/diff_patch_budget.c
-        src/diff/diff_error.c
+        src/diff/collection/diff_callbacks.c
+        src/diff/collection/diff_patch_budget.c
+        src/diff/error/diff_error.c
+        src/diff/engine/diff_session.c
+        src/diff/engine/diff_collect_runner.c
+        src/diff/module/diff_module.c
         src/git/git_credentials.c
         src/git/git_error.c
-        src/git/repo_cache.c
+        src/git/cache/repo_cache.c
+        src/git/cache/repo_cache_path.c
         src/graph/dependency_graph.c
         src/impact/impact_analysis_graph.c
-        src/impact/impact_analyzer.c
+        src/impact/analysis/impact_analyzer.c
+        src/impact/analysis/impact_analysis_prepare.c
+        src/impact/analysis/impact_analysis_execute.c
         src/impact/impact_changed_entries.c
+        src/impact/entries/impact_changed_symbols.c
         src/impact/impact_impacted_entries.c
         src/impact/impact_error.c
         src/impact/impact_extract_c.c
@@ -120,6 +129,9 @@ add_library(atp_engine_core STATIC
         src/impact/impact_extract_script.c
         src/impact/impact_extract_util.c
         src/impact/impact_extract_vue.c
+        src/impact/extract/impact_name_set.c
+        src/impact/extract/vue/vue_text.c
+        src/impact/extract/vue/vue_template.c
         src/impact/impact_language.c
         src/impact/impact_parser.c
         src/impact/impact_path_index.c
@@ -133,10 +145,23 @@ add_library(atp_engine_core STATIC
         src/impact/impact_resolve_vue.c
         src/impact/impact_resolver.c
         src/impact/impact_result.c
+        src/impact/fallback/impact_analyzer_stub.c
+        src/impact/fallback/impact_repo_stub.c
+        src/impact/routes/parse/impact_route_lexer.c
+        src/impact/routes/parse/impact_route_parser.c
+        src/impact/routes/parse/impact_route_objects.c
+        src/impact/routes/impact_route_map.c
+        src/impact/routes/impact_route_resolve.c
+        src/impact/module/impact_module.c
         src/bridge/bridge.c
-        src/common/result_free.c
+        src/common/cleanup/result_free.c
+        src/common/error/engine_error.c
+        src/common/fs/engine_temp_dir.c
         src/common/string/engine_string.c
         src/health/health.c
+        src/health/module/health_module.c
+        src/runtime/engine_runtime.c
+        src/runtime/engine_default_runtime.c
 )
 target_include_directories(atp_engine_core PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}/include
@@ -237,6 +262,7 @@ if (GRPC_AVAILABLE)
     add_executable(automated-test-platform-engine
             src/main.cpp
             src/grpc/code_analysis_service.cpp
+            src/grpc/mapping/proto_mapper.cpp
             src/grpc/server.cpp
     )
     target_include_directories(automated-test-platform-engine PRIVATE

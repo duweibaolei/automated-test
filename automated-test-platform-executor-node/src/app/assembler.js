@@ -1,6 +1,6 @@
 /**
  * 执行节点依赖组装器
- * 统一创建基础设施、业务执行器、消息消费者和运行时控制器，入口与脚本只从此处获取组件
+ * 统一创建基础设施、业务执行器、消息消费者与调度器，入口与脚本只从此处获取组件
  *
  * @Author ByDWL
  */
@@ -10,18 +10,20 @@ import {createLogger} from '../shared/logger.js'
 import {createBrowserManager} from '../modules/browser/browser-manager.js'
 import {createCancelConsumer} from '../modules/execution/cancel/cancel-consumer.js'
 import {createExecutionCancellations} from '../modules/execution/cancel/execution-cancellations.js'
-import {createExecutionDedupeRegistry} from '../modules/execution/dedupe/execution-dedupe-registry.js'
+import {createTaskExecutionConsumer} from '../modules/execution/consumer/task-consumer.js'
 import {createDebugControlConsumer} from '../modules/execution/debug/debug-control-consumer.js'
 import {createDebugGateRegistry} from '../modules/execution/debug/debug-gate-registry.js'
 import {createDebugRunner} from '../modules/execution/debug/debug-runner.js'
+import {createExecutionDedupeRegistry} from '../modules/execution/dedupe/execution-dedupe-registry.js'
 import {createExecutionRunner} from '../modules/execution/execute/execution-runner.js'
 import {createArtifactUploader} from '../modules/execution/result/artifact-uploader.js'
 import {createLogPublisher} from '../modules/execution/result/log-publisher.js'
-import {createTaskExecutionConsumer} from '../modules/execution/task-consumer.js'
+import {createResultPublisher} from '../modules/execution/result/result-publisher.js'
 import {createBroker} from '../modules/messaging/broker.js'
 import {createHeartbeat} from '../modules/node/heartbeat.js'
 import {createSemaphore} from '../modules/node/semaphore.js'
 import {createShutdownController} from '../modules/node/shutdown.js'
+import {createNodeScheduler} from './node-scheduler.js'
 
 /**
  * 创建节点全部组件，但不建立网络连接或启动定时器
@@ -58,7 +60,16 @@ export function createNodeComponents({
     })
     const broker = createBroker({config, log})
     const artifactUploader = createArtifactUploader({config, log})
-    const logPublisher = createLogPublisher({config, log, broker})
+    const logPublisher = createLogPublisher({
+        config,
+        log,
+        publishTransient: (routingKey, payload) =>
+            broker.publishTransient(routingKey, payload),
+    })
+    const resultPublisher = createResultPublisher({
+        routingKey: config.rabbitMq.resultRoutingKey,
+        publish: (routingKey, payload) => broker.publish(routingKey, payload),
+    })
     const cancellations = createExecutionCancellations({log})
     const runner = createExecutionRunner({
         config,
@@ -79,7 +90,7 @@ export function createNodeComponents({
     const consumer = createTaskExecutionConsumer({
         config,
         log,
-        broker,
+        resultPublisher,
         runner,
         debugRunner,
         semaphore,
@@ -100,13 +111,21 @@ export function createNodeComponents({
             errorCount: log.errorCount ?? 0,
         }),
     })
+    const scheduler = createNodeScheduler({
+        config,
+        log,
+        browserManager,
+        broker,
+        semaphore,
+        heartbeat,
+        taskConsumer: consumer,
+        debugControlConsumer: controlConsumer,
+        cancelConsumer,
+    })
     const shutdown = createShutdownController({
         config,
         log,
-        broker,
-        browserManager,
-        semaphore,
-        heartbeat,
+        runtime: scheduler,
     })
 
     return {
@@ -117,6 +136,7 @@ export function createNodeComponents({
         broker,
         artifactUploader,
         logPublisher,
+        resultPublisher,
         runner,
         debugRunner,
         semaphore,
@@ -124,6 +144,7 @@ export function createNodeComponents({
         controlConsumer,
         cancelConsumer,
         heartbeat,
+        scheduler,
         shutdown,
     }
 }
@@ -136,16 +157,7 @@ export function createNodeComponents({
  */
 export async function startNode(options = {}) {
     const components = createNodeComponents(options)
-    const {
-        config,
-        log,
-        broker,
-        browserManager,
-        consumer,
-        controlConsumer,
-        cancelConsumer,
-        heartbeat,
-    } = components
+    const {config, log, scheduler} = components
 
     log.info('执行节点启动', {
         nodeId: config.node.id,
@@ -155,18 +167,13 @@ export async function startNode(options = {}) {
         headless: config.browser.headless,
         exchange: config.rabbitMq.exchange,
         commandQueue: config.rabbitMq.commandQueue,
-        debugExchange: config.debug.exchange,
-        debugExecutionQueue: config.debug.executionQueue,
-        debugControlQueue: config.debug.controlQueue,
+        debugExchange: config.debug?.exchange ?? null,
+        debugExecutionQueue: config.debug?.executionQueue ?? null,
+        debugControlQueue: config.debug?.controlQueue ?? null,
         ...(config.rabbitMq.urlDebug ? {amqpUrl: config.rabbitMq.url} : {}),
+        cancelQueue: config.cancel?.queue ?? null,
     })
 
-    browserManager.startIdleReclaim()
-    await broker.connect()
-    await broker.consume(consumer.handle)
-    await broker.consumeDebugExecution(consumer.handle)
-    await broker.consumeDebugControl(controlConsumer.handle)
-    await broker.consumeCancel(cancelConsumer.handle)
-    await heartbeat.start()
+    await scheduler.start()
     return components
 }

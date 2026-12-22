@@ -4,8 +4,9 @@
  *
  * @Author ByDWL
  */
+import {loadRefList} from '@/composables/list/loadRefList'
 import {businessLinkApi} from '../../../shared/api'
-import type {LinkFormState} from '../../../link/config'
+import type {LinkFormState} from '../../../shared/form-types'
 
 export function useLinkTab() {
     // 业务链路数据与加载状态
@@ -21,14 +22,7 @@ export function useLinkTab() {
 
     // 查询业务链路
     async function loadLinks(): Promise<void> {
-        linkLoading.value = true
-        try {
-            businessLinks.value = await businessLinkApi.list()
-        } catch {
-            businessLinks.value = []
-        } finally {
-            linkLoading.value = false
-        }
+        await loadRefList(businessLinks, linkLoading, () => businessLinkApi.list())
     }
 
     // 打开新建业务链路弹窗

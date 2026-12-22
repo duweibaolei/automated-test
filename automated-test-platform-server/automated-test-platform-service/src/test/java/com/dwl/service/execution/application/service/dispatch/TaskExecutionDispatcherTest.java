@@ -1,22 +1,28 @@
 package com.dwl.service.execution.application.service.dispatch;
 
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.enums.execution.ActionType;
 import com.dwl.common.enums.execution.ExecutionTaskStatus;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.execution.aggregate.TaskExecution;
 import com.dwl.model.domain.execution.aggregate.TestTask;
 import com.dwl.model.domain.execution.port.context.EnvironmentContext;
 import com.dwl.model.domain.execution.port.context.ExecutableCase;
+import com.dwl.model.domain.execution.port.context.ExecutableStep;
 import com.dwl.model.domain.execution.port.environment.ExecutionEnvironmentPort;
 import com.dwl.model.domain.execution.port.task.TaskExecutionCommand;
 import com.dwl.model.domain.execution.port.task.TaskExecutionDispatchPort;
 import com.dwl.model.domain.execution.port.testcase.ExecutableCasePort;
 import com.dwl.model.domain.execution.repository.TaskExecutionRepository;
 import com.dwl.model.domain.execution.repository.TestTaskRepository;
+import com.dwl.model.domain.test_management.port.login.TestLoginConfig;
+import com.dwl.model.domain.test_management.port.login.TestLoginConfigPort;
+import com.dwl.model.domain.test_management.port.login.TestUserAccount;
 import com.dwl.service.execution.application.service.node.ExecNodeSelector;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -66,6 +72,9 @@ class TaskExecutionDispatcherTest {
     @Mock
     private ExecNodeSelector execNodeSelector;
 
+    @Mock
+    private TestLoginConfigPort testLoginConfigPort;
+
     private TaskExecutionDispatcher dispatcher;
     private TestTask testTask;
     private TaskExecution pendingExecution;
@@ -78,7 +87,9 @@ class TaskExecutionDispatcherTest {
         ExecutionDispatchPlanner planner = new ExecutionDispatchPlanner(taskExecutionRepository,
                 executableCasePort, executionEnvironmentPort, execNodeSelector);
         dispatcher = new TaskExecutionDispatcher(testTaskRepository, taskExecutionRepository,
-                executableCasePort, executionEnvironmentPort, taskExecutionDispatchPort, planner);
+                executableCasePort, executionEnvironmentPort, taskExecutionDispatchPort, planner,
+                testLoginConfigPort);
+        lenient().when(testLoginConfigPort.load()).thenReturn(Optional.empty());
         testTask = TestTask.builder()
                 .id(TASK_ID).status(ExecutionTaskStatus.RUNNING.getCode())
                 .attemptNo(1).concurrency(1).browserType("chromium").envId(ENV_ID)
@@ -100,7 +111,36 @@ class TaskExecutionDispatcherTest {
         int dispatched = dispatcher.dispatchPending(testTask, 1);
 
         assertThat(dispatched).isEqualTo(1);
-        verify(taskExecutionDispatchPort).dispatch(any(TaskExecutionCommand.class));
+        ArgumentCaptor<TaskExecutionCommand> commandCaptor =
+                ArgumentCaptor.forClass(TaskExecutionCommand.class);
+        verify(taskExecutionDispatchPort).dispatch(commandCaptor.capture());
+        assertThat(commandCaptor.getValue().loginConfig()).isNull();
+        verify(testLoginConfigPort, never()).load();
+    }
+
+    /**
+     * 用例包含登录步骤时才读取并下发登录配置，避免普通用例携带测试账号
+     */
+    @Test
+    void shouldAttachLoginConfigOnlyWhenCaseContainsLoginStep() {
+        TestLoginConfig loginConfig = new TestLoginConfig(
+                "/api/login", "POST", "application/json",
+                Map.of("username", "{username}", "password", "{password}"),
+                "Authorization", "", "data.token", "token",
+                new TestUserAccount("test-user", "test-password", null, null));
+        ExecutableStep loginStep = new ExecutableStep(1, null, ActionType.LOGIN.getCode(), null, null, null, null, null, null, null, null, null);
+        stubDispatchContext(new ExecutableCase(CASE_ID, "CASE-0001", "登录用例", List.of(loginStep)));
+        when(testLoginConfigPort.load()).thenReturn(Optional.of(loginConfig));
+        when(taskExecutionRepository.claimForDispatch(any())).thenReturn(true);
+
+        int dispatched = dispatcher.dispatchPending(testTask, 1);
+
+        assertThat(dispatched).isEqualTo(1);
+        ArgumentCaptor<TaskExecutionCommand> commandCaptor =
+                ArgumentCaptor.forClass(TaskExecutionCommand.class);
+        verify(taskExecutionDispatchPort).dispatch(commandCaptor.capture());
+        assertThat(commandCaptor.getValue().loginConfig()).isSameAs(loginConfig);
+        verify(testLoginConfigPort, times(1)).load();
     }
 
     /**
@@ -233,13 +273,22 @@ class TaskExecutionDispatcherTest {
      * 桩派发所需的任务、节点、用例与环境上下文
      */
     private void stubDispatchContext() {
+        stubDispatchContext(new ExecutableCase(CASE_ID, "CASE-0001", "登录用例", List.of()));
+    }
+
+    /**
+     * 桩派发所需上下文并指定可执行用例
+     *
+     * @param executableCase 可执行用例
+     */
+    private void stubDispatchContext(ExecutableCase executableCase) {
         when(testTaskRepository.findByIdForUpdate(TASK_ID)).thenReturn(testTask);
         when(taskExecutionRepository.findByTaskIdAndAttemptNo(TASK_ID, 1))
                 .thenReturn(List.of(pendingExecution));
         when(execNodeSelector.candidates("chromium"))
                 .thenReturn(List.of(new ExecNodeSelector.Candidate(NODE_ID, "node-a", 2, 0)));
         when(executableCasePort.findByIds(List.of(CASE_ID)))
-                .thenReturn(List.of(new ExecutableCase(CASE_ID, "CASE-0001", "登录用例", List.of())));
+                .thenReturn(List.of(executableCase));
         when(executionEnvironmentPort.findCaseContexts(List.of(CASE_ID))).thenReturn(Map.of());
         when(executionEnvironmentPort.findEnvironment(ENV_ID))
                 .thenReturn(Optional.of(new EnvironmentContext(ENV_ID, "dev", "开发环境",

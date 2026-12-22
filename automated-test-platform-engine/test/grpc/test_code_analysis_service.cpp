@@ -10,7 +10,9 @@
  */
 
 #include "code_analysis_service.h"
-#include "rpc_guard.h"
+#include "grpc/guard/rpc_cancel.h"
+#include "grpc/guard/rpc_interruption.h"
+#include "grpc/guard/rpc_observability.h"
 
 #include <grpcpp/grpcpp.h>
 

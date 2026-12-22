@@ -38,6 +38,35 @@ class CaseStepDraftAssemblerTest {
     }
 
     @Test
+    void shouldPrependLoginStepWhenLoginEnabledAndDraftHasNoLoginAction() {
+        TestCase testCase = testCase();
+
+        CaseStepDraftAssembler.append(testCase,
+                List.of(AiGeneratedStep.builder().action("navigate").target("/home").build()),
+                List.of(), true);
+
+        assertThat(testCase.getSteps()).extracting(CaseStep::getActionType)
+                .containsExactly(ActionType.LOGIN.getCode(), ActionType.NAVIGATE.getCode());
+        assertThat(testCase.getSteps()).extracting(CaseStep::getStepOrder)
+                .containsExactly(1, 2);
+    }
+
+    @Test
+    void shouldNotDuplicateLoginStepWhenDraftAlreadyContainsLoginAction() {
+        TestCase testCase = testCase();
+        List<AiGeneratedStep> steps = List.of(
+                AiGeneratedStep.builder().action("login").build(),
+                AiGeneratedStep.builder().action("navigate").target("/home").build());
+
+        CaseStepDraftAssembler.append(testCase, steps, List.of(), true);
+
+        assertThat(testCase.getSteps()).extracting(CaseStep::getActionType)
+                .containsExactly(ActionType.LOGIN.getCode(), ActionType.NAVIGATE.getCode());
+        assertThat(testCase.getSteps()).extracting(CaseStep::getStepOrder)
+                .containsExactly(1, 2);
+    }
+
+    @Test
     void shouldKeepUnresolvedValuesAsEmptyStringAndFallbackToCaseName() {
         TestCase testCase = testCase();
 

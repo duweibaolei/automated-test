@@ -4,6 +4,7 @@ import com.dwl.common.util.BeanCopyUtils;
 import com.dwl.model.domain.execution.port.context.ExecutableStep;
 import com.dwl.model.domain.execution.port.result.ExecutionVariable;
 import com.dwl.model.domain.execution.port.task.TaskExecutionCommand;
+import com.dwl.model.domain.test_management.port.login.TestLoginConfig;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 import tools.jackson.databind.annotation.JsonSerialize;
@@ -171,6 +172,14 @@ public class TaskExecuteMessage implements Serializable {
     @Schema(description = "调试会话 ID",
             type = "string")
     private Long debugSessionId;
+
+    // 登录配置含测试账号明文密码，禁止进入日志
+    /**
+     * 目标系统登录配置，仅当用例包含登录步骤时下发
+     */
+    @ToString.Exclude
+    @Schema(description = "目标系统登录配置，仅当用例包含登录步骤时下发")
+    private TestLoginConfig loginConfig;
 
     /**
      * 由执行指令构建消息

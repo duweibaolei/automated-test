@@ -9,10 +9,13 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import crypto from 'node:crypto'
 
-import {decryptIfNeeded, isEncrypted,} from '../../../src/modules/execution/context/secret-cipher.js'
-import {precheck} from '../../../src/modules/execution/context/precheck.js'
-import {maskStepResult} from '../../../src/modules/execution/context/secret-masker.js'
-import {buildExecutionContext, buildVariableTable,} from '../../../src/modules/execution/context/variable-table.js'
+import {decryptIfNeeded, isEncrypted,} from '../../../src/modules/execution/context/variables/secret-cipher.js'
+import {precheck} from '../../../src/modules/execution/context/validation/precheck.js'
+import {maskStepResult} from '../../../src/modules/execution/context/variables/secret-masker.js'
+import {
+    buildExecutionContext,
+    buildVariableTable,
+} from '../../../src/modules/execution/context/variables/variable-table.js'
 
 const KEY = Buffer.alloc(32).toString('base64')
 process.env.ATP_ENV_VAR_KEY = KEY

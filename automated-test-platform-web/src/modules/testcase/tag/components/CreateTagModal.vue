@@ -4,8 +4,8 @@
   @Author ByDWL
 -->
 <script lang="ts" setup>
-import type {TagFormState} from '../config'
 import {createTagForm} from '../config'
+import type {TagFormState} from '../../shared/form-types'
 
 const visible = defineModel<boolean>('open', {default: false})
 

@@ -10,29 +10,37 @@
 #if defined(ATP_HAVE_LIBGIT2)
 
 #include <stdarg.h>
-#include <stdio.h>
 #include <string.h>
 
 #include <git2.h>
 
-#include "common/engine_platform.h"
-#include "common/engine_status.h"
 #include "common/engine_constants.h"
+#include "common/engine_messages.h"
+#include "common/engine_status.h"
+#include "common/error/engine_error.h"
+#include "common/string/engine_string.h"
 
-/** 线程局部错误消息缓冲区 */
-static ATP_THREAD_LOCAL char g_git_error_buffer[ATP_BUFFER_SIZE_SMALL];
-
+/**
+ * 格式化错误消息到线程局部缓冲区
+ *
+ * @param format 格式串
+ * @return 缓冲区指针
+ */
 const char* git_set_error(const char* format, ...) {
     va_list args;
+    const char* message;
 
     va_start(args, format);
-    vsnprintf(g_git_error_buffer, sizeof(g_git_error_buffer), format, args);
+    message = engine_vset_error(format, args);
     va_end(args);
-    g_git_error_buffer[sizeof(g_git_error_buffer) - 1] = '\0';
-
-    return g_git_error_buffer;
+    return message;
 }
 
+/**
+ * 读取 libgit2 最近一次错误描述
+ *
+ * @return 错误描述
+ */
 const char* git_last_error_detail(void) {
     const git_error* error = git_error_last();
 
@@ -42,6 +50,14 @@ const char* git_last_error_detail(void) {
     return error->message;
 }
 
+/**
+ * 把克隆或仓库访问失败映射为通用结果码
+ *
+ * @param git_result libgit2 调用返回码
+ * @param error_class libgit2 错误类别
+ * @param detail 错误描述
+ * @return 401 表示凭证失败，502 表示仓库不可达
+ */
 int git_error_map_clone(int git_result, int error_class, const char* detail) {
     // 主口径：返回码与错误类别
     if (git_result == GIT_EAUTH || error_class == GIT_ERROR_SSH) {
@@ -66,4 +82,34 @@ int git_error_map_clone(int git_result, int error_class, const char* detail) {
     return ENGINE_BAD_GATEWAY;
 }
 
+/**
+ * 读取最近一次仓库访问错误并生成对外消息
+ *
+ * @param out_message 输出掩码后的错误消息
+ * @return 映射后的错误码
+ */
+int git_last_repository_access_error(const char** out_message) {
+    const char* detail = git_last_error_detail();
+    const git_error* error = git_error_last();
+    const int error_class = (error != NULL) ? error->klass : GIT_ERROR_NONE;
+    const int code = git_error_map_clone(-1, error_class, detail);
+    char masked_detail[ATP_URL_MASK_BUFFER_SIZE];
+    // 错误文案可能带 user:token@ 形式的克隆地址，返回前统一掩码
+    const char* safe_detail =
+        atp_mask_url_credentials(detail, masked_detail, sizeof(masked_detail));
+    const char* message = (code == ENGINE_UNAUTHORIZED)
+                              ? engine_set_error(ATP_ENGINE_MSG_REPO_AUTH_FAILED_FORMAT,
+                                                 safe_detail)
+                              : engine_set_error(ATP_ENGINE_MSG_REPO_UNREACHABLE_FORMAT,
+                                                 safe_detail);
+
+    if (out_message != NULL) {
+        *out_message = message;
+    }
+    return code;
+}
+
+#else
+/** 未启用 libgit2 时占位，避免空翻译单元告警 */
+typedef int git_error_not_built;
 #endif /* ATP_HAVE_LIBGIT2 */

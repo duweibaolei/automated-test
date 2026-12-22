@@ -5,7 +5,7 @@
  * @Author ByDWL
  */
 
-import {parseEnvelopeBody} from '../../messaging/consume-envelope.js'
+import {parseEnvelopeBody} from '../../messaging/consumer/consume-envelope.js'
 
 /**
  * 创建任务取消消费者

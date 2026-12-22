@@ -12,6 +12,8 @@
 
 #include <string.h>
 
+#include "common/string/engine_string.h"
+
 /** 支持扩展名说明（静态字符串） */
 static const char IMPACT_SUPPORTED_EXTENSIONS[] =
     "c, h, cc, cpp, cxx, hpp, hh, hxx, java, py, ts, tsx, js, jsx, mjs, cjs, vue";
@@ -24,25 +26,12 @@ static const char IMPACT_SUPPORTED_EXTENSIONS[] =
  * @return 相同返回 1
  */
 static int extension_equals(const char* extension, const char* expected) {
-    size_t index = 0U;
+    const size_t extension_length = strlen(extension);
 
-    while (extension[index] != '\0' && expected[index] != '\0') {
-        char left = extension[index];
-        char right = expected[index];
-
-        if (left >= 'A' && left <= 'Z') {
-            left = (char)(left - 'A' + 'a');
-        }
-        if (right >= 'A' && right <= 'Z') {
-            right = (char)(right - 'A' + 'a');
-        }
-        if (left != right) {
-            return 0;
-        }
-        ++index;
-    }
-
-    return extension[index] == '\0' && expected[index] == '\0' ? 1 : 0;
+    return extension_length == strlen(expected) &&
+                   atp_equals_ignore_case(extension, expected, extension_length) != 0
+               ? 1
+               : 0;
 }
 
 /**

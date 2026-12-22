@@ -30,7 +30,7 @@ class TaskExecuteMessageTest {
                 11L, 12L, 13L, "CASE-001", "提交用例", 14L, "chromium", 0,
                 List.of(step), 2, "test", "测试环境", "https://example.com",
                 List.of(variable), "前置条件", 15L, "数据集", Map.of("username", "tester"),
-                List.of("上下文告警"));
+                List.of("上下文告警"), null);
 
         TaskExecuteMessage message = TaskExecuteMessage.from(command);
 
@@ -75,7 +75,7 @@ class TaskExecuteMessageTest {
     void shouldUseEmptyCollectionsWhenCommandContextIsNull() {
         TaskExecutionCommand command = new TaskExecutionCommand(
                 11L, 12L, 13L, "CASE-001", "提交用例", 14L, "chromium", 0,
-                null, 2, null, null, null, null, null, null, null, null, null);
+                null, 2, null, null, null, null, null, null, null, null, null, null);
 
         TaskExecuteMessage message = TaskExecuteMessage.from(command);
 

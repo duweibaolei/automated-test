@@ -121,6 +121,22 @@ public final class TestManagementConstant {
      */
     public static final int CHANGE_CASE_MAX_CASES_PER_TARGET = 5;
     /**
+     * 变更分析自动生成用例未命中已有用例时的默认归属模块
+     */
+    public static final String CHANGE_CASE_DEFAULT_MODULE_NAME = "前端页面";
+    /**
+     * 用例归属模块名称最大长度
+     */
+    public static final int CHANGE_CASE_MODULE_NAME_MAX_LENGTH = 128;
+    /**
+     * 目标系统登录配置字典类型
+     */
+    public static final String DICT_TYPE_TEST_LOGIN_CONFIG = "test_login_config";
+    /**
+     * 目标系统测试账号字典类型
+     */
+    public static final String DICT_TYPE_TEST_USER = "test_user";
+    /**
      * AI 用例生成默认数量
      */
     public static final int GENERATE_CASE_DEFAULT_MAX_CASES = 5;

@@ -19,6 +19,7 @@ import com.dwl.model.domain.execution.port.testcase.ExecutableCasePort;
 import com.dwl.model.domain.execution.repository.DebugSessionRepository;
 import com.dwl.model.domain.execution.repository.TaskExecutionRepository;
 import com.dwl.model.domain.execution.repository.TestTaskRepository;
+import com.dwl.model.domain.test_management.port.login.TestLoginConfigPort;
 import com.dwl.security.util.SecurityUtil;
 import com.dwl.service.execution.application.command.debug.CreateDebugSessionCommand;
 import com.dwl.service.execution.application.service.node.ExecNodeSelector;
@@ -53,6 +54,7 @@ public class CreateDebugSessionCommandHandler {
     private final ExecutionEnvironmentPort executionEnvironmentPort;
     private final ExecNodeSelector execNodeSelector;
     private final DebugSessionDispatchPort debugSessionDispatchPort;
+    private final TestLoginConfigPort testLoginConfigPort;
 
     /**
      * 处理创建单步调试会话命令
@@ -169,7 +171,8 @@ public class CreateDebugSessionCommandHandler {
                 toVariables(environment), Objects.isNull(caseContext) ? null : caseContext.preCondition(),
                 Objects.isNull(caseContext) ? null : caseContext.dataSetId(),
                 Objects.isNull(caseContext) ? null : caseContext.dataSetName(),
-                Objects.isNull(caseContext) ? Map.of() : caseContext.caseData(), List.of());
+                Objects.isNull(caseContext) ? Map.of() : caseContext.caseData(), List.of(),
+                executableCase.hasLoginStep() ? testLoginConfigPort.load().orElse(null) : null);
     }
 
     /**

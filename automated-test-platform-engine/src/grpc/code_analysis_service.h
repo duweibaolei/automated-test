@@ -13,7 +13,7 @@
 /**
  * CodeAnalysisService 实现类
  * <p>
- * 只负责 proto 请求到 C 业务结果的字段映射。
+ * 只声明 RPC 方法；守卫编排、字段映射与服务生命周期由实现文件拆分承担。
  * </p>
  */
 class CodeAnalysisServiceImpl final

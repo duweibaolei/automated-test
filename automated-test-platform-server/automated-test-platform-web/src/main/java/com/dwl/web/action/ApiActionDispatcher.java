@@ -49,15 +49,16 @@ public class ApiActionDispatcher {
 
     /**
      * 执行指定业务动作
+     * <p>
+     * 统一调度入口按动作编码定位所属业务模块的动作定义，模块信息由注册表维护
      *
-     * @param domain  业务域
      * @param action  动作编码
      * @param context 调用上下文
      * @param open    是否来自开放协议入口
      * @return 动作执行结果
      */
-    public Object dispatch(String domain, String action, ApiActionContext context, boolean open) {
-        ActionDefinition definition = actionRegistry.find(domain, action);
+    public Object dispatch(String action, ApiActionContext context, boolean open) {
+        ActionDefinition definition = actionRegistry.find(action);
         if (definition.open() != open) {
             throw new BusinessException(ErrorCode.FORBIDDEN, "动作不允许通过当前入口调用");
         }

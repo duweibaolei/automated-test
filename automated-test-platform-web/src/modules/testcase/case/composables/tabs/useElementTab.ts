@@ -4,8 +4,9 @@
  *
  * @Author ByDWL
  */
+import {loadRefList} from '@/composables/list/loadRefList'
 import {pageElementApi} from '../../../shared/api'
-import type {ElementFormState} from '../../../element/config'
+import type {ElementFormState} from '../../../shared/form-types'
 
 export function useElementTab() {
     // 页面元素数据与加载状态
@@ -18,14 +19,7 @@ export function useElementTab() {
 
     // 查询页面元素库
     async function loadElements(): Promise<void> {
-        elementLoading.value = true
-        try {
-            pageElements.value = await pageElementApi.list()
-        } catch {
-            pageElements.value = []
-        } finally {
-            elementLoading.value = false
-        }
+        await loadRefList(pageElements, elementLoading, () => pageElementApi.list())
     }
 
     // 打开新建元素弹窗

@@ -49,6 +49,9 @@ export interface SelectOption<T extends string | number = string> {
 // 影响范围类型（变更分析与业务链路共用）
 export type ScopeType = 'frontend_page' | 'frontend_component' | 'backend_api' | 'backend_service' | 'database_table'
 
+// 权限资源类型（角色权限与公共状态映射共用）
+export type ResourceType = 'menu' | 'button' | 'api'
+
 // 统计卡视图模型
 export interface StatCardItem {
     label: string

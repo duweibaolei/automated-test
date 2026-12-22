@@ -39,10 +39,33 @@ public final class CaseStepDraftAssembler {
      * @param assertions 断言文本列表
      */
     public static void append(TestCase testCase, List<AiGeneratedStep> steps, List<String> assertions) {
+        append(testCase, steps, assertions, false);
+    }
+
+    /**
+     * 追加草稿步骤与断言，并可按登录配置前置登录步骤
+     * <p>
+     * includeLogin=true 时在步骤 1 插入登录动作，登录接口、请求参数与令牌提取由执行节点按字典配置完成
+     *
+     * @param testCase     用例聚合根
+     * @param steps        草稿步骤
+     * @param assertions   断言文本列表
+     * @param includeLogin 是否前置登录步骤
+     */
+    public static void append(TestCase testCase, List<AiGeneratedStep> steps, List<String> assertions,
+                              boolean includeLogin) {
         int order = 1;
+        boolean hasContent = false;
         List<AiGeneratedStep> effectiveSteps = Objects.isNull(steps) ? List.of() : steps;
+        boolean hasLoginStep = effectiveSteps.stream()
+                .anyMatch(step -> Objects.nonNull(step)
+                        && ActionType.LOGIN.getCode().equalsIgnoreCase(step.getAction()));
+        if (includeLogin && !hasLoginStep) {
+            testCase.addStep(order++, null, ActionType.LOGIN.getCode(), null, null, null, null);
+        }
         for (AiGeneratedStep step : effectiveSteps) {
             order = appendStep(testCase, step, order);
+            hasContent = true;
         }
         if (Objects.nonNull(assertions)) {
             for (String assertion : assertions) {
@@ -51,9 +74,10 @@ public final class CaseStepDraftAssembler {
                 }
                 testCase.addStep(order++, null, ActionType.ASSERT.getCode(), null,
                         AssertType.TEXT_MATCH.getCode(), assertion, null);
+                hasContent = true;
             }
         }
-        if (order == 1) {
+        if (!hasContent) {
             testCase.addStep(order, null, ActionType.ASSERT.getCode(), null,
                     AssertType.TEXT_MATCH.getCode(), testCase.getCaseName(), null);
         }

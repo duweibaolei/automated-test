@@ -3,13 +3,8 @@
  *
  * @Author ByDWL
  */
+import type {TagFormState} from '../shared/form-types'
 import type {CaseTag} from '../shared/types'
-
-// 标签表单（新建/编辑共用）
-export interface TagFormState {
-    tagName: string
-    tagColor: string
-}
 
 // 新增标签默认值
 export function createTagForm(): TagFormState {

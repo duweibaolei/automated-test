@@ -9,8 +9,9 @@ from collections.abc import Sequence
 
 from app.models.knowledge.result import KnowledgeHit, KnowledgeSearchResult
 from app.services.knowledge.exceptions import KnowledgeEmbeddingError, KnowledgeRequestError
-from app.services.knowledge.ports import EmbeddingPort, VectorCandidate, VectorStorePort
-from app.services.knowledge.vector_math import is_finite_embedding
+from app.vector.errors import VectorEmbeddingError, VectorRequestError
+from app.vector.ports import EmbeddingPort, VectorCandidate, VectorStorePort
+from app.vector.search import VectorRetriever
 
 
 class KnowledgeSearchService:
@@ -32,9 +33,7 @@ class KnowledgeSearchService:
             store: 打分协议实现
             max_candidates: 单请求候选上限
         """
-        self._embedding = embedding
-        self._store = store
-        self._max_candidates = max_candidates
+        self._retriever = VectorRetriever(embedding, store, max_candidates)
 
     async def search(
         self,
@@ -61,39 +60,14 @@ class KnowledgeSearchService:
             KnowledgeRequestError: 候选超限、模型不一致或维度不一致
             KnowledgeEmbeddingError: 查询向量化失败
         """
-        expected_model = embedding_model.strip()
-        if expected_model and expected_model != self._embedding.model:
-            raise KnowledgeRequestError(f"向量模型不一致：请求 {expected_model}，本地 {self._embedding.model}")
-
-        if len(candidates) > self._max_candidates:
-            raise KnowledgeRequestError(f"候选数量 {len(candidates)} 超过上限 {self._max_candidates}")
-
-        if not candidates:
-            return KnowledgeSearchResult(
-                hits=[],
-                scored_count=0,
-                embedding_model=self._embedding.model,
-            )
-
-        vectors = await self._embedding.embed([query])
-        if len(vectors) != 1 or len(vectors[0]) != self._embedding.dim:
-            raise KnowledgeEmbeddingError("查询向量维度与配置不一致")
-
-        query_vector = vectors[0]
-        if not is_finite_embedding(query_vector):
-            raise KnowledgeEmbeddingError("查询向量包含非有限值")
-        for candidate in candidates:
-            if len(candidate.embedding) != len(query_vector):
-                raise KnowledgeRequestError(
-                    f"候选 {candidate.chunk_id} 维度 {len(candidate.embedding)} 与查询维度 "
-                    f"{len(query_vector)} 不一致"
-                )
-            if not is_finite_embedding(candidate.embedding):
-                raise KnowledgeRequestError(f"候选 {candidate.chunk_id} 向量包含非有限值")
-
-        hits = self._store.rank(query_vector, candidates, top_k, threshold)
+        try:
+            result = await self._retriever.retrieve(query, top_k, threshold, candidates, embedding_model)
+        except VectorRequestError as exc:
+            raise KnowledgeRequestError(exc.message) from exc
+        except VectorEmbeddingError as exc:
+            raise KnowledgeEmbeddingError(exc.message) from exc
         return KnowledgeSearchResult(
-            hits=[KnowledgeHit(chunk_id=hit.chunk_id, score=hit.score) for hit in hits],
-            scored_count=len(candidates),
-            embedding_model=self._embedding.model,
+            hits=[KnowledgeHit(chunk_id=hit.candidate_id, score=hit.score) for hit in result.hits],
+            scored_count=result.scored_count,
+            embedding_model=result.embedding_model,
         )

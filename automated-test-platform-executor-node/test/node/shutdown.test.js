@@ -55,32 +55,21 @@ function buildController({
             },
         },
         log: buildLog(stages),
-        broker: {
-            async stopConsume() {
+        runtime: {
+            async stopIntake() {
                 calls.stopped += 1
             },
-            async close() {
-                calls.closedBroker += 1
-                stages.push('关闭 MQ')
-            },
-        },
-        browserManager: {
-            async closeAll() {
-                calls.closedBrowsers += 1
-                stages.push('关闭浏览器')
-            },
-        },
-        semaphore: {
-            inFlight: 1,
             async drain() {
                 calls.drained += 1
                 await new Promise((resolve) => setTimeout(resolve, drainMs))
                 return drainMs === 0
             },
-        },
-        heartbeat: {
-            stop() {
-            }
+            async finalize() {
+                calls.closedBrowsers += 1
+                stages.push('关闭浏览器')
+                calls.closedBroker += 1
+                stages.push('关闭 MQ')
+            },
         },
     })
     controller.register((code) => {

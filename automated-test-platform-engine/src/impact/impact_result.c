@@ -12,6 +12,7 @@
 #include "impact_result.h"
 #include "impact_constants.h"
 
+#include "common/cleanup/result_entry.h"
 #include "common/engine_platform.h"
 #include "common/string/engine_string.h"
 
@@ -85,27 +86,6 @@ void impact_result_builder_init(ImpactResultBuilder *builder) {
 }
 
 /**
- * 释放构建中的单条条目
- *
- * @param entry 条目
- */
-static void impact_result_entry_release(ScopeImpact *entry) {
-
-  if (entry->related_files != NULL) {
-    for (int file_index = 0; file_index < entry->related_file_count;
-         ++file_index) {
-      free(entry->related_files[file_index]);
-    }
-    free(entry->related_files);
-  }
-  free(entry->scope_type);
-  free(entry->scope_name);
-  free(entry->scope_path);
-  free(entry->impact_kind);
-  free(entry->evidence);
-}
-
-/**
  * 释放构建器持有的未移交内存
  *
  * @param builder 构建器
@@ -117,11 +97,102 @@ void impact_result_builder_release(ImpactResultBuilder *builder) {
   }
 
   for (int index = 0; index < builder->count; ++index) {
-    impact_result_entry_release(&builder->impacts[index]);
+    impact_scope_entry_release(&builder->impacts[index]);
   }
   free(builder->impacts);
 
   impact_result_builder_init(builder);
+}
+
+/**
+ * 分配条目的基础字符串字段
+ *
+ * @param entry 条目
+ * @param scope_type 范围类型
+ * @param scope_name 范围名称
+ * @param scope_path 范围路径
+ * @param impact_kind 影响类型
+ * @param evidence 影响依据
+ * @return 0 成功，-1 内存不足
+ */
+static int impact_entry_alloc_fields(ScopeImpact *entry, const char *scope_type,
+                                     const char *scope_name, const char *scope_path,
+                                     const char *impact_kind, const char *evidence) {
+  entry->scope_type = atp_strdup_limited(scope_type, IMPACT_SCOPE_TYPE_MAX);
+  entry->scope_name = atp_strdup_limited(scope_name, IMPACT_SCOPE_NAME_MAX);
+  entry->scope_path = atp_strdup_limited(scope_path, IMPACT_SCOPE_PATH_MAX);
+  entry->impact_kind = impact_kind != NULL
+                           ? atp_strdup_limited(impact_kind, IMPACT_IMPACT_KIND_MAX)
+                           : NULL;
+  entry->evidence = evidence != NULL
+                        ? atp_strdup_limited(evidence, IMPACT_EVIDENCE_MAX)
+                        : NULL;
+  if (entry->scope_type == NULL || entry->scope_name == NULL ||
+      entry->scope_path == NULL ||
+      (impact_kind != NULL && entry->impact_kind == NULL) ||
+      (evidence != NULL && entry->evidence == NULL)) {
+    return -1;
+  }
+  return 0;
+}
+
+/**
+ * 复制关联文件数组
+ *
+ * @param entry 条目
+ * @param related_files 关联文件数组
+ * @param related_count 数量
+ * @return 0 成功，-1 内存不足
+ */
+static int impact_entry_alloc_related(ScopeImpact *entry,
+                                      const char *const *related_files,
+                                      int related_count) {
+  int index;
+  int limit;
+
+  if (related_files == NULL || related_count <= 0) {
+    return 0;
+  }
+  limit = related_count > IMPACT_MAX_RELATED_FILES ? IMPACT_MAX_RELATED_FILES
+                                                   : related_count;
+  entry->related_files = (char **)calloc((size_t)limit, sizeof(char *));
+  if (entry->related_files == NULL) {
+    return -1;
+  }
+  for (index = 0; index < limit; ++index) {
+    entry->related_files[index] =
+        atp_strdup_limited(related_files[index], IMPACT_SCOPE_PATH_MAX);
+    if (entry->related_files[index] == NULL) {
+      entry->related_file_count = index;
+      return -1;
+    }
+  }
+  entry->related_file_count = limit;
+  return 0;
+}
+
+/**
+ * 确认构建器数组容量足够
+ *
+ * @param builder 构建器
+ * @return 0 成功，-1 内存不足
+ */
+static int impact_builder_reserve(ImpactResultBuilder *builder) {
+  int next_capacity;
+  ScopeImpact *grown;
+
+  if (builder->count < builder->capacity) {
+    return 0;
+  }
+  next_capacity = builder->capacity == 0 ? IMPACT_ARRAY_INITIAL_CAPACITY
+                                         : builder->capacity * 2;
+  grown = realloc(builder->impacts, (size_t)next_capacity * sizeof(ScopeImpact));
+  if (grown == NULL) {
+    return -1;
+  }
+  builder->impacts = grown;
+  builder->capacity = next_capacity;
+  return 0;
 }
 
 /**
@@ -152,64 +223,14 @@ int impact_result_builder_add(ImpactResultBuilder *builder,
   if (builder->count >= IMPACT_MAX_IMPACTS) {
     return 0;
   }
-
   memset(&entry, 0, sizeof(entry));
-  entry.scope_type = atp_strdup_limited(scope_type, IMPACT_SCOPE_TYPE_MAX);
-  entry.scope_name = atp_strdup_limited(scope_name, IMPACT_SCOPE_NAME_MAX);
-  entry.scope_path = atp_strdup_limited(scope_path, IMPACT_SCOPE_PATH_MAX);
-  entry.impact_kind =
-      impact_kind != NULL
-          ? atp_strdup_limited(impact_kind, IMPACT_IMPACT_KIND_MAX)
-          : NULL;
-  entry.evidence = evidence != NULL
-                       ? atp_strdup_limited(evidence, IMPACT_EVIDENCE_MAX)
-                       : NULL;
-
-  if (entry.scope_type == NULL || entry.scope_name == NULL ||
-      entry.scope_path == NULL ||
-      (impact_kind != NULL && entry.impact_kind == NULL) ||
-      (evidence != NULL && entry.evidence == NULL)) {
-    impact_result_entry_release(&entry);
+  if (impact_entry_alloc_fields(&entry, scope_type, scope_name, scope_path,
+                                impact_kind, evidence) != 0 ||
+      impact_entry_alloc_related(&entry, related_files, related_count) != 0 ||
+      impact_builder_reserve(builder) != 0) {
+    impact_scope_entry_release(&entry);
     return -1;
   }
-
-  if (related_files != NULL && related_count > 0) {
-    const int limit = related_count > IMPACT_MAX_RELATED_FILES
-                          ? IMPACT_MAX_RELATED_FILES
-                          : related_count;
-
-    entry.related_files = (char **)calloc((size_t)limit, sizeof(char *));
-    if (entry.related_files == NULL) {
-      impact_result_entry_release(&entry);
-      return -1;
-    }
-
-    for (int index = 0; index < limit; ++index) {
-      entry.related_files[index] =
-          atp_strdup_limited(related_files[index], IMPACT_SCOPE_PATH_MAX);
-      if (entry.related_files[index] == NULL) {
-        entry.related_file_count = index;
-        impact_result_entry_release(&entry);
-        return -1;
-      }
-    }
-    entry.related_file_count = limit;
-  }
-
-  if (builder->count == builder->capacity) {
-    const int next_capacity =
-        builder->capacity == 0 ? IMPACT_ARRAY_INITIAL_CAPACITY : builder->capacity * 2;
-    ScopeImpact *grown =
-        realloc(builder->impacts, (size_t)next_capacity * sizeof(ScopeImpact));
-
-    if (grown == NULL) {
-      impact_result_entry_release(&entry);
-      return -1;
-    }
-    builder->impacts = grown;
-    builder->capacity = next_capacity;
-  }
-
   builder->impacts[builder->count] = entry;
   ++builder->count;
   return 0;

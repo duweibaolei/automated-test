@@ -5,16 +5,8 @@
  */
 import {NUMERIC_FLAG_TRUE} from '@/constants/backend'
 import {CASE_SOURCE} from '@/constants/testcase'
-import type {EnableStatus} from '../../../types/common'
 import {ENABLE_STATUS_OPTIONS} from '../shared/config'
-
-// 业务链路表单（新建/编辑共用）
-export interface LinkFormState {
-    linkName: string
-    description: string
-    source: 'manual' | 'auto'
-    status: EnableStatus
-}
+import type {LinkFormState} from '../shared/form-types'
 
 // 新增业务链路默认值
 export function createLinkForm(): LinkFormState {

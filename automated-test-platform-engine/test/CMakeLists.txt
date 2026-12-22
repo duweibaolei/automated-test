@@ -15,16 +15,22 @@ add_test(NAME test_diff_engine COMMAND test_diff_engine)
 # 依赖远端环境变量的用例以 77 退出，ctest 记为跳过并保留原因
 set_tests_properties(test_diff_engine PROPERTIES SKIP_RETURN_CODE 77)
 
-# 临时目录模块不依赖 libgit2，单独编译以在无 libgit2 的预设下也能执行并发用例
+# 公共临时目录模块不依赖 libgit2，单独编译以在无 libgit2 的预设下也能执行并发用例
 find_package(Threads REQUIRED)
-add_executable(test_diff_temp_dir
-    diff/test_diff_temp_dir.c
+add_executable(test_engine_temp_dir
+    common/test_engine_temp_dir.c
 )
-target_include_directories(test_diff_temp_dir PRIVATE
+target_include_directories(test_engine_temp_dir PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/../src
 )
-target_link_libraries(test_diff_temp_dir PRIVATE atp_engine_core Threads::Threads)
-add_test(NAME test_diff_temp_dir COMMAND test_diff_temp_dir)
+target_link_libraries(test_engine_temp_dir PRIVATE atp_engine_core Threads::Threads)
+add_test(NAME test_engine_temp_dir COMMAND test_engine_temp_dir)
+
+add_executable(test_engine_runtime
+    runtime/test_engine_runtime.c
+)
+target_link_libraries(test_engine_runtime PRIVATE atp_engine_core)
+add_test(NAME test_engine_runtime COMMAND test_engine_runtime)
 
 add_executable(test_branch_lister
     branch/test_branch_lister.c
@@ -67,6 +73,7 @@ if (GRPC_AVAILABLE)
     add_executable(test_code_analysis_service
         grpc/test_code_analysis_service.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/../src/grpc/code_analysis_service.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/../src/grpc/mapping/proto_mapper.cpp
     )
     target_include_directories(test_code_analysis_service PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/../include

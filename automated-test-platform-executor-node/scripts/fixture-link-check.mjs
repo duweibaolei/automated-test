@@ -4,6 +4,8 @@
  * 通过真实 RabbitMQ 把 4 份夹具发到隔离的测试交换机/队列, 由节点的消费-执行-回传链路处理,
  * 校验回传的 ExecutionResultMessage 是否符合契约; 页面用替身, 不访问外网
  *
+ * @Author ByDWL
+ *
  * 运行: node scripts/fixture-link-check.mjs
  */
 
@@ -171,7 +173,11 @@ async function main() {
     )
 
     await broker.connect()
-    await broker.consume(consumer.handle)
+    await broker.subscribe({
+        queue: config.rabbitMq.commandQueue,
+        label: '执行指令',
+        handler: consumer.handle,
+    })
 
     for (const testCase of cases) {
         const message = JSON.parse(

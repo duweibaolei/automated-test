@@ -3,19 +3,16 @@
  *
  * @Author ByDWL
  */
-import type {EnableStatus, Id, PageQuery} from '@/types/common'
+import type {EnableStatus, PageQuery} from '@/types/common'
+import type {EnvironmentOption} from '../shared/types'
 
 // 环境编码
 export type EnvCode = 'dev' | 'sit' | 'uat' | 'prod' | 'custom'
 
 // 环境视图对象，对应 EnvironmentVO
-export interface EnvironmentItem {
-    id: Id
-    envCode: string
-    envName: string
+export interface EnvironmentItem extends EnvironmentOption {
     baseUrl: string
     description?: string
-    status: EnableStatus
     createdAt?: string
     updatedAt?: string
 }

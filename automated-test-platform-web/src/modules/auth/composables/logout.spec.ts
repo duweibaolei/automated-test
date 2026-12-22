@@ -6,11 +6,12 @@
 import {describe, expect, it, vi} from 'vitest'
 import {message} from 'ant-design-vue'
 import type {Router} from 'vue-router'
-import type {useAuthStore} from '../stores/auth'
 import {logoutAndRedirect} from './logout'
 
+type AuthStoreLike = Parameters<typeof logoutAndRedirect>[0]
+
 // 判断对象是否具备退出登录所需的最小形态
-function isAuthStoreLike(value: unknown): value is ReturnType<typeof useAuthStore> {
+function isAuthStoreLike(value: unknown): value is AuthStoreLike {
     if (typeof value !== 'object' || value === null) {
         return false
     }
@@ -42,7 +43,7 @@ describe('logoutAndRedirect', () => {
         const router = buildRouter()
         const authStore = {logout: vi.fn().mockRejectedValue(new Error('退出接口失败'))}
         if (!isAuthStoreLike(authStore)) {
-            throw new Error('登录态替身不符合 useAuthStore 约定')
+            throw new Error('登录态替身不符合退出登录契约')
         }
 
         await logoutAndRedirect(authStore, router)
@@ -60,7 +61,7 @@ describe('logoutAndRedirect', () => {
         const router = buildRouter()
         const authStore = {logout: vi.fn().mockResolvedValue(undefined)}
         if (!isAuthStoreLike(authStore)) {
-            throw new Error('登录态替身不符合 useAuthStore 约定')
+            throw new Error('登录态替身不符合退出登录契约')
         }
 
         await logoutAndRedirect(authStore, router)

@@ -11,6 +11,12 @@ from app.models.enums.llm_mode import LLMMode
 from app.models.enums.service_status import ServiceStatus
 
 
+class HealthCheckRequest(CamelModel):
+    """
+    健康检查请求（无入参）
+    """
+
+
 class HealthResult(CamelModel):
     """
     健康检查结果

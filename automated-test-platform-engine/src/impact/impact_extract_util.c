@@ -15,103 +15,6 @@
 #include <string.h>
 
 /**
- * 初始化名称集合
- *
- * @param set 名称集合
- */
-void impact_name_set_init(ImpactNameSet* set) {
-    if (set == NULL) {
-        return;
-    }
-
-    set->names = NULL;
-    set->count = 0;
-    set->capacity = 0;
-}
-
-/**
- * 释放名称集合
- *
- * @param set 名称集合
- */
-void impact_name_set_release(ImpactNameSet* set) {
-    if (set == NULL) {
-        return;
-    }
-
-    for (int index = 0; index < set->count; ++index) {
-        free(set->names[index]);
-    }
-    free(set->names);
-    impact_name_set_init(set);
-}
-
-/**
- * 追加名称
- *
- * @param set 名称集合
- * @param value 名称
- * @param length 名称长度
- * @return 0 成功，-1 内存不足
- */
-int impact_name_set_add(ImpactNameSet* set, const char* value, size_t length) {
-    if (set == NULL || value == NULL || length == 0U || length > 512U) {
-        return 0;
-    }
-
-    for (int index = 0; index < set->count; ++index) {
-        if (strlen(set->names[index]) == length && memcmp(set->names[index], value, length) == 0) {
-            return 0;
-        }
-    }
-
-    char* copy = (char*)malloc(length + 1U);
-    if (copy == NULL) {
-        return -1;
-    }
-    memcpy(copy, value, length);
-    copy[length] = '\0';
-
-    if (set->count == set->capacity) {
-        const int next_capacity = set->capacity == 0 ? IMPACT_ARRAY_INITIAL_CAPACITY : set->capacity * 2;
-        char** grown = (char**)realloc(set->names, (size_t)next_capacity * sizeof(char*));
-
-        if (grown == NULL) {
-            free(copy);
-            return -1;
-        }
-        set->names = grown;
-        set->capacity = next_capacity;
-    }
-
-    set->names[set->count] = copy;
-    ++set->count;
-
-    return 0;
-}
-
-/**
- * 判断名称是否存在
- *
- * @param set 名称集合
- * @param value 名称
- * @return 存在返回 1
- */
-int impact_name_set_contains(const ImpactNameSet* set, const char* value) {
-    if (set == NULL || value == NULL) {
-        return 0;
-    }
-
-    for (int index = 0; index < set->count; ++index) {
-        if (strcmp(set->names[index], value) == 0) {
-            return 1;
-        }
-    }
-
-    return 0;
-}
-
-/**
  * 判断捕获名是否等于指定值
  *
  * @param name 捕获名
@@ -124,6 +27,94 @@ int impact_capture_is(const char* name, size_t name_length, const char* expected
 
     return name != NULL && name_length == expected_length &&
            memcmp(name, expected, expected_length) == 0;
+}
+
+/**
+ * 解析源码并在失败语法上尝试后备语法
+ *
+ * @param parser 解析器（已设置主语法）
+ * @param source 源码
+ * @param parse_length 解析长度
+ * @param fallback 后备语法，可为 NULL
+ * @param out_language 产出该树的实际语法
+ * @return 语法树，失败返回 NULL
+ */
+static TSTree* query_parse_source(TSParser* parser, const char* source,
+                                  uint32_t parse_length, const TSLanguage* fallback,
+                                  const TSLanguage** out_language) {
+    TSTree* tree = ts_parser_parse_string(parser, NULL, source, parse_length);
+
+    if (tree != NULL && fallback != NULL && ts_node_has_error(ts_tree_root_node(tree))) {
+        TSTree* retried;
+
+        if (ts_parser_set_language(parser, fallback)) {
+            retried = ts_parser_parse_string(parser, NULL, source, parse_length);
+            if (retried != NULL) {
+                ts_tree_delete(tree);
+                tree = retried;
+                // 查询必须使用产出该树的语法编译
+                *out_language = fallback;
+            }
+        }
+    }
+    return tree;
+}
+
+/**
+ * 在语法树上编译查询并执行捕获分发
+ *
+ * @param tree 语法树
+ * @param language 与语法树匹配的语法
+ * @param query_source 查询文本
+ * @param handler 捕获回调
+ * @param context 提取上下文
+ * @return 0 成功，-1 查询失败或回调失败
+ */
+static int query_execute_tree(TSTree* tree, const TSLanguage* language,
+                              const char* query_source, ImpactCaptureHandler handler,
+                              ImpactExtractContext* context) {
+    TSQueryMatch match;
+    TSQueryError error_type = TSQueryErrorNone;
+    uint32_t error_offset = 0U;
+    TSQuery* query;
+    TSQueryCursor* cursor;
+    int rc = 0;
+
+    query = ts_query_new(language, query_source, (uint32_t)strlen(query_source),
+                         &error_offset, &error_type);
+    if (query == NULL) {
+        return -1;
+    }
+    cursor = ts_query_cursor_new();
+    if (cursor == NULL) {
+        ts_query_delete(query);
+        return -1;
+    }
+    ts_query_cursor_exec(cursor, query, ts_tree_root_node(tree));
+    while (ts_query_cursor_next_match(cursor, &match)) {
+        uint32_t capture_index;
+
+        if (match.capture_count > IMPACT_QUERY_CAPTURE_LIMIT) {
+            continue;
+        }
+        for (capture_index = 0U; capture_index < match.capture_count; ++capture_index) {
+            uint32_t name_length = 0U;
+            const char* name = ts_query_capture_name_for_id(
+                query, match.captures[capture_index].index, &name_length);
+
+            if (handler(context, name, (size_t)name_length,
+                        match.captures[capture_index].node) != 0) {
+                rc = -1;
+                break;
+            }
+        }
+        if (rc != 0) {
+            break;
+        }
+    }
+    ts_query_cursor_delete(cursor);
+    ts_query_delete(query);
+    return rc;
 }
 
 /**
@@ -141,93 +132,29 @@ int impact_capture_is(const char* name, size_t name_length, const char* expected
 int impact_run_query(const TSLanguage* language, const TSLanguage* fallback,
                      const char* source, size_t length, const char* query_source,
                      ImpactCaptureHandler handler, ImpactExtractContext* context) {
-    TSQueryMatch match;
-    TSQueryError error_type = TSQueryErrorNone;
-    uint32_t error_offset = 0U;
     const TSLanguage* active_language = language;
-    int rc = 0;
+    const uint32_t parse_length = length > 0xFFFFFFFFU ? 0xFFFFFFFFU : (uint32_t)length;
+    TSParser* parser;
+    TSTree* tree;
+    int rc;
 
     if (language == NULL || source == NULL || query_source == NULL || handler == NULL ||
         context == NULL) {
         return 0;
     }
-
-    const uint32_t parse_length = length > 0xFFFFFFFFU ? 0xFFFFFFFFU : (uint32_t)length;
-
-    TSParser* parser = ts_parser_new();
-    if (parser == NULL) {
-        return -1;
-    }
-    if (!ts_parser_set_language(parser, language)) {
+    parser = ts_parser_new();
+    if (parser == NULL || !ts_parser_set_language(parser, language)) {
         ts_parser_delete(parser);
         return -1;
     }
-
-    TSTree* tree = ts_parser_parse_string(parser, NULL, source, parse_length);
+    tree = query_parse_source(parser, source, parse_length, fallback, &active_language);
     if (tree == NULL) {
         ts_parser_delete(parser);
         return -1;
     }
-
-    // TS 语法对 .tsx/.jsx 会报错，此时用 TSX 语法重解析一次
-    if (fallback != NULL && ts_node_has_error(ts_tree_root_node(tree))) {
-        TSTree* retried;
-
-        if (ts_parser_set_language(parser, fallback)) {
-            retried = ts_parser_parse_string(parser, NULL, source, parse_length);
-            if (retried != NULL) {
-                ts_tree_delete(tree);
-                tree = retried;
-                // 查询必须使用产出该树的语法编译
-                active_language = fallback;
-            }
-        }
-    }
-
-    TSQuery* query = ts_query_new(active_language, query_source, (uint32_t)strlen(query_source), &error_offset,
-                                  &error_type);
-    if (query == NULL) {
-        ts_tree_delete(tree);
-        ts_parser_delete(parser);
-        return -1;
-    }
-
-    TSQueryCursor* cursor = ts_query_cursor_new();
-    if (cursor == NULL) {
-        ts_query_delete(query);
-        ts_tree_delete(tree);
-        ts_parser_delete(parser);
-        return -1;
-    }
-
-    const TSNode root = ts_tree_root_node(tree);
-    ts_query_cursor_exec(cursor, query, root);
-
-    while (ts_query_cursor_next_match(cursor, &match)) {
-        if (match.capture_count > IMPACT_QUERY_CAPTURE_LIMIT) {
-            continue;
-        }
-        for (uint32_t capture_index = 0U; capture_index < match.capture_count; ++capture_index) {
-            uint32_t name_length = 0U;
-            const char* name = ts_query_capture_name_for_id(
-                query, match.captures[capture_index].index, &name_length);
-
-            if (handler(context, name, (size_t)name_length,
-                        match.captures[capture_index].node) != 0) {
-                rc = -1;
-                break;
-            }
-        }
-        if (rc != 0) {
-            break;
-        }
-    }
-
-    ts_query_cursor_delete(cursor);
-    ts_query_delete(query);
+    rc = query_execute_tree(tree, active_language, query_source, handler, context);
     ts_tree_delete(tree);
     ts_parser_delete(parser);
-
     return rc;
 }
 

@@ -1,6 +1,7 @@
 package com.dwl.dao.system.infrastructure.acl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.dwl.common.enums.EnableStatus;
 import com.dwl.dao.common.crypto.EnvVariableCipher;
 import com.dwl.dao.system.mapper.gitrepository.GitRepositoryMapper;
 import com.dwl.dao.system.mapper.gitrepository.RepositoryBranchMapper;
@@ -54,13 +55,41 @@ public class SystemAcl implements GitRepositoryInfoPort {
         if (Objects.isNull(repository)) {
             return Optional.empty();
         }
-        return Optional.of(new GitRepositoryInfo(
+        return Optional.of(toRepoInfo(repository));
+    }
+
+    /**
+     * 查询全部已启用仓库配置信息 (实现代码分析域端口)
+     * <p>
+     * 与系统管理域启用过滤口径一致：仅返回启用状态且未逻辑删除的仓库，按创建时间倒序
+     *
+     * @return 已启用仓库信息列表
+     */
+    @Override
+    public List<GitRepositoryInfo> findEnabledRepoInfos() {
+        LambdaQueryWrapper<GitRepository> wrapper = new LambdaQueryWrapper<GitRepository>()
+                .eq(GitRepository::getStatus, EnableStatus.ENABLED.getValue())
+                .orderByDesc(GitRepository::getCreatedAt);
+        return gitRepositoryMapper.selectList(wrapper).stream()
+                .filter(Objects::nonNull)
+                .map(this::toRepoInfo)
+                .toList();
+    }
+
+    /**
+     * 聚合根转换为分析域仓库信息快照
+     *
+     * @param repository 系统管理域仓库聚合根
+     * @return 仓库信息快照，密钥字段已还原为明文
+     */
+    private GitRepositoryInfo toRepoInfo(GitRepository repository) {
+        return new GitRepositoryInfo(
                 repository.getId(),
                 repository.getRepoUrl(),
                 repository.getBranchDefault(),
                 repository.getCredentialType(),
                 envVariableCipher.decrypt(repository.getCredentialKey()),
-                repository.getWebhookSecret()));
+                repository.getWebhookSecret());
     }
 
     /**

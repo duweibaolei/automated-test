@@ -5,17 +5,17 @@ LLM 风险评估分析器
 @Author ByDWL
 """
 
-from app.clients.llm_client import LLMClient
+from app.clients.llm import LLMClient
 from app.models.enums.result_source import ResultSource
 from app.models.knowledge.context import KnowledgeContextItem
 from app.models.memory.context import MemoryContextItem
 from app.models.risk.result import RiskAssessmentResult
-from app.prompts.knowledge_context import format_knowledge_context
-from app.prompts.memory_context import format_memory_context
-from app.prompts.risk_assessment import (
+from app.prompts.analysis.risk_assessment import (
     RISK_ASSESSMENT_SYSTEM_PROMPT,
     RISK_ASSESSMENT_USER_PROMPT,
 )
+from app.prompts.context.knowledge_context import format_knowledge_context
+from app.prompts.context.memory_context import format_memory_context
 from app.services.llm.pipeline import analyze_json
 
 

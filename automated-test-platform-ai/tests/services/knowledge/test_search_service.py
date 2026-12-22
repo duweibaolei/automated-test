@@ -7,9 +7,8 @@
 import pytest
 
 from app.services.knowledge.exceptions import KnowledgeRequestError
-from app.services.knowledge.ports import VectorCandidate
 from app.services.knowledge.search_service import KnowledgeSearchService
-from app.services.knowledge.vector_store import InMemoryVectorStore
+from app.vector import InMemoryVectorStore, VectorCandidate
 
 
 class FakeEmbedding:

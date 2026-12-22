@@ -4,8 +4,9 @@
  *
  * @Author ByDWL
  */
+import {loadRefList} from '@/composables/list/loadRefList'
 import {testDataSetApi} from '../../../shared/api'
-import type {DataSetFormState} from '../../../dataset/config'
+import type {DataSetFormState} from '../../../shared/form-types'
 
 export function useDatasetTab() {
     // 测试数据集数据与加载状态
@@ -18,14 +19,7 @@ export function useDatasetTab() {
 
     // 查询测试数据集
     async function loadDataSets(): Promise<void> {
-        datasetLoading.value = true
-        try {
-            testDataSets.value = await testDataSetApi.list()
-        } catch {
-            testDataSets.value = []
-        } finally {
-            datasetLoading.value = false
-        }
+        await loadRefList(testDataSets, datasetLoading, () => testDataSetApi.list())
     }
 
     // 打开新建数据集弹窗
