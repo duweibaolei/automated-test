@@ -236,6 +236,12 @@ public class ChangeAnalysis extends AggregateRoot<Long> {
     private String caseGenerationStatus;
 
     /**
+     * AI 用例生成失败或部分失败原因
+     */
+    @Schema(description = "AI 用例生成失败或部分失败原因，仅生成失败或部分页面失败时有值")
+    private String caseGenerationError;
+
+    /**
      * 状态
      */
     @Schema(description = "状态",

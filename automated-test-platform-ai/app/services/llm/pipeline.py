@@ -5,13 +5,14 @@
 @Author ByDWL
 """
 
+from collections.abc import Callable
 from typing import Any
 
 from loguru import logger
 from pydantic import BaseModel, ValidationError
 
 from app.clients.llm import LLMClient
-from app.utils.json_extract import extract_json_object
+from app.utils.json_extract import extract_json_object, extract_json_value
 
 
 async def analyze_json[ResultModel: BaseModel](
@@ -22,6 +23,7 @@ async def analyze_json[ResultModel: BaseModel](
     result_model: type[ResultModel],
     extra_fields: dict[str, Any],
     label: str,
+    payload_normalizer: Callable[[Any], dict[str, Any] | None] | None = None,
 ) -> ResultModel | None:
     """
     调用 LLM 并将返回内容解析为指定结果模型
@@ -33,6 +35,7 @@ async def analyze_json[ResultModel: BaseModel](
         result_model: 结果模型类型
         extra_fields: 合并到模型输入的业务字段
         label: 日志中的中文能力名
+        payload_normalizer: 可选的载荷归一化器，用于兼容模型返回数组或单对象
 
     返回：
         ResultModel | None: 校验通过的结果，失败返回 None
@@ -41,8 +44,10 @@ async def analyze_json[ResultModel: BaseModel](
     if raw is None:
         return None
 
-    payload = extract_json_object(raw)
-    if payload is None:
+    payload: Any = extract_json_value(raw) if payload_normalizer is not None else extract_json_object(raw)
+    if payload is not None and payload_normalizer is not None:
+        payload = payload_normalizer(payload)
+    if not isinstance(payload, dict) or not payload:
         logger.warning("LLM {}返回内容不是合法 JSON", label)
         return None
 

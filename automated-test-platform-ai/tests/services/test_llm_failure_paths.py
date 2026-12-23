@@ -56,6 +56,10 @@ def _enable_llm(monkeypatch: pytest.MonkeyPatch, retry_times: int = 1) -> None:
     monkeypatch.setenv("LLM_API_KEY", "test-key")
     monkeypatch.setenv("LLM_MOCK", "false")
     monkeypatch.setenv("LLM_RETRY_TIMES", str(retry_times))
+    monkeypatch.setenv("LLM_TIMEOUT", "20")
+    monkeypatch.setenv("AGENT_TASK_TIMEOUT_SECONDS", "30")
+    monkeypatch.setenv("AGENT_TOTAL_TIMEOUT_SECONDS", "50")
+    monkeypatch.setenv("JAVA_READ_TIMEOUT_SECONDS", "60")
     get_settings.cache_clear()
 
 

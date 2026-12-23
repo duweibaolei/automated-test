@@ -4,13 +4,15 @@ LLM HTTP 客户端测试
 @Author ByDWL
 """
 
+import json
+
 import httpx
 import pytest
 import respx
 
 from app.clients.exceptions import LLMCallError
 from app.clients.llm import LLMClient, LLMRequestBuilder, LLMResponseParser, LLMRetryPolicy
-from app.core.config import get_settings
+from app.core.config import Settings, get_settings
 from app.core.dependency_state import LLM_DEPENDENCY, DependencyState
 from app.models.enums.llm_status import LLMStatus
 
@@ -56,6 +58,11 @@ def _enable_llm(
     monkeypatch.setenv("LLM_MOCK", "false")
     monkeypatch.setenv("LLM_RETRY_TIMES", str(retry_times))
     monkeypatch.setenv("LLM_STRICT_ENABLED", str(strict).lower())
+    monkeypatch.setenv("LLM_TIMEOUT", "20")
+    monkeypatch.delenv("LLM_ENABLE_THINKING", raising=False)
+    monkeypatch.setenv("AGENT_TASK_TIMEOUT_SECONDS", "30")
+    monkeypatch.setenv("AGENT_TOTAL_TIMEOUT_SECONDS", "50")
+    monkeypatch.setenv("JAVA_READ_TIMEOUT_SECONDS", "60")
     get_settings.cache_clear()
 
 
@@ -111,6 +118,36 @@ class TestLLMClient:
         await _client().generate("prompt")
 
         assert route.calls[0].request.headers["Authorization"] == "Bearer test-key"
+
+    @respx.mock
+    async def test_sends_enable_thinking_when_configured(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """
+        配置思考模式开关时应在请求体中下发 enable_thinking
+        """
+        _enable_llm(monkeypatch)
+        monkeypatch.setenv("LLM_ENABLE_THINKING", "false")
+        get_settings.cache_clear()
+        route = respx.post(LLM_URL).mock(return_value=_chat_response())
+
+        await _client().generate("prompt")
+
+        payload = json.loads(route.calls[0].request.content)
+        assert payload["enable_thinking"] is False
+
+    @respx.mock
+    async def test_omits_enable_thinking_when_not_configured(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """
+        未配置思考模式开关时不应发送 enable_thinking
+        """
+        _enable_llm(monkeypatch)
+        monkeypatch.setattr(Settings, "model_config", {**Settings.model_config, "env_file": None})
+        get_settings.cache_clear()
+        route = respx.post(LLM_URL).mock(return_value=_chat_response())
+
+        await _client().generate("prompt")
+
+        payload = json.loads(route.calls[0].request.content)
+        assert "enable_thinking" not in payload
 
     @respx.mock
     async def test_omits_authorization_header_when_key_empty(self, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -222,6 +259,38 @@ class TestLLMClient:
             await _client().generate("prompt", "system")
 
         assert exc_info.value.status == LLMStatus.INVALID_RESPONSE
+
+    @respx.mock
+    async def test_empty_content_raises_invalid_output(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """
+        空内容应视为模型输出不可用
+        """
+        _enable_llm(monkeypatch)
+        respx.post(LLM_URL).mock(return_value=_chat_response("   "))
+
+        with pytest.raises(LLMCallError) as exc_info:
+            await _client().generate("prompt")
+
+        assert exc_info.value.status == LLMStatus.INVALID_OUTPUT
+        assert exc_info.value.message == "LLM 返回内容为空"
+
+    @respx.mock
+    async def test_finish_reason_length_raises_invalid_output(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """
+        输出达到 max_tokens 上限被截断时应视为模型输出不可用
+        """
+        _enable_llm(monkeypatch)
+        response = httpx.Response(
+            200,
+            json={"choices": [{"message": {"content": '{"test_cases": ['}, "finish_reason": "length"}]},
+        )
+        respx.post(LLM_URL).mock(return_value=response)
+
+        with pytest.raises(LLMCallError) as exc_info:
+            await _client().generate("prompt")
+
+        assert exc_info.value.status == LLMStatus.INVALID_OUTPUT
+        assert "max_tokens" in exc_info.value.message
 
     @respx.mock
     async def test_records_recent_failure_and_success(self, monkeypatch: pytest.MonkeyPatch) -> None:

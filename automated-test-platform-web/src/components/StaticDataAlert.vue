@@ -12,8 +12,8 @@ withDefaults(
       description?: string
     }>(),
     {
-      feature: '该模块',
-      description: '后端接口尚未实现，当前内容为静态演示数据，仅用于界面与交互预览。',
+      feature: '测试数据',
+      description: '后端接口尚未实现。',
     },
 )
 </script>
@@ -21,7 +21,7 @@ withDefaults(
 <template>
   <a-alert class="static-alert" show-icon type="info">
     <template #message>
-      <span>静态演示数据{{ feature ? ` · ${feature}` : '' }}</span>
+      <span>{{ feature ? ` ${feature}` : '' }}</span>
     </template>
     <template #description>{{ description }}</template>
   </a-alert>

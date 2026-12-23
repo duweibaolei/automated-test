@@ -16,6 +16,7 @@ import com.dwl.service.code_analysis.application.webhook.WebhookSignatureVerifie
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.dao.DuplicateKeyException;
 
 import java.util.Optional;
@@ -67,10 +68,10 @@ class GitWebhookCommandHandlerTest {
     }
 
     /**
-     * 首次推送应保存提交并触发变更分析
+     * 首次推送应保存提交并以当前提交作为空差异基线触发变更分析
      */
     @Test
-    @DisplayName("首次推送保存提交并触发分析")
+    @DisplayName("首次推送以当前提交作为空差异基线触发分析")
     void shouldCreateAnalysisOnFirstPush() {
         when(gitCommitRepository.findByRepoIdAndCommitHash(1L, "abc123")).thenReturn(Optional.empty());
         when(gitCommitRepository.findLatestByRepoIdAndBranch(1L, "master")).thenReturn(Optional.empty());
@@ -89,8 +90,70 @@ class GitWebhookCommandHandlerTest {
         Long analysisId = handler.handle(command());
 
         assertThat(analysisId).isEqualTo(900L);
+        ArgumentCaptor<CreateChangeAnalysisCommand> commandCaptor =
+                ArgumentCaptor.forClass(CreateChangeAnalysisCommand.class);
         verify(gitCommitRepository).save(any(GitCommit.class));
-        verify(changeAnalysisCommandService).create(any(CreateChangeAnalysisCommand.class));
+        verify(changeAnalysisCommandService).create(commandCaptor.capture());
+        CreateChangeAnalysisCommand captured = commandCaptor.getValue();
+        assertThat(captured.getTriggerSource()).isEqualTo("auto");
+        assertThat(captured.getStartCommitHash()).isEqualTo("abc123");
+        assertThat(captured.getEndCommitHash()).isEqualTo("abc123");
+    }
+
+    /**
+     * 已有历史提交时，定时轮询应以最近一次提交作为起始基线
+     */
+    @Test
+    @DisplayName("已有历史提交时以最近提交作为起始基线")
+    void shouldUseLatestCommitAsBaselineWhenPresent() {
+        GitCommit previous = GitCommit.create(1L, "prev000", "master", "author",
+                "author@example.com", "上一提交", null, 1, 1, 1, "scheduled");
+        previous.setId(701L);
+        when(gitCommitRepository.findByRepoIdAndCommitHash(1L, "abc123")).thenReturn(Optional.empty());
+        when(gitCommitRepository.findLatestByRepoIdAndBranch(1L, "master")).thenReturn(Optional.of(previous));
+        when(gitCommitRepository.save(any(GitCommit.class))).thenAnswer(invocation -> {
+            GitCommit saved = invocation.getArgument(0, GitCommit.class);
+            saved.setId(700L);
+            return saved;
+        });
+        when(changeAnalysisCommandService.create(any(CreateChangeAnalysisCommand.class))).thenReturn(900L);
+
+        Long analysisId = handler.handlePayload(1L, payload());
+
+        assertThat(analysisId).isEqualTo(900L);
+        ArgumentCaptor<CreateChangeAnalysisCommand> commandCaptor =
+                ArgumentCaptor.forClass(CreateChangeAnalysisCommand.class);
+        verify(changeAnalysisCommandService).create(commandCaptor.capture());
+        assertThat(commandCaptor.getValue().getStartCommitHash()).isEqualTo("prev000");
+        assertThat(commandCaptor.getValue().getEndCommitHash()).isEqualTo("abc123");
+    }
+
+    /**
+     * 定时轮询入口应使用定时触发来源创建分析
+     */
+    @Test
+    @DisplayName("定时轮询入口记录定时触发来源")
+    void shouldUseScheduledTriggerSourceForPollingPayload() {
+        when(gitCommitRepository.findByRepoIdAndCommitHash(1L, "abc123")).thenReturn(Optional.empty());
+        when(gitCommitRepository.findLatestByRepoIdAndBranch(1L, "master")).thenReturn(Optional.empty());
+        when(gitCommitRepository.save(any(GitCommit.class))).thenAnswer(invocation -> {
+            GitCommit saved = invocation.getArgument(0, GitCommit.class);
+            saved.setId(700L);
+            return saved;
+        });
+        when(changeAnalysisCommandService.create(any(CreateChangeAnalysisCommand.class)))
+                .thenReturn(900L);
+
+        Long analysisId = handler.handlePayload(1L, payload());
+
+        assertThat(analysisId).isEqualTo(900L);
+        ArgumentCaptor<CreateChangeAnalysisCommand> commandCaptor =
+                ArgumentCaptor.forClass(CreateChangeAnalysisCommand.class);
+        ArgumentCaptor<GitCommit> commitCaptor = ArgumentCaptor.forClass(GitCommit.class);
+        verify(gitCommitRepository).save(commitCaptor.capture());
+        verify(changeAnalysisCommandService).create(commandCaptor.capture());
+        assertThat(commitCaptor.getValue().getTriggerSource()).isEqualTo("scheduled");
+        assertThat(commandCaptor.getValue().getTriggerSource()).isEqualTo("scheduled");
     }
 
     /**

@@ -147,6 +147,14 @@ public class GrpcEngineAnalysisAdapter implements EngineAnalysisPort {
                 request.getRepoId(), request.getBranch(), diffResult.code(), fileDiffs.size(),
                 diffPatch.length());
 
+        // 空差异（如根提交空基线）跳过影响分析，避免向引擎传入空变更文件列表触发业务错误
+        if (fileDiffs.isEmpty()) {
+            log.info("引擎差异为空，跳过影响分析：repoId={}，branch={}，endCommit={}",
+                    request.getRepoId(), request.getBranch(), request.getEndCommitHash());
+            return withDiffPatch(buildAnalysisResult(mergedRequest, changedFilePaths, List.of()),
+                    diffPatch, diffPatchTruncated);
+        }
+
         // 2. 影响分析失败时基于已合并 diff 规模的启发式结果降级，不回到原始请求
         try {
             EngineAnalysisResult result = analyzeImpactWithEngine(repoId, repoUrl, credentialType,
@@ -280,28 +288,42 @@ public class GrpcEngineAnalysisAdapter implements EngineAnalysisPort {
                 toChangedFiles(fileDiffs)));
         List<EngineAnalysisResult.AffectedScopeDraft> engineScopes =
                 EngineScopeMapper.map(impactResult, fileDiffs);
-
-        // 风险等级/摘要/测试建议统一由共享策略推导，不回头调用降级实现补算
-        RiskLevel riskLevel = RiskAssessmentPolicy.assess(mergedRequest.getChangedFiles(),
-                mergedRequest.getAdditions(), mergedRequest.getDeletions());
-        EngineAnalysisResult result = EngineAnalysisResult.builder()
-                .riskLevel(riskLevel.getCode())
-                .summary(RiskAssessmentPolicy.summary(mergedRequest.getChangedFiles(),
-                        mergedRequest.getAdditions(), mergedRequest.getDeletions()))
-                .testSuggestion(RiskAssessmentPolicy.suggestion(riskLevel))
-                .changedFilePaths(changedFilePaths)
-                .changedFiles(mergedRequest.getChangedFiles())
-                .additions(mergedRequest.getAdditions())
-                .deletions(mergedRequest.getDeletions())
-                .affectedScopes(engineScopes.isEmpty()
+        EngineAnalysisResult result = buildAnalysisResult(mergedRequest, changedFilePaths,
+                engineScopes.isEmpty()
                         ? ScopeKeywordResolver.resolve(mergedRequest.getCommitMessages())
-                        : engineScopes)
-                .build();
+                        : engineScopes);
 
         log.info("引擎分析完成：repoId={}，branch={}，diffFiles={}，impacts={}",
                 mergedRequest.getRepoId(), mergedRequest.getBranch(),
                 changedFilePaths.size(), engineScopes.size());
         return result;
+    }
+
+    /**
+     * 组装分析结果：风险等级/摘要/测试建议统一由共享策略推导
+     *
+     * @param request          分析请求，已包含合并后的 diff 规模
+     * @param changedFilePaths 变更文件路径
+     * @param affectedScopes   影响范围
+     * @return 分析结果
+     */
+    private EngineAnalysisResult buildAnalysisResult(
+            EngineAnalysisRequest request,
+            List<String> changedFilePaths,
+            List<EngineAnalysisResult.AffectedScopeDraft> affectedScopes) {
+        RiskLevel riskLevel = RiskAssessmentPolicy.assess(request.getChangedFiles(),
+                request.getAdditions(), request.getDeletions());
+        return EngineAnalysisResult.builder()
+                .riskLevel(riskLevel.getCode())
+                .summary(RiskAssessmentPolicy.summary(request.getChangedFiles(),
+                        request.getAdditions(), request.getDeletions()))
+                .testSuggestion(RiskAssessmentPolicy.suggestion(riskLevel))
+                .changedFilePaths(changedFilePaths)
+                .changedFiles(request.getChangedFiles())
+                .additions(request.getAdditions())
+                .deletions(request.getDeletions())
+                .affectedScopes(affectedScopes)
+                .build();
     }
 
     /**

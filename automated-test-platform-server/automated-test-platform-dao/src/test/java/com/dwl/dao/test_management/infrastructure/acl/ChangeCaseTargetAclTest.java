@@ -1,5 +1,6 @@
 package com.dwl.dao.test_management.infrastructure.acl;
 
+import com.dwl.common.enums.SourceType;
 import com.dwl.common.enums.code_analysis.impact.ImpactKind;
 import com.dwl.common.enums.testmanagement.ScopeType;
 import com.dwl.dao.code_analysis.mapper.AffectedScopeMapper;
@@ -57,6 +58,8 @@ class ChangeCaseTargetAclTest {
 
         when(changeAnalysisMapper.selectById(analysisId)).thenReturn(analysis);
         when(analysis.getAiTestSuggestion()).thenReturn("为登录页生成用例");
+        when(analysis.getTriggerSource()).thenReturn(SourceType.MANUAL.getCode());
+        when(analysis.getManualDescription()).thenReturn("重点验证登录失败分支");
         when(affectedScopeMapper.selectList(any())).thenReturn(List.of(changedFile, routePage));
         when(caseScopeRelationMapper.selectList(any())).thenReturn(List.of());
 
@@ -77,6 +80,49 @@ class ChangeCaseTargetAclTest {
         assertThat(target.changedPaths()).containsExactly("web/src/pages/Login.vue");
         assertThat(target.requirement())
                 .contains("为登录页生成用例")
-                .contains("web/src/pages/Login.vue");
+                .contains("web/src/pages/Login.vue")
+                .contains("触发场景：手动触发")
+                .contains("手动补充说明：重点验证登录失败分支")
+                .contains("用例覆盖要求：")
+                .contains("业务逻辑分支")
+                .contains("参数边界条件")
+                .contains("异常处理路径")
+                .contains("测试数据准备步骤");
+    }
+
+    /**
+     * 定时触发应写入定时场景文案，缺少触发来源时回落默认场景
+     */
+    @Test
+    void shouldUseScheduledScenarioAndFallbackWhenTriggerSourceUnknown() {
+        Long analysisId = 1002L;
+        ChangeAnalysis scheduledAnalysis = mock(ChangeAnalysis.class);
+        ChangeAnalysis unknownAnalysis = mock(ChangeAnalysis.class);
+        AffectedScope routePage = mock(AffectedScope.class);
+        when(routePage.getScopeType()).thenReturn(ScopeType.FRONTEND_PAGE.getCode());
+        when(routePage.getScopePath()).thenReturn("/report");
+        when(routePage.getImpactKind()).thenReturn(ImpactKind.CHANGED_FILE.getCode());
+        when(routePage.getSelectedForRegression()).thenReturn(1);
+        when(affectedScopeMapper.selectList(any())).thenReturn(List.of(routePage));
+        when(caseScopeRelationMapper.selectList(any())).thenReturn(List.of());
+
+        when(changeAnalysisMapper.selectById(analysisId)).thenReturn(scheduledAnalysis);
+        when(scheduledAnalysis.getAiTestSuggestion()).thenReturn("回归报工页面");
+        when(scheduledAnalysis.getTriggerSource()).thenReturn(SourceType.SCHEDULED.getCode());
+        when(scheduledAnalysis.getManualDescription()).thenReturn("   ");
+        List<ChangeCaseTarget> scheduledTargets = changeCaseTargetAcl.resolveTargets(analysisId);
+
+        assertThat(scheduledTargets).hasSize(1);
+        assertThat(scheduledTargets.getFirst().requirement())
+                .contains("触发场景：定时触发")
+                .doesNotContain("手动补充说明：");
+
+        when(changeAnalysisMapper.selectById(1003L)).thenReturn(unknownAnalysis);
+        when(unknownAnalysis.getAiTestSuggestion()).thenReturn("回归异常页面");
+        when(unknownAnalysis.getTriggerSource()).thenReturn("unknown-source");
+        List<ChangeCaseTarget> unknownTargets = changeCaseTargetAcl.resolveTargets(1003L);
+
+        assertThat(unknownTargets).hasSize(1);
+        assertThat(unknownTargets.getFirst().requirement()).contains("触发场景：未指定触发场景");
     }
 }

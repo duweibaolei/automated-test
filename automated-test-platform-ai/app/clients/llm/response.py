@@ -40,11 +40,24 @@ class LLMResponseParser:
         payload = self._decode(text, http_status)
         self._raise_on_business_error(payload, http_status)
 
+        if self._extract_finish_reason(payload) == "length":
+            raise LLMCallError(
+                LLMStatus.INVALID_OUTPUT,
+                "LLM 输出达到 max_tokens 上限被截断，请提高 LLM_MAX_TOKENS 或更换模型",
+                http_status=http_status,
+            )
+
         content = self._extract_content(payload)
         if content is None:
             raise LLMCallError(
                 LLMStatus.INVALID_RESPONSE,
                 "LLM 响应缺少 choices[0].message.content",
+                http_status=http_status,
+            )
+        if not content.strip():
+            raise LLMCallError(
+                LLMStatus.INVALID_OUTPUT,
+                "LLM 返回内容为空",
                 http_status=http_status,
             )
         return content
@@ -116,6 +129,33 @@ class LLMResponseParser:
                 http_status=http_status,
                 provider_code=str(payload.get("code") or ""),
             )
+
+    @staticmethod
+    def _extract_finish_reason(payload: Any) -> str | None:
+        """
+        提取首个候选的结束原因
+
+        参数：
+            payload: 响应 JSON
+
+        返回：
+            str | None: 结束原因，缺失或非字符串返回 None
+        """
+        if not isinstance(payload, dict):
+            return None
+
+        choices = payload.get("choices")
+        if not isinstance(choices, list) or not choices:
+            return None
+
+        first = choices[0]
+        if not isinstance(first, dict):
+            return None
+
+        finish_reason = first.get("finish_reason")
+        if not isinstance(finish_reason, str):
+            return None
+        return finish_reason
 
     @staticmethod
     def _extract_content(payload: Any) -> str | None:

@@ -1,39 +1,47 @@
 """
 JSON 提取工具
-只负责从 LLM 文本中剥离 Markdown 代码围栏并提取 JSON 对象，不做任何业务校验。
+只负责从 LLM 文本中剔除 think 块并按位置解析首个 JSON 对象，不做任何业务校验。
 
 @Author ByDWL
 """
 
 import json
+import re
 from typing import Any, cast
 
+"""
+think 块匹配规则
+"""
+_THINK_BLOCK_PATTERN = re.compile(r"<think>.*?</think>", re.DOTALL)
 
-def _strip_code_fence(raw: str) -> str:
+
+def extract_json_value(raw: str) -> dict[str, Any] | list[Any] | None:
     """
-    去除 Markdown 代码围栏
+    从文本中提取首个合法 JSON 对象或数组
 
     参数：
-        raw: 原始文本
+        raw: LLM 返回文本
 
     返回：
-        str: 去除围栏后的文本
+        dict[str, Any] | list[Any] | None: 解析结果，失败返回 None
     """
-    text = raw.strip()
-    if not text.startswith("```"):
-        return text
-
-    lines = text.splitlines()
-    if lines and lines[0].startswith("```"):
-        lines = lines[1:]
-    if lines and lines[-1].strip() == "```":
-        lines = lines[:-1]
-    return "\n".join(lines).strip()
+    text = _THINK_BLOCK_PATTERN.sub("", raw)
+    decoder = json.JSONDecoder()
+    for index, char in enumerate(text):
+        if char not in "{[":
+            continue
+        try:
+            parsed, _ = decoder.raw_decode(text, index)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(parsed, (dict, list)):
+            return cast(dict[str, Any] | list[Any], parsed)
+    return None
 
 
 def extract_json_object(raw: str) -> dict[str, Any] | None:
     """
-    从文本中提取 JSON 对象
+    从文本中提取首个合法 JSON 对象
 
     参数：
         raw: LLM 返回文本
@@ -41,17 +49,15 @@ def extract_json_object(raw: str) -> dict[str, Any] | None:
     返回：
         dict[str, Any] | None: 解析结果，失败返回 None
     """
-    text = _strip_code_fence(raw)
-    start = text.find("{")
-    end = text.rfind("}")
-    if start < 0 or end <= start:
-        return None
-
-    try:
-        parsed: object = json.loads(text[start : end + 1])
-    except json.JSONDecodeError:
-        return None
-
-    if not isinstance(parsed, dict):
-        return None
-    return cast(dict[str, Any], parsed)
+    text = _THINK_BLOCK_PATTERN.sub("", raw)
+    decoder = json.JSONDecoder()
+    for index, char in enumerate(text):
+        if char != "{":
+            continue
+        try:
+            parsed, _ = decoder.raw_decode(text, index)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(parsed, dict):
+            return cast(dict[str, Any], parsed)
+    return None

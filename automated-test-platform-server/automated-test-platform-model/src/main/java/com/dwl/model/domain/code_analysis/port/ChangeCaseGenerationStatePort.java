@@ -34,8 +34,9 @@ public interface ChangeCaseGenerationStatePort {
      * 标记用例生成已完成
      *
      * @param analysisId 分析 ID
+     * @param warning    部分页面失败时的告警摘要，全部成功时为空
      */
-    void markGenerated(Long analysisId);
+    void markGenerated(Long analysisId, String warning);
 
     /**
      * 标记用例生成已跳过
@@ -48,6 +49,7 @@ public interface ChangeCaseGenerationStatePort {
      * 标记用例生成失败
      *
      * @param analysisId 分析 ID
+     * @param reason     失败原因
      */
-    void markFailed(Long analysisId);
+    void markFailed(Long analysisId, String reason);
 }

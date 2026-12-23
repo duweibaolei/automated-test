@@ -28,13 +28,14 @@ class TestCaseGeneration:
 
         data = response.json()["data"]
         assert data["pageUrl"] == "https://example.com/login"
-        assert len(data["testCases"]) == 2
+        assert len(data["testCases"]) == 4
         assert data["source"] == "heuristic"
 
         first_case = data["testCases"][0]
         assert first_case["name"]
         assert first_case["assertions"]
         assert first_case["steps"][0]["action"] == "navigate"
+        assert all(case["steps"] and case["assertions"] for case in data["testCases"])
         assert "test_cases" not in data
 
     async def test_requires_page_fields(self, client: AsyncClient) -> None:

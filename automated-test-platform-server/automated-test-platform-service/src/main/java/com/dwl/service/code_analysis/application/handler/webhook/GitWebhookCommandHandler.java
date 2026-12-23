@@ -89,13 +89,14 @@ public class GitWebhookCommandHandler {
         payloadParser.validateRequiredFields(payload);
 
         // 5-8. 共用核心编排
-        return processCommit(command.getRepoId(), payload);
+        return processCommit(command.getRepoId(), payload, SourceType.AUTO);
     }
 
     /**
      * 直接处理已验证的提交载荷（本地轮询入口）
      * <p>
-     * 绕过签名校验，直接进入核心编排。适用于本地轮询、CLI 触发等可信场景。
+     * 绕过签名校验，直接进入核心编排。适用于本地轮询、CLI 触发等可信场景，
+     * 触发来源记录为定时触发，与 Webhook 自动触发共用同一分析创建与用例自动生成链路。
      *
      * @param repoId  仓库 ID
      * @param payload 已校验的提交载荷
@@ -108,7 +109,7 @@ public class GitWebhookCommandHandler {
                 .orElseThrow(() -> CodeAnalysisException.repositoryNotFound(repoId));
 
         payloadParser.validateRequiredFields(payload);
-        return processCommit(repoId, payload);
+        return processCommit(repoId, payload, SourceType.SCHEDULED);
     }
 
     /**
@@ -118,11 +119,12 @@ public class GitWebhookCommandHandler {
      * 冲突只回滚内层保存，不把外层事务标记为 rollback-only；
      * 冲突后回查已有提交并沿用其 ID，下游分析创建按 commitId 幂等返回同一分析
      *
-     * @param repoId  仓库 ID
-     * @param payload 提交载荷
+     * @param repoId        仓库 ID
+     * @param payload       提交载荷
+     * @param triggerSource 触发来源
      * @return 分析 ID；重复提交时返回已存在的分析 ID
      */
-    private Long processCommit(Long repoId, GitWebhookDTO payload) {
+    private Long processCommit(Long repoId, GitWebhookDTO payload, SourceType triggerSource) {
         // 幂等判定：重复推送直接返回已有分析 ID
         Optional<GitCommit> existing = gitCommitRepository.findByRepoIdAndCommitHash(
                 repoId, payload.getCommitHash());
@@ -134,15 +136,15 @@ public class GitWebhookCommandHandler {
             return analysisId;
         }
 
-        /* 解析起始提交：同一仓库同一分支上最近一次已记录的提交，供引擎 ComputeDiff 使用
-         * 首次推送没有可用的前一条提交时保持为空，由引擎
-         * 业务码与降级策略如实反映。 */
-        String startCommitHash = gitCommitRepository
+        /* 解析起始提交：同一仓库同一分支上最近一次已记录的提交，供引擎 ComputeDiff 使用。
+         * 首次处理分支尚无历史基线时以当前提交自身作为空差异基线，避免根提交或首次扫描
+         * 因起始提交为空被引擎拒绝；后续提交再基于该基线正常计算增量差异。 */
+        Optional<String> latestCommitHash = gitCommitRepository
                 .findLatestByRepoIdAndBranch(repoId, payload.getBranch())
-                .map(GitCommit::getCommitHash)
-                .orElse(null);
-        if (!StringUtils.isNotNull(startCommitHash)) {
-            log.warn("没有可用于差异基线的上一提交，起始提交保持为空："
+                .map(GitCommit::getCommitHash);
+        String startCommitHash = latestCommitHash.orElse(payload.getCommitHash());
+        if (latestCommitHash.isEmpty()) {
+            log.info("首次处理分支，无前序提交基线，以当前提交作为空差异基线："
                             + "repoId={}，branch={}，commitHash={}",
                     repoId, payload.getBranch(), payload.getCommitHash());
         }
@@ -159,7 +161,7 @@ public class GitWebhookCommandHandler {
                 nullToZero(payload.getAdditions()),
                 nullToZero(payload.getDeletions()),
                 nullToZero(payload.getChangedFiles()),
-                SourceType.AUTO.getCode());
+                triggerSource.getCode());
         Long commitId = independentTransactionExecutor.execute(() -> {
             try {
                 gitCommitRepository.save(commit);
@@ -182,7 +184,7 @@ public class GitWebhookCommandHandler {
                     target.setStartCommitHash(startCommitHash);
                     target.setEndCommitHash(source.getCommitHash());
                     target.setCommitId(commit.getId());
-                    target.setTriggerSource(SourceType.AUTO.getCode());
+                    target.setTriggerSource(triggerSource.getCode());
                     target.setChangedFiles(nullToZero(source.getChangedFiles()));
                     target.setAdditions(nullToZero(source.getAdditions()));
                     target.setDeletions(nullToZero(source.getDeletions()));

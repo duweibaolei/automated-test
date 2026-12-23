@@ -79,6 +79,8 @@ class LLMRequestBuilder:
             "temperature": self._settings.LLM_TEMPERATURE,
             "max_tokens": self._settings.LLM_MAX_TOKENS,
         }
+        if self._settings.LLM_ENABLE_THINKING is not None:
+            body["enable_thinking"] = self._settings.LLM_ENABLE_THINKING
 
         headers = {"Content-Type": "application/json"}
         if api_key:

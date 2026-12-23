@@ -8,11 +8,13 @@ import com.dwl.model.domain.code_analysis.port.ChangeCaseTarget;
 import com.dwl.model.domain.code_analysis.port.ChangeCaseTargetQueryPort;
 import com.dwl.service.test_management.application.command.testcase.generate.GenerateTestCasesCommand;
 import com.dwl.service.test_management.application.dto.CaseScopeDTO;
+import com.dwl.service.test_management.application.port.CaseGenerationAlertPort;
 import com.dwl.service.test_management.application.vo.testcase.generation.TestCaseGenerationVO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -24,7 +26,8 @@ import static com.dwl.common.constant.testmanagement.TestManagementConstant.CHAN
  * <p>
  * 实现模型层 ChangeCaseGenerationPort: 按分析 ID 解析页面目标，复用
  * GenerateTestCasesCommandHandler 的生成与落库编排；单次分析最多 5 个页面，
- * 每个页面最多 5 条用例；单个页面失败只记录并继续，不影响事件确认
+ * 每个页面最多 5 条用例；单个页面失败记录原因并继续，全部页面失败标记 failed
+ * 并触发异常告警，部分失败标记 generated 并记录告警摘要，不影响事件确认
  *
  * @Author ByDWL
  */
@@ -36,13 +39,14 @@ public class ChangeCaseGenerationHandler implements ChangeCaseGenerationPort {
     private final ChangeCaseTargetQueryPort changeCaseTargetQueryPort;
     private final ChangeCaseGenerationStatePort changeCaseGenerationStatePort;
     private final GenerateTestCasesCommandHandler generateTestCasesCommandHandler;
+    private final CaseGenerationAlertPort caseGenerationAlertPort;
 
     /**
      * 按分析结果自动生成用例并落库
      * <p>
      * 生成前先抢占分析级状态，只有把 pending 抢占为 generating 的消费者继续生成，
-     * 重复投递或并发消费直接跳过；无页面目标标记 skipped，正常结束标记 generated，
-     * 异常标记 failed 并吞掉，不影响事件确认
+     * 重复投递或并发消费直接跳过；无页面目标标记 skipped，正常或部分失败结束标记 generated，
+     * 全部页面失败或异常中断标记 failed 并触发告警，同时吞掉异常不影响事件确认
      *
      * @param analysisId 分析 ID
      * @return 本次实际创建的用例数量
@@ -53,16 +57,17 @@ public class ChangeCaseGenerationHandler implements ChangeCaseGenerationPort {
             log.warn("跳过自动生成用例：缺少 analysisId");
             return 0;
         }
-        if (!changeCaseGenerationStatePort.claim(analysisId)) {
-            log.info("跳过自动生成用例：生成任务已被领取，analysisId={}", analysisId);
-            return 0;
-        }
         try {
+            if (!changeCaseGenerationStatePort.claim(analysisId)) {
+                log.info("跳过自动生成用例：生成任务已被领取，analysisId={}", analysisId);
+                return 0;
+            }
             return doGenerate(analysisId);
         } catch (RuntimeException exception) {
-            // 意外失败标记 failed, 不让消费端因生成失败丢弃事件
+            // 意外失败标记 failed 并告警，避免消费端因生成失败丢弃事件
+            String reason = "自动生成用例异常：" + resolveMessage(exception);
             log.error("自动生成用例失败：analysisId={}", analysisId, exception);
-            changeCaseGenerationStatePort.markFailed(analysisId);
+            markFailedAndAlert(analysisId, reason);
             return 0;
         }
     }
@@ -83,6 +88,7 @@ public class ChangeCaseGenerationHandler implements ChangeCaseGenerationPort {
 
         int created = 0;
         int processed = 0;
+        List<String> failures = new ArrayList<>();
         for (ChangeCaseTarget target : targets) {
             if (processed >= CHANGE_CASE_MAX_TARGETS_PER_ANALYSIS) {
                 break;
@@ -93,15 +99,74 @@ public class ChangeCaseGenerationHandler implements ChangeCaseGenerationPort {
                         generateTestCasesCommandHandler.generateAndPersist(toCommand(target));
                 created += Objects.isNull(result.getTestCases()) ? 0 : result.getTestCases().size();
             } catch (Exception e) {
-                // 单个页面失败只跳过，继续处理其余页面
-                log.warn("按页面自动生成用例失败，继续执行：analysisId={}，page={}",
-                        analysisId, target.pageUrl(), e);
+                // 单个页面失败记录原因并继续，全部失败时由终态回写统一告警
+                String failure = target.pageUrl() + "：" + resolveMessage(e);
+                failures.add(failure);
+                log.warn("按页面自动生成用例失败，继续执行：analysisId={}，page={}，reason={}",
+                        analysisId, target.pageUrl(), resolveMessage(e), e);
             }
         }
-        changeCaseGenerationStatePort.markGenerated(analysisId);
+        if (failures.size() == processed) {
+            String reason = "全部页面生成失败（" + failures.size() + "/" + processed + "）："
+                    + String.join("；", failures);
+            log.error("自动生成用例失败：analysisId={}，targets={}，processed={}，reason={}",
+                    analysisId, targets.size(), processed, reason);
+            markFailedAndAlert(analysisId, reason);
+            return created;
+        }
+        if (!failures.isEmpty()) {
+            String warning = "部分页面生成失败（" + failures.size() + "/" + processed + "）："
+                    + String.join("；", failures);
+            changeCaseGenerationStatePort.markGenerated(analysisId, warning);
+            notifyAlert(analysisId, warning);
+            log.warn("自动生成用例部分完成：analysisId={}，{}", analysisId, warning);
+            return created;
+        }
+        changeCaseGenerationStatePort.markGenerated(analysisId, null);
         log.info("自动生成用例完成：analysisId={}，targets={}，processed={}，created={}",
                 analysisId, targets.size(), processed, created);
         return created;
+    }
+
+    /**
+     * 记录失败状态并触发告警，状态回写与告警失败互不影响
+     *
+     * @param analysisId 分析 ID
+     * @param reason     失败原因
+     */
+    private void markFailedAndAlert(Long analysisId, String reason) {
+        try {
+            changeCaseGenerationStatePort.markFailed(analysisId, reason);
+        } catch (RuntimeException exception) {
+            log.error("回写用例生成失败状态异常：analysisId={}", analysisId, exception);
+        }
+        notifyAlert(analysisId, reason);
+    }
+
+    /**
+     * 触发异常告警，告警通道失败不影响主流程
+     *
+     * @param analysisId 分析 ID
+     * @param reason     告警原因
+     */
+    private void notifyAlert(Long analysisId, String reason) {
+        try {
+            caseGenerationAlertPort.alert(analysisId, reason);
+        } catch (RuntimeException exception) {
+            log.error("上报自动生成用例告警异常：analysisId={}，reason={}", analysisId, reason, exception);
+        }
+    }
+
+    /**
+     * 提取异常信息用于状态记录与告警
+     *
+     * @param exception 异常
+     * @return 非空白异常信息
+     */
+    private String resolveMessage(Throwable exception) {
+        String message = exception.getMessage();
+        return Objects.nonNull(message) && !message.isBlank()
+                ? message : exception.getClass().getSimpleName();
     }
 
     /**

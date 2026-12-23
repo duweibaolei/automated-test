@@ -124,7 +124,8 @@ public class GitPollingScheduler {
             log.info("检测到分支变更：repoId={}，branch={}，local={}，remote={}",
                     repo.repoId(), branch, localHash, remoteHead);
 
-            // localHash 为 null 表示首次扫描，只处理远端 HEAD 提交，不遍历历史
+            // localHash 为 null 表示首次扫描，按从旧到新处理远端最近 maxCommitsPerRepo 个提交，
+            // 首条根提交由统一处理器以自身作为空差异基线，避免起始提交为空导致分析失败
             List<GitWebhookDTO> newCommits = getRemoteClient().listNewCommits(
                     repo.repoUrl(), repo.credentialType(), repo.credentialKey(),
                     branch, localHash, properties.getMaxCommitsPerRepo());
@@ -144,6 +145,15 @@ public class GitPollingScheduler {
     }
 
     /**
+     * 创建 JGit 远端客户端，供测试替换
+     *
+     * @return GitRemoteClient 实例
+     */
+    protected GitRemoteClient createRemoteClient() {
+        return new GitRemoteClient(properties.getWorkDir(), properties.getFetchTimeoutSeconds());
+    }
+
+    /**
      * 获取（或懒创建）JGit 远端客户端
      *
      * @return GitRemoteClient 实例
@@ -152,9 +162,7 @@ public class GitPollingScheduler {
         if (Objects.isNull(remoteClient)) {
             synchronized (this) {
                 if (Objects.isNull(remoteClient)) {
-                    remoteClient = new GitRemoteClient(
-                            properties.getWorkDir(),
-                            properties.getFetchTimeoutSeconds());
+                    remoteClient = createRemoteClient();
                 }
             }
         }

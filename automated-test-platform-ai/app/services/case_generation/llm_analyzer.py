@@ -5,6 +5,8 @@ LLM 用例生成分析器
 @Author ByDWL
 """
 
+from typing import Any
+
 from app.clients.llm import LLMClient
 from app.models.case_generation.result import CaseGenerationResult
 from app.models.enums.result_source import ResultSource
@@ -71,4 +73,26 @@ class CaseGenerationLLMAnalyzer:
                 "source": ResultSource.LLM.value,
             },
             label="用例生成",
+            payload_normalizer=_normalize_generation_payload,
         )
+
+
+def _normalize_generation_payload(payload: Any) -> dict[str, Any] | None:
+    """
+    兼容模型直接返回用例数组或单个用例对象的输出
+
+    参数：
+        payload: 提取到的 JSON 载荷
+
+    返回：
+        dict[str, Any] | None: 归一化后的载荷
+    """
+    if isinstance(payload, list):
+        return {"test_cases": payload}
+    if isinstance(payload, dict):
+        if "test_cases" in payload or "testCases" in payload:
+            return payload
+        if "name" in payload and "steps" in payload:
+            return {"test_cases": [payload]}
+        return payload
+    return None

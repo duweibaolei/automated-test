@@ -185,6 +185,30 @@ public final class TestManagementConstant {
      * 用例编号冲突最大尝试次数（含首次）
      */
     public static final int CASE_NO_MAX_ATTEMPTS = 3;
+    /**
+     * 自动生成用例失败原因最大保存长度
+     */
+    public static final int CHANGE_CASE_GENERATION_ERROR_MAX_LENGTH = 512;
+    /**
+     * 自动生成用例需求：触发场景标题
+     */
+    public static final String CHANGE_CASE_TRIGGER_SCENARIO_HEADER = "\n\n触发场景：";
+    /**
+     * 自动生成用例需求：手动补充说明标题
+     */
+    public static final String CHANGE_CASE_MANUAL_DESCRIPTION_HEADER = "\n手动补充说明：";
+    /**
+     * 自动生成用例需求：缺省触发场景
+     */
+    public static final String CHANGE_CASE_TRIGGER_SCENARIO_DEFAULT = "未指定触发场景";
+    /**
+     * 自动生成用例需求：分支、边界与异常覆盖要求
+     */
+    public static final String CHANGE_CASE_COVERAGE_GUIDANCE = "\n\n用例覆盖要求：\n"
+            + "- 覆盖主流程与当前触发场景对应的业务逻辑分支（成功、失败、权限或状态切换等）\n"
+            + "- 覆盖参数边界条件（空值、超长、特殊字符、非法格式、临界值）\n"
+            + "- 覆盖异常处理路径（接口失败、校验失败、无权限、重复操作等）\n"
+            + "- 每条用例包含必要的测试数据准备步骤、操作步骤和可验证的断言";
 
     private TestManagementConstant() {
         throw new UnsupportedOperationException(CONSTANT_CLASS_INSTANTIATION_MESSAGE);

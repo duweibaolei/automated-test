@@ -51,7 +51,12 @@ class LlmSettings(BaseModel):
     """
     LLM 最大输出 token 数
     """
-    LLM_MAX_TOKENS: int = 2048
+    LLM_MAX_TOKENS: int = 1024
+
+    """
+    LLM 是否开启思考模式；留空时由模型服务默认决定
+    """
+    LLM_ENABLE_THINKING: bool | None = None
 
     """
     LLM 采样温度
