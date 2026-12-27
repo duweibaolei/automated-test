@@ -26,7 +26,9 @@ import static com.dwl.common.constant.system.PermissionConstant.SYSTEM_USER_WRIT
 @RequiredArgsConstructor
 public class UserResourceHandler implements SystemResourceHandler {
 
+    /** 协作依赖：{@link UserApplicationService} */
     private final UserApplicationService userApplicationService;
+    /** 协作依赖：{@link SystemActionBinder} */
     private final SystemActionBinder binder;
 
     /**

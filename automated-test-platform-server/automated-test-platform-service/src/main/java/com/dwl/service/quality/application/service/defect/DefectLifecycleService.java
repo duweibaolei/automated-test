@@ -2,9 +2,9 @@ package com.dwl.service.quality.application.service.defect;
 
 import com.dwl.common.ddd.ApplicationService;
 import com.dwl.service.quality.application.command.DefectIdCommand;
-import com.dwl.service.quality.application.handler.defect.CloseDefectCommandHandler;
-import com.dwl.service.quality.application.handler.defect.ReopenDefectCommandHandler;
-import com.dwl.service.quality.application.handler.defect.ResolveDefectCommandHandler;
+import com.dwl.service.quality.application.handler.defect.command.lifecycle.CloseDefectCommandHandler;
+import com.dwl.service.quality.application.handler.defect.command.lifecycle.ReopenDefectCommandHandler;
+import com.dwl.service.quality.application.handler.defect.command.lifecycle.ResolveDefectCommandHandler;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -27,8 +27,11 @@ import org.springframework.stereotype.Service;
         """)
 public class DefectLifecycleService implements ApplicationService {
 
+    /** 协作依赖：{@link ResolveDefectCommandHandler} */
     private final ResolveDefectCommandHandler resolveDefectCommandHandler;
+    /** 协作依赖：{@link CloseDefectCommandHandler} */
     private final CloseDefectCommandHandler closeDefectCommandHandler;
+    /** 协作依赖：{@link ReopenDefectCommandHandler} */
     private final ReopenDefectCommandHandler reopenDefectCommandHandler;
 
     /**

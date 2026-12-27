@@ -33,6 +33,7 @@ import static com.dwl.common.constant.common.ActionConstant.TRANSITION;
         """)
 public class DefectController implements ApiActionProvider {
 
+    /** 协作依赖：{@link DefectLifecycleService} */
     private final DefectLifecycleService defectLifecycleService;
 
     /**

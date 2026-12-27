@@ -37,6 +37,7 @@ import java.util.Objects;
         """)
 public class SystemActionProvider implements ApiActionProvider {
 
+    /** 协作依赖：{@link SystemResourceRegistry} */
     private final SystemResourceRegistry resourceRegistry;
 
     /**

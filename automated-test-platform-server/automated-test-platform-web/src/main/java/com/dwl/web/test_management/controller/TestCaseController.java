@@ -44,6 +44,7 @@ import static com.dwl.common.constant.testmanagement.TestManagementConstant.FORM
         """)
 public class TestCaseController implements ApiActionProvider {
 
+    /** 协作依赖：{@link TestCaseGenerationService} */
     private final TestCaseGenerationService testCaseGenerationService;
 
     /**

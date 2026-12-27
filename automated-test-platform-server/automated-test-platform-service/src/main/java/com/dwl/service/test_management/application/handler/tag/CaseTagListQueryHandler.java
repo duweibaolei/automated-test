@@ -27,7 +27,9 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class CaseTagListQueryHandler {
 
+    /** 协作依赖：{@link CaseTagMapper} */
     private final CaseTagMapper caseTagMapper;
+    /** 协作依赖：{@link CaseTagRelationMapper} */
     private final CaseTagRelationMapper caseTagRelationMapper;
 
     /**

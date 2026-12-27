@@ -17,6 +17,7 @@ import org.springframework.stereotype.Repository;
 @RequiredArgsConstructor
 public class AuditLogRepositoryImpl implements AuditLogRepository {
 
+    /** 协作依赖：{@link AuditLogMapper} */
     private final AuditLogMapper auditLogMapper;
 
     /**

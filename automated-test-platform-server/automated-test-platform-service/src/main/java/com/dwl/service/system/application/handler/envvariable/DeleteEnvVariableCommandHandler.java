@@ -23,6 +23,7 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class DeleteEnvVariableCommandHandler {
 
+    /** 协作依赖：{@link EnvVariableRepository} */
     private final EnvVariableRepository envVariableRepository;
 
     /**

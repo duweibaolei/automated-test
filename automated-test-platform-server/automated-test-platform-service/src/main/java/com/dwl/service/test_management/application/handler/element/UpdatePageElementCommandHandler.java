@@ -27,7 +27,9 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class UpdatePageElementCommandHandler {
 
+    /** 协作依赖：{@link PageElementRepository} */
     private final PageElementRepository pageElementRepository;
+    /** 协作依赖：{@link IndependentTransactionExecutor} */
     private final IndependentTransactionExecutor independentTransactionExecutor;
 
     /**

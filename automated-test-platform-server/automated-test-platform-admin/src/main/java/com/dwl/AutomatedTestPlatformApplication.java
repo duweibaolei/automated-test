@@ -31,6 +31,9 @@ import java.nio.file.Path;
 ))
 public class AutomatedTestPlatformApplication {
 
+    /**
+     * 启动类日志记录器
+     */
     private static final Logger log = LoggerFactory.getLogger(AutomatedTestPlatformApplication.class);
 
     /**

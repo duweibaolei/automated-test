@@ -6,7 +6,7 @@ import com.dwl.model.domain.code_analysis.aggregate.ChangeAnalysis;
 import com.dwl.model.domain.code_analysis.port.GitRepositoryInfo;
 import com.dwl.model.domain.code_analysis.port.GitRepositoryInfoPort;
 import com.dwl.model.domain.code_analysis.repository.ChangeAnalysisRepository;
-import com.dwl.service.code_analysis.application.command.CreateChangeAnalysisCommand;
+import com.dwl.service.code_analysis.application.command.analysis.CreateChangeAnalysisCommand;
 import com.dwl.service.code_analysis.application.port.AiRiskAssessmentPort;
 import com.dwl.service.code_analysis.application.port.EngineAnalysisPort;
 import com.dwl.service.code_analysis.application.port.dto.EngineAnalysisResult;
@@ -18,6 +18,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+import com.dwl.service.code_analysis.application.handler.changeanalysis.command.CreateChangeAnalysisCommandHandler;
 
 /**
  * 创建变更分析处理器变更规模落库测试

@@ -170,42 +170,50 @@ public class HttpAiServiceClient implements AiServiceClient {
         return RestClient.builder().requestFactory(requestFactory).build();
     }
 
+    /** 健康检查 */
     @Override
     public AiHealthResult health() {
         return invoker.get("health", HEALTH_PATH, HEALTH_TYPE);
     }
 
+    /** 风险评估 */
     @Override
     public RiskAssessmentResult assessRisk(RiskAssessmentRequest request) {
         return invoker.post("assessRisk", RISK_PATH, request, RISK_TYPE);
     }
 
+    /** 变更摘要 */
     @Override
     public ChangeSummaryResult summarize(SummaryRequest request) {
         return invoker.post("summarize", SUMMARY_PATH, request, SUMMARY_TYPE);
     }
 
+    /** 根因分析 */
     @Override
     public RootCauseResult analyzeRootCause(RootCauseRequest request) {
         return invoker.post("analyzeRootCause", ROOT_CAUSE_PATH, request, ROOT_CAUSE_TYPE);
     }
 
+    /** 用例生成 */
     @Override
     public CaseGenerationResult generateTestCases(CaseGenerationRequest request) {
         return invoker.post("generateTestCases", CASE_GENERATION_PATH, request,
                 CASE_GENERATION_TYPE);
     }
 
+    /** 同步 Agent 编排 */
     @Override
     public AgentRunResult runAgent(AgentRunRequest request) {
         return invoker.post("runAgent", AGENT_RUN_PATH, request, AGENT_RUN_TYPE);
     }
 
+    /** 异步 Agent 编排 */
     @Override
     public AgentRunAccepted submitAgentRun(AgentRunRequest request) {
         return invoker.post("submitAgentRun", AGENT_RUNS_PATH, request, AGENT_RUN_ACCEPTED_TYPE);
     }
 
+    /** 轮询 Agent 运行结果 */
     @Override
     public AgentRunResult getAgentRun(String runId) {
         AiResponse<AgentRunResult> response = invoker.getEnvelope(
@@ -225,23 +233,27 @@ public class HttpAiServiceClient implements AiServiceClient {
         return response.getData();
     }
 
+    /** 知识文档入库准备 */
     @Override
     public KnowledgePrepareResult prepareKnowledge(KnowledgePrepareRequest request) {
         return invoker.post("prepareKnowledge", KNOWLEDGE_PREPARE_PATH, request,
                 KNOWLEDGE_PREPARE_TYPE);
     }
 
+    /** 知识语义检索 */
     @Override
     public KnowledgeSearchResult searchKnowledge(KnowledgeSearchRequest request) {
         return invoker.post("searchKnowledge", KNOWLEDGE_SEARCH_PATH, request,
                 KNOWLEDGE_SEARCH_TYPE);
     }
 
+    /** 记忆文本向量化 */
     @Override
     public MemoryEmbedResult embedMemories(MemoryEmbedRequest request) {
         return invoker.post("embedMemories", MEMORY_EMBED_PATH, request, MEMORY_EMBED_TYPE);
     }
 
+    /** 记忆语义召回 */
     @Override
     public MemorySearchResult searchMemories(MemorySearchRequest request) {
         return invoker.post("searchMemories", MEMORY_SEARCH_PATH, request, MEMORY_SEARCH_TYPE);

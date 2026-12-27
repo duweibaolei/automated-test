@@ -5,7 +5,11 @@ import com.dwl.service.test_management.application.command.testcase.step.CreateC
 import com.dwl.service.test_management.application.command.testcase.step.DeleteCaseStepCommand;
 import com.dwl.service.test_management.application.command.testcase.step.ReorderCaseStepsCommand;
 import com.dwl.service.test_management.application.command.testcase.step.UpdateCaseStepCommand;
-import com.dwl.service.test_management.application.handler.testcase.*;
+import com.dwl.service.test_management.application.handler.testcase.command.step.CreateCaseStepCommandHandler;
+import com.dwl.service.test_management.application.handler.testcase.command.step.DeleteCaseStepCommandHandler;
+import com.dwl.service.test_management.application.handler.testcase.command.step.ReorderCaseStepsCommandHandler;
+import com.dwl.service.test_management.application.handler.testcase.command.step.UpdateCaseStepCommandHandler;
+import com.dwl.service.test_management.application.handler.testcase.query.CaseStepListQueryHandler;
 import com.dwl.service.test_management.application.query.CaseStepListQuery;
 import com.dwl.service.test_management.application.vo.testcase.step.CaseStepVO;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -32,10 +36,15 @@ import java.util.List;
         """)
 public class TestCaseStepService implements ApplicationService {
 
+    /** 协作依赖：{@link CreateCaseStepCommandHandler} */
     private final CreateCaseStepCommandHandler createCaseStepCommandHandler;
+    /** 协作依赖：{@link UpdateCaseStepCommandHandler} */
     private final UpdateCaseStepCommandHandler updateCaseStepCommandHandler;
+    /** 协作依赖：{@link DeleteCaseStepCommandHandler} */
     private final DeleteCaseStepCommandHandler deleteCaseStepCommandHandler;
+    /** 协作依赖：{@link ReorderCaseStepsCommandHandler} */
     private final ReorderCaseStepsCommandHandler reorderCaseStepsCommandHandler;
+    /** 协作依赖：{@link CaseStepListQueryHandler} */
     private final CaseStepListQueryHandler caseStepListQueryHandler;
 
     /**

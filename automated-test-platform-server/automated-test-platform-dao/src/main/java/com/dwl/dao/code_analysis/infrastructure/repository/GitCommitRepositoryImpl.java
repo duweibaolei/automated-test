@@ -28,6 +28,7 @@ import static com.dwl.common.constant.common.DaoConstant.LIMIT_ONE;
 @RequiredArgsConstructor
 public class GitCommitRepositoryImpl implements GitCommitRepository {
 
+    /** 协作依赖：{@link GitCommitMapper} */
     private final GitCommitMapper gitCommitMapper;
 
     /**

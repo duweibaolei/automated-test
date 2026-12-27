@@ -86,9 +86,10 @@ class TaskExecutionDispatcherTest {
     void setUp() {
         ExecutionDispatchPlanner planner = new ExecutionDispatchPlanner(taskExecutionRepository,
                 executableCasePort, executionEnvironmentPort, execNodeSelector);
+        TaskExecutionCommandAssembler commandAssembler = new TaskExecutionCommandAssembler(
+                testLoginConfigPort, executableCasePort, executionEnvironmentPort);
         dispatcher = new TaskExecutionDispatcher(testTaskRepository, taskExecutionRepository,
-                executableCasePort, executionEnvironmentPort, taskExecutionDispatchPort, planner,
-                testLoginConfigPort);
+                taskExecutionDispatchPort, planner, commandAssembler);
         lenient().when(testLoginConfigPort.load()).thenReturn(Optional.empty());
         testTask = TestTask.builder()
                 .id(TASK_ID).status(ExecutionTaskStatus.RUNNING.getCode())

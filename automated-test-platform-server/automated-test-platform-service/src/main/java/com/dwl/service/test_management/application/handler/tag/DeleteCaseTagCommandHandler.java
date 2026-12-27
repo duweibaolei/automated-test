@@ -23,6 +23,7 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class DeleteCaseTagCommandHandler {
 
+    /** 协作依赖：{@link CaseTagRepository} */
     private final CaseTagRepository caseTagRepository;
 
     /**

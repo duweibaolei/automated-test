@@ -2,21 +2,15 @@ package com.dwl.service.execution.application.service.dispatch;
 
 import com.dwl.common.enums.ErrorCode;
 import com.dwl.common.enums.execution.ExecutionTaskStatus;
-import com.dwl.common.enums.execution.warning.ExecutionWarningType;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.execution.aggregate.TaskExecution;
 import com.dwl.model.domain.execution.aggregate.TestTask;
 import com.dwl.model.domain.execution.port.context.CaseExecutionContext;
 import com.dwl.model.domain.execution.port.context.EnvironmentContext;
 import com.dwl.model.domain.execution.port.context.ExecutableCase;
-import com.dwl.model.domain.execution.port.environment.ExecutionEnvironmentPort;
-import com.dwl.model.domain.execution.port.result.ExecutionVariable;
-import com.dwl.model.domain.execution.port.task.TaskExecutionCommand;
 import com.dwl.model.domain.execution.port.task.TaskExecutionDispatchPort;
-import com.dwl.model.domain.execution.port.testcase.ExecutableCasePort;
 import com.dwl.model.domain.execution.repository.TaskExecutionRepository;
 import com.dwl.model.domain.execution.repository.TestTaskRepository;
-import com.dwl.model.domain.test_management.port.login.TestLoginConfigPort;
 import com.dwl.service.execution.application.service.node.ExecNodeSelector;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -44,13 +38,16 @@ import static com.dwl.common.constant.execution.ExecutionConstant.*;
 @RequiredArgsConstructor
 public class TaskExecutionDispatcher {
 
+    /** 协作依赖：{@link TestTaskRepository} */
     private final TestTaskRepository testTaskRepository;
+    /** 协作依赖：{@link TaskExecutionRepository} */
     private final TaskExecutionRepository taskExecutionRepository;
-    private final ExecutableCasePort executableCasePort;
-    private final ExecutionEnvironmentPort executionEnvironmentPort;
+    /** 协作依赖：{@link TaskExecutionDispatchPort} */
     private final TaskExecutionDispatchPort taskExecutionDispatchPort;
+    /** 协作依赖：{@link ExecutionDispatchPlanner} */
     private final ExecutionDispatchPlanner executionDispatchPlanner;
-    private final TestLoginConfigPort testLoginConfigPort;
+    /** 协作依赖：{@link TaskExecutionCommandAssembler} */
+    private final TaskExecutionCommandAssembler taskExecutionCommandAssembler;
 
     /**
      * 按任务 ID 派发未派发的执行记录
@@ -167,7 +164,7 @@ public class TaskExecutionDispatcher {
                 continue;
             }
             dispatched++;
-            taskExecutionDispatchPort.dispatch(buildCommand(testTask, execution,
+            taskExecutionDispatchPort.dispatch(taskExecutionCommandAssembler.build(testTask, execution,
                     item.executableCase(), item.caseContext(), item.environment()));
         }
         log.info("任务执行记录已派发：taskId={}，count={}", testTask.getId(), dispatched);
@@ -223,15 +220,9 @@ public class TaskExecutionDispatcher {
             log.warn("跳过重试派发，执行记录不处于待执行状态：executionId={}", executionId);
             return false;
         }
-        List<Long> caseIds = List.of(execution.getCaseId());
-        ExecutableCase executableCase = executableCasePort.findByIds(caseIds).stream()
-                .findFirst().orElse(null);
-        if (Objects.isNull(executableCase)) {
-            throw new BusinessException(ErrorCode.TASK_CASE_INVALID,
-                    TASK_CASE_MISSING_MESSAGE_PREFIX + execution.getCaseId());
-        }
-        CaseExecutionContext caseContext = executionEnvironmentPort.findCaseContexts(caseIds)
-                .get(execution.getCaseId());
+        ExecutableCase executableCase = taskExecutionCommandAssembler.requireExecutableCase(execution.getCaseId());
+        CaseExecutionContext caseContext =
+                taskExecutionCommandAssembler.findCaseContext(execution.getCaseId());
         EnvironmentContext environment = executionDispatchPlanner.requireEnvironment(
                 testTask, execution.getCaseId(), caseContext);
 
@@ -244,63 +235,10 @@ public class TaskExecutionDispatcher {
         execution.setNodeId(candidate.nodeId());
         execution.scheduleRetry();
         taskExecutionRepository.save(execution);
-        taskExecutionDispatchPort.dispatchDelayed(buildCommand(testTask, execution,
+        taskExecutionDispatchPort.dispatchDelayed(taskExecutionCommandAssembler.build(testTask, execution,
                 executableCase, caseContext, environment), delayMs);
         log.info("任务执行重试已调度：taskId={}，executionId={}，retryIndex={}，nodeId={}，delayMs={}",
                 taskId, executionId, execution.getRetryIndex(), candidate.nodeId(), delayMs);
         return true;
-    }
-
-    /**
-     * 组装执行指令
-     *
-     * @param testTask       测试任务
-     * @param execution      执行记录
-     * @param executableCase 可执行用例
-     * @param caseContext    用例上下文，可为 null
-     * @param environment    环境上下文
-     * @return 执行指令
-     */
-    private TaskExecutionCommand buildCommand(TestTask testTask, TaskExecution execution,
-                                              ExecutableCase executableCase,
-                                              CaseExecutionContext caseContext,
-                                              EnvironmentContext environment) {
-        List<String> warnings = new ArrayList<>(
-                Objects.isNull(caseContext) ? List.of() : caseContext.warnings());
-        if (Objects.isNull(testTask.getEnvId())) {
-            warnings.add(ExecutionWarningType.CASE_ENV_FALLBACK.getCode());
-        }
-        return new TaskExecutionCommand(
-                testTask.getId(), execution.getId(), executableCase.caseId(),
-                executableCase.caseNo(), executableCase.caseName(), environment.envId(),
-                testTask.getBrowserType(), execution.getRetryIndex(), executableCase.steps(),
-                CURRENT_SCHEMA_VERSION,
-                environment.envCode(), environment.envName(), environment.baseUrl(),
-                toVariables(environment), Objects.isNull(caseContext) ? null : caseContext.preCondition(),
-                Objects.isNull(caseContext) ? null : caseContext.dataSetId(),
-                Objects.isNull(caseContext) ? null : caseContext.dataSetName(),
-                Objects.isNull(caseContext) ? Map.of() : caseContext.caseData(),
-                List.copyOf(warnings),
-                // 仅登录步骤下发账号配置；字典实时读取，调整后下一次派发即生效
-                executableCase.hasLoginStep() ? testLoginConfigPort.load().orElse(null) : null);
-    }
-
-    /**
-     * 环境变量转执行变量
-     *
-     * @param environment 环境上下文
-     * @return 按变量键排序的执行变量
-     */
-    private List<ExecutionVariable> toVariables(EnvironmentContext environment) {
-        if (Objects.isNull(environment.variables()) || environment.variables().isEmpty()) {
-            return List.of();
-        }
-        Set<String> secretKeys = Objects.isNull(environment.secretKeys())
-                ? Set.of() : Set.copyOf(environment.secretKeys());
-        return environment.variables().entrySet().stream()
-                .sorted(Map.Entry.comparingByKey(Comparator.nullsLast(String::compareTo)))
-                .map(entry -> new ExecutionVariable(entry.getKey(), entry.getValue(),
-                        secretKeys.contains(entry.getKey())))
-                .toList();
     }
 }

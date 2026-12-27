@@ -49,8 +49,11 @@ import static com.dwl.common.constant.common.ActionConstant.*;
         """)
 public class ApiActionController {
 
+    /** 协作依赖：{@link ApiActionDispatcher} */
     private final ApiActionDispatcher actionDispatcher;
+    /** 协作依赖：{@link ObjectMapper} */
     private final ObjectMapper objectMapper;
+    /** 协作依赖：{@link OpenActionLimitProperties} */
     private final OpenActionLimitProperties openActionLimitProperties;
 
     /**

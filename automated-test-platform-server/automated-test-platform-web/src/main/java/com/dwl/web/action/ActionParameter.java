@@ -1,5 +1,6 @@
 package com.dwl.web.action;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.springframework.beans.BeanUtils;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -96,12 +97,19 @@ public record ActionParameter(Parameter parameter, Source source, String name,
     /**
      * 参数来源
      */
+    @Schema(description = "动作参数来源")
     public enum Source {
+        /** 请求体 */
         BODY,
+        /** 路径参数 */
         PATH,
+        /** 查询参数 */
         QUERY,
+        /** 请求头 */
         HEADER,
+        /** 上传文件 */
         FILE,
+        /** 安全上下文 */
         SECURITY_CONTEXT
     }
 }

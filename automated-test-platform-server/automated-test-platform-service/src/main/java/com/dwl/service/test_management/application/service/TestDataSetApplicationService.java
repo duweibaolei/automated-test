@@ -34,9 +34,13 @@ import java.util.List;
         """)
 public class TestDataSetApplicationService implements ApplicationService {
 
+    /** 协作依赖：{@link CreateTestDataSetCommandHandler} */
     private final CreateTestDataSetCommandHandler createTestDataSetCommandHandler;
+    /** 协作依赖：{@link UpdateTestDataSetCommandHandler} */
     private final UpdateTestDataSetCommandHandler updateTestDataSetCommandHandler;
+    /** 协作依赖：{@link DeleteTestDataSetCommandHandler} */
     private final DeleteTestDataSetCommandHandler deleteTestDataSetCommandHandler;
+    /** 协作依赖：{@link TestDataSetListQueryHandler} */
     private final TestDataSetListQueryHandler testDataSetListQueryHandler;
 
     /**

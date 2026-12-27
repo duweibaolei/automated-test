@@ -18,6 +18,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.*;
+import com.dwl.service.quality.application.handler.report.generation.ReportGenerationTransaction;
+import com.dwl.service.quality.application.handler.report.stats.DrilldownSnapshotProjection;
+import com.dwl.service.quality.application.handler.report.stats.RefreshDailyQualityStatsCommandHandler;
 
 /**
  * 单次报告生成事务测试

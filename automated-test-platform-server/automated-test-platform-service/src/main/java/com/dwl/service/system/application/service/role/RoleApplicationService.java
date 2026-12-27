@@ -5,7 +5,11 @@ import com.dwl.model.domain.system.aggregate.Role;
 import com.dwl.service.system.application.command.role.CreateRoleCommand;
 import com.dwl.service.system.application.command.role.DeleteRoleCommand;
 import com.dwl.service.system.application.command.role.UpdateRoleCommand;
-import com.dwl.service.system.application.handler.role.*;
+import com.dwl.service.system.application.handler.role.command.CreateRoleCommandHandler;
+import com.dwl.service.system.application.handler.role.command.DeleteRoleCommandHandler;
+import com.dwl.service.system.application.handler.role.query.RoleDetailQueryHandler;
+import com.dwl.service.system.application.handler.role.query.RoleListQueryHandler;
+import com.dwl.service.system.application.handler.role.command.UpdateRoleCommandHandler;
 import com.dwl.service.system.application.query.role.RoleDetailQuery;
 import com.dwl.service.system.application.vo.role.RoleVO;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -40,13 +44,16 @@ public class RoleApplicationService implements ApplicationService {
      *  命令处理器（写操作）
      * ============================================================ */
     private final CreateRoleCommandHandler createRoleCommandHandler;
+    /** 协作依赖：{@link UpdateRoleCommandHandler} */
     private final UpdateRoleCommandHandler updateRoleCommandHandler;
+    /** 协作依赖：{@link DeleteRoleCommandHandler} */
     private final DeleteRoleCommandHandler deleteRoleCommandHandler;
 
     /* ============================================================
      *  查询处理器（读操作）
      * ============================================================ */
     private final RoleListQueryHandler roleListQueryHandler;
+    /** 协作依赖：{@link RoleDetailQueryHandler} */
     private final RoleDetailQueryHandler roleDetailQueryHandler;
 
     /* ================================================================

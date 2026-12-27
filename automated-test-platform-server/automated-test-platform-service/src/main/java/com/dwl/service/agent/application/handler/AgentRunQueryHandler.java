@@ -38,6 +38,7 @@ public class AgentRunQueryHandler {
      */
     private static final Pattern RUN_ID_PATTERN = Pattern.compile(RUN_ID_REGEX);
 
+    /** 协作依赖：{@link AiServiceClient} */
     private final AiServiceClient aiServiceClient;
 
     /**

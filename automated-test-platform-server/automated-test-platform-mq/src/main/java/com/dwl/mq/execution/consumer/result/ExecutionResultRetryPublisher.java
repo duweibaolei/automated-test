@@ -27,7 +27,9 @@ import static com.dwl.common.constant.mq.MqConstant.*;
 @RequiredArgsConstructor
 public class ExecutionResultRetryPublisher {
 
+    /** 协作依赖：{@link RabbitTemplate} */
     private final RabbitTemplate rabbitTemplate;
+    /** 协作依赖：{@link ExecutionResultRetryProperties} */
     private final ExecutionResultRetryProperties properties;
 
     /**

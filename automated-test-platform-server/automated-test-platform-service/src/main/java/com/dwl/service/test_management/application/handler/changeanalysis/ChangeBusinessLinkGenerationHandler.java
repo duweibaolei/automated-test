@@ -34,9 +34,13 @@ import static com.dwl.common.constant.testmanagement.TestManagementConstant.AUTO
 @RequiredArgsConstructor
 public class ChangeBusinessLinkGenerationHandler implements ChangeBusinessLinkGenerationPort {
 
+    /** 协作依赖：{@link BusinessLinkRepository} */
     private final BusinessLinkRepository businessLinkRepository;
+    /** 协作依赖：{@link AffectedScopeQueryPort} */
     private final AffectedScopeQueryPort affectedScopeQueryPort;
+    /** 协作依赖：{@link AffectedCaseSelectionPort} */
     private final AffectedCaseSelectionPort affectedCaseSelectionPort;
+    /** 协作依赖：{@link TestCaseRepository} */
     private final TestCaseRepository testCaseRepository;
 
     /**

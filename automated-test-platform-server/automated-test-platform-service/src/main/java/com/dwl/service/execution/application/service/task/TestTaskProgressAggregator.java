@@ -37,8 +37,11 @@ import java.util.Objects;
         """)
 public class TestTaskProgressAggregator {
 
+    /** 协作依赖：{@link TaskExecutionRepository} */
     private final TaskExecutionRepository taskExecutionRepository;
+    /** 协作依赖：{@link TestTaskRepository} */
     private final TestTaskRepository testTaskRepository;
+    /** 协作依赖：{@link DomainEventPublisher} */
     private final DomainEventPublisher domainEventPublisher;
 
     /**
@@ -93,19 +96,62 @@ public class TestTaskProgressAggregator {
                     taskId, testTask.getStatus());
             return 0;
         }
-
         // 只统计当前执行次数，重跑前的历史执行记录不参与进度与结果判定
-        List<TaskExecution> executions = ExecutionAttemptSupport.latestPerCase(
-                taskExecutionRepository.findByTaskIdAndAttemptNo(taskId,
-                        ExecutionAttemptSupport.attemptOf(testTask)),
-                execution -> Objects.isNull(execution.getCaseId())
-                        ? execution.getId() : execution.getCaseId(),
-                execution -> ExecutionAttemptSupport.retryIndexOf(execution.getRetryIndex()));
+        List<TaskExecution> executions = loadLatestExecutions(taskId, testTask);
         int total = executions.size();
         if (total == 0) {
             return 0;
         }
         testTask.syncCaseTotal(total);
+        ExecutionStatusCounts counts = countStatuses(executions);
+        int terminalCount = counts.pass() + counts.fail() + counts.skip();
+        if (terminalCount < total) {
+            int progress = terminalCount * 100 / total;
+            int currentProgress = Objects.isNull(testTask.getProgress()) ? 0 : testTask.getProgress();
+            if (progress > currentProgress) {
+                testTask.updateProgress(progress);
+            }
+            testTaskRepository.save(testTask);
+            int concurrency = Objects.isNull(testTask.getConcurrency()) ? 1 : testTask.getConcurrency();
+            return Math.max(0, concurrency - counts.running());
+        }
+
+        if (counts.fail() > 0) {
+            testTask.fail(counts.pass(), counts.fail(), counts.skip(), resolveFailureReason(executions));
+        } else {
+            testTask.complete(counts.pass(), counts.fail(), counts.skip());
+        }
+        testTaskRepository.save(testTask);
+        domainEventPublisher.publish(new TaskCompletedEvent(testTask));
+        log.info("测试任务已结束：id={}，taskNo={}，status={}，pass={}，fail={}，skip={}",
+                testTask.getId(), testTask.getTaskNo(), testTask.getStatus(),
+                counts.pass(), counts.fail(), counts.skip());
+        return 0;
+    }
+
+    /**
+     * 加载当前执行次数下每个用例的最新执行记录
+     *
+     * @param taskId   任务 ID
+     * @param testTask 任务聚合根
+     * @return 每个用例的最新执行记录
+     */
+    private List<TaskExecution> loadLatestExecutions(Long taskId, TestTask testTask) {
+        return ExecutionAttemptSupport.latestPerCase(
+                taskExecutionRepository.findByTaskIdAndAttemptNo(taskId,
+                        ExecutionAttemptSupport.attemptOf(testTask)),
+                execution -> Objects.isNull(execution.getCaseId())
+                        ? execution.getId() : execution.getCaseId(),
+                execution -> ExecutionAttemptSupport.retryIndexOf(execution.getRetryIndex()));
+    }
+
+    /**
+     * 统计各状态的执行记录数量
+     *
+     * @param executions 执行记录列表
+     * @return 状态计数
+     */
+    private ExecutionStatusCounts countStatuses(List<TaskExecution> executions) {
         int passCount = 0;
         int failCount = 0;
         int skipCount = 0;
@@ -123,30 +169,18 @@ public class TestTaskProgressAggregator {
                 runningCount++;
             }
         }
+        return new ExecutionStatusCounts(passCount, failCount, skipCount, runningCount);
+    }
 
-        int terminalCount = passCount + failCount + skipCount;
-        if (terminalCount < total) {
-            int progress = terminalCount * 100 / total;
-            int currentProgress = Objects.isNull(testTask.getProgress()) ? 0 : testTask.getProgress();
-            if (progress > currentProgress) {
-                testTask.updateProgress(progress);
-            }
-            testTaskRepository.save(testTask);
-            int concurrency = Objects.isNull(testTask.getConcurrency()) ? 1 : testTask.getConcurrency();
-            return Math.max(0, concurrency - runningCount);
-        }
-
-        if (failCount > 0) {
-            testTask.fail(passCount, failCount, skipCount, resolveFailureReason(executions));
-        } else {
-            testTask.complete(passCount, failCount, skipCount);
-        }
-        testTaskRepository.save(testTask);
-        domainEventPublisher.publish(new TaskCompletedEvent(testTask));
-        log.info("测试任务已结束：id={}，taskNo={}，status={}，pass={}，fail={}，skip={}",
-                testTask.getId(), testTask.getTaskNo(), testTask.getStatus(),
-                passCount, failCount, skipCount);
-        return 0;
+    /**
+     * 执行状态计数
+     *
+     * @param pass    通过数
+     * @param fail    失败数
+     * @param skip    跳过数
+     * @param running 运行中数
+     */
+    private record ExecutionStatusCounts(int pass, int fail, int skip, int running) {
     }
 
     /**

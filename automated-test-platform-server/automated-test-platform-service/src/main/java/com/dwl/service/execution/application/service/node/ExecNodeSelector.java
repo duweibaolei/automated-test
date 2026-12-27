@@ -31,7 +31,9 @@ import java.util.*;
         """)
 public class ExecNodeSelector {
 
+    /** 协作依赖：{@link ExecNodeRepository} */
     private final ExecNodeRepository execNodeRepository;
+    /** 协作依赖：{@link ExecNodeRuntimeCache} */
     private final ExecNodeRuntimeCache execNodeRuntimeCache;
 
     /**

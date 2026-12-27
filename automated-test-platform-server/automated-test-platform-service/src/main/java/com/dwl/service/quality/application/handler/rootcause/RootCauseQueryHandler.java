@@ -31,8 +31,11 @@ import static com.dwl.common.constant.common.DaoConstant.LIMIT_ONE;
 @RequiredArgsConstructor
 public class RootCauseQueryHandler {
 
+    /** 协作依赖：{@link TestReportMapper} */
     private final TestReportMapper testReportMapper;
+    /** 协作依赖：{@link ReportExecutionRelationMapper} */
     private final ReportExecutionRelationMapper reportExecutionRelationMapper;
+    /** 协作依赖：{@link AiRootCauseMapper} */
     private final AiRootCauseMapper aiRootCauseMapper;
 
     /**

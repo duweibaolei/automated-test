@@ -23,8 +23,11 @@ import java.util.*;
 @RequiredArgsConstructor
 public class TestCaseBindingStore {
 
+    /** 协作依赖：{@link CaseTagRelationMapper} */
     private final CaseTagRelationMapper caseTagRelationMapper;
+    /** 协作依赖：{@link CaseLinkRelationMapper} */
     private final CaseLinkRelationMapper caseLinkRelationMapper;
+    /** 协作依赖：{@link CaseDataSetRelationMapper} */
     private final CaseDataSetRelationMapper caseDataSetRelationMapper;
 
     /**

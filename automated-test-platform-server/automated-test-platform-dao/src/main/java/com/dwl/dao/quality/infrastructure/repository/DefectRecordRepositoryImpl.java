@@ -26,6 +26,7 @@ import static com.dwl.common.constant.quality.QualityConstant.DEFECT_NO_PREFIX;
 @RequiredArgsConstructor
 public class DefectRecordRepositoryImpl implements DefectRecordRepository {
 
+    /** 协作依赖：{@link DefectRecordMapper} */
     private final DefectRecordMapper defectRecordMapper;
 
     /**

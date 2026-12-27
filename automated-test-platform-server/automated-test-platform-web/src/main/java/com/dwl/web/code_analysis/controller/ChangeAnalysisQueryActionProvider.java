@@ -5,7 +5,12 @@ import com.dwl.common.result.PageResult;
 import com.dwl.common.result.R;
 import com.dwl.service.code_analysis.application.query.*;
 import com.dwl.service.code_analysis.application.service.ChangeAnalysisQueryService;
-import com.dwl.service.code_analysis.application.vo.*;
+import com.dwl.service.code_analysis.application.vo.scope.AffectedCaseVO;
+import com.dwl.service.code_analysis.application.vo.analysis.ChangeAnalysisDetailVO;
+import com.dwl.service.code_analysis.application.vo.analysis.ChangeAnalysisDiffVO;
+import com.dwl.service.code_analysis.application.vo.analysis.ChangeAnalysisStatisticsVO;
+import com.dwl.service.code_analysis.application.vo.analysis.ChangeAnalysisVO;
+import com.dwl.service.code_analysis.application.vo.scope.RiskAssessmentVO;
 import com.dwl.web.action.ApiAction;
 import com.dwl.web.action.ApiActionProvider;
 import com.dwl.web.action.ApiDomain;
@@ -40,6 +45,7 @@ import static com.dwl.common.constant.common.PageConstant.DEFAULT_PAGE_SIZE_VALU
         """)
 public class ChangeAnalysisQueryActionProvider implements ApiActionProvider {
 
+    /** 协作依赖：{@link ChangeAnalysisQueryService} */
     private final ChangeAnalysisQueryService changeAnalysisQueryService;
 
     /**

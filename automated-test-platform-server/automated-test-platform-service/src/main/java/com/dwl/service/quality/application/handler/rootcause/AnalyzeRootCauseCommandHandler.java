@@ -43,10 +43,15 @@ import static com.dwl.common.constant.quality.QualityConstant.ROOT_CAUSE_SUGGEST
 @RequiredArgsConstructor
 public class AnalyzeRootCauseCommandHandler {
 
+    /** 协作依赖：{@link TestReportMapper} */
     private final TestReportMapper testReportMapper;
+    /** 协作依赖：{@link ReportExecutionRelationMapper} */
     private final ReportExecutionRelationMapper reportExecutionRelationMapper;
+    /** 协作依赖：{@link ReportSourcePort} */
     private final ReportSourcePort reportSourcePort;
+    /** 协作依赖：{@link RootCauseAnalysisPort} */
     private final RootCauseAnalysisPort rootCauseAnalysisPort;
+    /** 协作依赖：{@link AiRootCauseMapper} */
     private final AiRootCauseMapper aiRootCauseMapper;
 
     /**

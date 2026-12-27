@@ -21,6 +21,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+import com.dwl.service.system.application.handler.gitrepository.command.CreateGitRepositoryCommandHandler;
+import com.dwl.service.system.application.handler.gitrepository.command.UpdateGitRepositoryCommandHandler;
 
 /**
  * Git 仓库认证方式测试

@@ -1,8 +1,8 @@
 package com.dwl.service.quality.application.service.report;
 
 import com.dwl.common.ddd.ApplicationService;
-import com.dwl.service.quality.application.handler.report.ChangeQualityQueryHandler;
-import com.dwl.service.quality.application.handler.report.LinkAnalysisQueryHandler;
+import com.dwl.service.quality.application.handler.report.query.quality.ChangeQualityQueryHandler;
+import com.dwl.service.quality.application.handler.report.query.quality.LinkAnalysisQueryHandler;
 import com.dwl.service.quality.application.vo.ChangeQualityResultVO;
 import com.dwl.service.quality.application.vo.LinkAnalysisResultVO;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -27,7 +27,9 @@ import org.springframework.stereotype.Service;
         """)
 public class ReportAnalysisQueryService implements ApplicationService {
 
+    /** 协作依赖：{@link LinkAnalysisQueryHandler} */
     private final LinkAnalysisQueryHandler linkAnalysisQueryHandler;
+    /** 协作依赖：{@link ChangeQualityQueryHandler} */
     private final ChangeQualityQueryHandler changeQualityQueryHandler;
 
     /**

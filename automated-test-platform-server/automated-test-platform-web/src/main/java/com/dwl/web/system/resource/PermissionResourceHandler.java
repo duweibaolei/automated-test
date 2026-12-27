@@ -25,7 +25,9 @@ import static com.dwl.common.constant.system.PermissionConstant.SYSTEM_PERMISSIO
 @RequiredArgsConstructor
 public class PermissionResourceHandler implements SystemResourceHandler {
 
+    /** 协作依赖：{@link PermissionApplicationService} */
     private final PermissionApplicationService permissionApplicationService;
+    /** 协作依赖：{@link SystemActionBinder} */
     private final SystemActionBinder binder;
 
     /**

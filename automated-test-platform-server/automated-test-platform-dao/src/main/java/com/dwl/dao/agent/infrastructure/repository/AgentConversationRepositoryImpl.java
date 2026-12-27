@@ -23,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class AgentConversationRepositoryImpl implements AgentConversationRepository {
 
+    /** 协作依赖：{@link AgentConversationMapper} */
     private final AgentConversationMapper agentConversationMapper;
 
     /**

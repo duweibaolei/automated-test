@@ -26,6 +26,7 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class AffectedScopeQueryAcl implements AffectedScopeQueryPort {
 
+    /** 协作依赖：{@link AffectedScopeMapper} */
     private final AffectedScopeMapper affectedScopeMapper;
 
     /**

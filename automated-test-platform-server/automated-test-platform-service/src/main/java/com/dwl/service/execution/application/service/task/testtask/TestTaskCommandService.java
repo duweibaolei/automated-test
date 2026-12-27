@@ -5,10 +5,10 @@ import com.dwl.service.execution.application.command.lifecycle.ToggleTestTaskEna
 import com.dwl.service.execution.application.command.task.CreateTestTaskCommand;
 import com.dwl.service.execution.application.command.task.DeleteTestTaskCommand;
 import com.dwl.service.execution.application.command.task.UpdateTestTaskCommand;
-import com.dwl.service.execution.application.handler.task.CreateTestTaskCommandHandler;
-import com.dwl.service.execution.application.handler.task.DeleteTestTaskCommandHandler;
-import com.dwl.service.execution.application.handler.task.ToggleTestTaskEnabledCommandHandler;
-import com.dwl.service.execution.application.handler.task.UpdateTestTaskCommandHandler;
+import com.dwl.service.execution.application.handler.task.command.task.CreateTestTaskCommandHandler;
+import com.dwl.service.execution.application.handler.task.command.task.DeleteTestTaskCommandHandler;
+import com.dwl.service.execution.application.handler.task.command.toggle.ToggleTestTaskEnabledCommandHandler;
+import com.dwl.service.execution.application.handler.task.command.task.UpdateTestTaskCommandHandler;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -36,9 +36,13 @@ import java.util.Objects;
         """)
 public class TestTaskCommandService implements ApplicationService {
 
+    /** 协作依赖：{@link CreateTestTaskCommandHandler} */
     private final CreateTestTaskCommandHandler createTestTaskCommandHandler;
+    /** 协作依赖：{@link UpdateTestTaskCommandHandler} */
     private final UpdateTestTaskCommandHandler updateTestTaskCommandHandler;
+    /** 协作依赖：{@link DeleteTestTaskCommandHandler} */
     private final DeleteTestTaskCommandHandler deleteTestTaskCommandHandler;
+    /** 协作依赖：{@link ToggleTestTaskEnabledCommandHandler} */
     private final ToggleTestTaskEnabledCommandHandler toggleTestTaskEnabledCommandHandler;
 
     /**

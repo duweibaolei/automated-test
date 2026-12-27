@@ -21,6 +21,7 @@ import org.springframework.stereotype.Component;
 public class UserDeletedTokenEvictionHandler
         implements DomainEventDispatcher.DomainEventHandler<UserDeletedEvent> {
 
+    /** 协作依赖：{@link LoginTokenCache} */
     private final LoginTokenCache loginTokenCache;
 
     /**

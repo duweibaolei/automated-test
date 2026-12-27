@@ -43,8 +43,11 @@ public class ApiActionDispatcher {
      * 简单参数类型转换服务
      */
     private static final ConversionService CONVERSION_SERVICE = DefaultConversionService.getSharedInstance();
+    /** 协作依赖：{@link ApiActionRegistry} */
     private final ApiActionRegistry actionRegistry;
+    /** 协作依赖：{@link ObjectMapper} */
     private final ObjectMapper objectMapper;
+    /** 协作依赖：{@link Validator} */
     private final Validator validator;
 
     /**

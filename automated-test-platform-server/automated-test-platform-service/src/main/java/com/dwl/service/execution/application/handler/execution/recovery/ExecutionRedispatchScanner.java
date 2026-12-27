@@ -24,8 +24,11 @@ import java.util.List;
 @Component
 public class ExecutionRedispatchScanner {
 
+    /** 协作依赖：{@link TaskExecutionRepository} */
     private final TaskExecutionRepository taskExecutionRepository;
+    /** 协作依赖：{@link TestTaskProgressAggregator} */
     private final TestTaskProgressAggregator testTaskProgressAggregator;
+    /** 协作依赖：{@link TaskExecutionDispatcher} */
     private final TaskExecutionDispatcher taskExecutionDispatcher;
 
     /**

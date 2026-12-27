@@ -52,9 +52,13 @@ import java.util.Set;
         """)
 public class TestCaseStepActionProvider implements ApiActionProvider {
 
+    /** 协作依赖：{@link TestCaseStepService} */
     private final TestCaseStepService testCaseStepService;
+    /** 协作依赖：{@link TestCaseVersionService} */
     private final TestCaseVersionService testCaseVersionService;
+    /** 协作依赖：{@link ObjectMapper} */
     private final ObjectMapper objectMapper;
+    /** 协作依赖：{@link Validator} */
     private final Validator validator;
 
     /**

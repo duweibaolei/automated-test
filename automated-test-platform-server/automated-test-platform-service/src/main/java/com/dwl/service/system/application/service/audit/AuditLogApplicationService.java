@@ -31,7 +31,9 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class AuditLogApplicationService implements ApplicationService {
 
+    /** 协作依赖：{@link RecordAuditLogCommandHandler} */
     private final RecordAuditLogCommandHandler recordAuditLogCommandHandler;
+    /** 协作依赖：{@link AuditLogPageQueryHandler} */
     private final AuditLogPageQueryHandler auditLogPageQueryHandler;
 
     /**

@@ -34,9 +34,13 @@ import static com.dwl.common.constant.testmanagement.TestManagementConstant.GENE
 @RequiredArgsConstructor
 public class GeneratedTestCaseWriter {
 
+    /** 协作依赖：{@link TestCaseRepository} */
     private final TestCaseRepository testCaseRepository;
+    /** 协作依赖：{@link IndependentTransactionExecutor} */
     private final IndependentTransactionExecutor independentTransactionExecutor;
+    /** 协作依赖：{@link TestLoginConfigPort} */
     private final TestLoginConfigPort testLoginConfigPort;
+    /** 协作依赖：{@link GeneratedCaseElementBinder} */
     private final GeneratedCaseElementBinder generatedCaseElementBinder;
 
     /**

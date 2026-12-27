@@ -1,8 +1,6 @@
 package com.dwl.service.code_analysis.infrastructure.engine;
 
-import com.dwl.common.enums.code_analysis.RiskLevel;
 import com.dwl.common.enums.code_analysis.engine.EngineRpcMethod;
-import com.dwl.common.util.BeanCopyUtils;
 import com.dwl.grpc.client.EngineGrpcClient;
 import com.dwl.grpc.client.engine.*;
 import com.dwl.grpc.client.exception.EngineCallFailedException;
@@ -19,7 +17,6 @@ import com.dwl.service.code_analysis.infrastructure.engine.scope.EngineScopeMapp
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -132,88 +129,56 @@ public class GrpcEngineAnalysisAdapter implements EngineAnalysisPort {
             return degradeToHeuristic(request, exception, ENGINE_CALL_FAILED_REASON,
                     ENGINE_DEGRADED_SUMMARY_SUFFIX);
         }
+        return analyzeWithDiff(request, repoId, repoUrl, credentialType, credentialKey, diffResult);
+    }
 
+    /**
+     * 基于差异结果继续执行影响分析，失败时按配置降级并附带补丁信息
+     *
+     * @param request        分析请求
+     * @param repoId         仓库 ID
+     * @param repoUrl        仓库地址
+     * @param credentialType 凭证类型
+     * @param credentialKey  凭证密钥
+     * @param diffResult     引擎差异结果
+     * @return 分析结果
+     */
+    private EngineAnalysisResult analyzeWithDiff(EngineAnalysisRequest request, long repoId, String repoUrl,
+                                                 String credentialType, String credentialKey,
+                                                 EngineDiffResult diffResult) {
         List<EngineFileDiff> fileDiffs = diffResult.files();
-        List<String> changedFilePaths = fileDiffs.stream()
-                .map(EngineFileDiff::filePath)
-                .filter(path -> !path.isBlank())
-                .toList();
-        EngineAnalysisRequest mergedRequest = mergeScale(request, fileDiffs);
-
+        List<String> changedFilePaths = EngineAnalysisResultSupport.changedFilePaths(fileDiffs);
+        EngineAnalysisRequest mergedRequest = EngineAnalysisResultSupport.mergeScale(request, fileDiffs);
         // 补丁先于影响分析组装，影响分析失败时仍随降级结果返回
-        String diffPatch = buildDiffPatch(fileDiffs);
+        String diffPatch = EngineAnalysisResultSupport.buildDiffPatch(fileDiffs);
         boolean diffPatchTruncated = diffResult.patchTruncated();
         log.info("引擎差异计算完成：repoId={}，branch={}，diffCode={}，diffs={}，patchBytes={}",
                 request.getRepoId(), request.getBranch(), diffResult.code(), fileDiffs.size(),
                 diffPatch.length());
-
         // 空差异（如根提交空基线）跳过影响分析，避免向引擎传入空变更文件列表触发业务错误
         if (fileDiffs.isEmpty()) {
             log.info("引擎差异为空，跳过影响分析：repoId={}，branch={}，endCommit={}",
                     request.getRepoId(), request.getBranch(), request.getEndCommitHash());
-            return withDiffPatch(buildAnalysisResult(mergedRequest, changedFilePaths, List.of()),
+            return EngineAnalysisResultSupport.withDiffPatch(
+                    EngineAnalysisResultSupport.buildAnalysisResult(mergedRequest, changedFilePaths, List.of()),
                     diffPatch, diffPatchTruncated);
         }
-
         // 2. 影响分析失败时基于已合并 diff 规模的启发式结果降级，不回到原始请求
         try {
             EngineAnalysisResult result = analyzeImpactWithEngine(repoId, repoUrl, credentialType,
                     credentialKey, mergedRequest, fileDiffs);
-            return withDiffPatch(result, diffPatch, diffPatchTruncated);
+            return EngineAnalysisResultSupport.withDiffPatch(result, diffPatch, diffPatchTruncated);
         } catch (EngineNotImplementedException exception) {
-            return withDiffPatch(
+            return EngineAnalysisResultSupport.withDiffPatch(
                     degradeToHeuristic(mergedRequest, exception, ENGINE_UNIMPLEMENTED_REASON,
                             ENGINE_UNIMPLEMENTED_SUMMARY_SUFFIX, changedFilePaths),
                     diffPatch, diffPatchTruncated);
         } catch (EngineCallFailedException | EngineUnavailableException exception) {
-            return withDiffPatch(
+            return EngineAnalysisResultSupport.withDiffPatch(
                     degradeToHeuristic(mergedRequest, exception, ENGINE_CALL_FAILED_REASON,
                             ENGINE_DEGRADED_SUMMARY_SUFFIX, changedFilePaths),
                     diffPatch, diffPatchTruncated);
         }
-    }
-
-    /**
-     * 把补丁文本与截断标记写入分析结果
-     *
-     * @param result             分析结果
-     * @param diffPatch          补丁文本
-     * @param diffPatchTruncated 是否截断
-     * @return 分析结果
-     */
-    private EngineAnalysisResult withDiffPatch(EngineAnalysisResult result, String diffPatch,
-                                               boolean diffPatchTruncated) {
-        result.setDiffPatch(diffPatch);
-        result.setDiffPatchTruncated(diffPatchTruncated);
-        return result;
-    }
-
-    /**
-     * 按文件拼接补丁文本
-     * <p>
-     * 引擎返回的片段只有 @@ 头与增删行，这里补上 diff/---/+++ 文件头便于阅读与后续脱敏；
-     * 空补丁（二进制或超限整文件丢弃）不参与拼接
-     *
-     * @param fileDiffs 引擎文件差异
-     * @return 合并后的补丁文本，无内容时为空串
-     */
-    private String buildDiffPatch(List<EngineFileDiff> fileDiffs) {
-        StringBuilder builder = new StringBuilder();
-        for (EngineFileDiff fileDiff : fileDiffs) {
-            String patch = fileDiff.patch();
-            String path = fileDiff.filePath();
-            if (Objects.isNull(patch) || patch.isEmpty() || Objects.isNull(path) || path.isBlank()) {
-                continue;
-            }
-            builder.append("diff --git a/").append(path).append(" b/").append(path).append('\n');
-            builder.append("--- a/").append(path).append('\n');
-            builder.append("+++ b/").append(path).append('\n');
-            builder.append(patch);
-            if (patch.charAt(patch.length() - 1) != '\n') {
-                builder.append('\n');
-            }
-        }
-        return builder.toString();
     }
 
     /**
@@ -278,93 +243,21 @@ public class GrpcEngineAnalysisAdapter implements EngineAnalysisPort {
                                                          String credentialType, String credentialKey,
                                                          EngineAnalysisRequest mergedRequest,
                                                          List<EngineFileDiff> fileDiffs) {
-        List<String> changedFilePaths = fileDiffs.stream()
-                .map(EngineFileDiff::filePath)
-                .filter(path -> !path.isBlank())
-                .toList();
+        List<String> changedFilePaths = EngineAnalysisResultSupport.changedFilePaths(fileDiffs);
         EngineImpactResult impactResult = engineGrpcClient.analyzeImpact(new EngineImpactQuery(
                 repoId, repoUrl, nullToEmpty(mergedRequest.getBranch()),
                 nullToEmpty(mergedRequest.getEndCommitHash()), credentialType, credentialKey,
-                toChangedFiles(fileDiffs)));
+                EngineAnalysisResultSupport.toChangedFiles(fileDiffs)));
         List<EngineAnalysisResult.AffectedScopeDraft> engineScopes =
                 EngineScopeMapper.map(impactResult, fileDiffs);
-        EngineAnalysisResult result = buildAnalysisResult(mergedRequest, changedFilePaths,
-                engineScopes.isEmpty()
+        EngineAnalysisResult result = EngineAnalysisResultSupport.buildAnalysisResult(mergedRequest,
+                changedFilePaths, engineScopes.isEmpty()
                         ? ScopeKeywordResolver.resolve(mergedRequest.getCommitMessages())
                         : engineScopes);
-
         log.info("引擎分析完成：repoId={}，branch={}，diffFiles={}，impacts={}",
                 mergedRequest.getRepoId(), mergedRequest.getBranch(),
                 changedFilePaths.size(), engineScopes.size());
         return result;
-    }
-
-    /**
-     * 组装分析结果：风险等级/摘要/测试建议统一由共享策略推导
-     *
-     * @param request          分析请求，已包含合并后的 diff 规模
-     * @param changedFilePaths 变更文件路径
-     * @param affectedScopes   影响范围
-     * @return 分析结果
-     */
-    private EngineAnalysisResult buildAnalysisResult(
-            EngineAnalysisRequest request,
-            List<String> changedFilePaths,
-            List<EngineAnalysisResult.AffectedScopeDraft> affectedScopes) {
-        RiskLevel riskLevel = RiskAssessmentPolicy.assess(request.getChangedFiles(),
-                request.getAdditions(), request.getDeletions());
-        return EngineAnalysisResult.builder()
-                .riskLevel(riskLevel.getCode())
-                .summary(RiskAssessmentPolicy.summary(request.getChangedFiles(),
-                        request.getAdditions(), request.getDeletions()))
-                .testSuggestion(RiskAssessmentPolicy.suggestion(riskLevel))
-                .changedFilePaths(changedFilePaths)
-                .changedFiles(request.getChangedFiles())
-                .additions(request.getAdditions())
-                .deletions(request.getDeletions())
-                .affectedScopes(affectedScopes)
-                .build();
-    }
-
-    /**
-     * 转换变更文件明细为引擎查询入参
-     *
-     * @param fileDiffs 引擎文件差异
-     * @return 变更文件明细
-     */
-    private List<EngineChangedFile> toChangedFiles(List<EngineFileDiff> fileDiffs) {
-        List<EngineChangedFile> changedFiles = new ArrayList<>();
-        for (EngineFileDiff fileDiff : fileDiffs) {
-            if (fileDiff.filePath().isBlank()) {
-                continue;
-            }
-            changedFiles.add(new EngineChangedFile(fileDiff.filePath(),
-                    fileDiff.addedLines(), fileDiff.removedLines()));
-        }
-        return changedFiles;
-    }
-
-    /**
-     * 合并引擎差异统计到分析请求
-     * <p>
-     * 引擎未返回差异时沿用调用方提供的统计
-     *
-     * @param request   原分析请求
-     * @param fileDiffs 引擎文件差异列表
-     * @return 合并后的分析请求
-     */
-    private EngineAnalysisRequest mergeScale(EngineAnalysisRequest request,
-                                             List<EngineFileDiff> fileDiffs) {
-        if (fileDiffs.isEmpty()) {
-            return request;
-        }
-        int additions = fileDiffs.stream().mapToInt(EngineFileDiff::additions).sum();
-        int deletions = fileDiffs.stream().mapToInt(EngineFileDiff::deletions).sum();
-        return BeanCopyUtils.copy(request, EngineAnalysisRequest.class, (source, target) -> {
-            target.setChangedFiles(fileDiffs.size());
-            target.setAdditions(additions);
-            target.setDeletions(deletions);
-        });
     }
 
     /**

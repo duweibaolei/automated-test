@@ -27,6 +27,7 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class ExecNodeRepositoryImpl implements ExecNodeRepository {
 
+    /** 协作依赖：{@link ExecNodeMapper} */
     private final ExecNodeMapper execNodeMapper;
 
     /**

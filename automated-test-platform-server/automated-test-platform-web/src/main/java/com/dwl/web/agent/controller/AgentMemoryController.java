@@ -38,6 +38,7 @@ import static com.dwl.common.constant.common.PageConstant.DEFAULT_PAGE_SIZE_VALU
         """)
 public class AgentMemoryController implements ApiActionProvider {
 
+    /** 协作依赖：{@link AgentMemoryApplicationService} */
     private final AgentMemoryApplicationService agentMemoryApplicationService;
 
     /**

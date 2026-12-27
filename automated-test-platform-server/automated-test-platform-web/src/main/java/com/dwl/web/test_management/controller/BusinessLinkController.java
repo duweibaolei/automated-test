@@ -32,6 +32,7 @@ import org.springframework.web.bind.annotation.RequestParam;
         """)
 public class BusinessLinkController implements ApiActionProvider {
 
+    /** 协作依赖：{@link BusinessLinkApplicationService} */
     private final BusinessLinkApplicationService businessLinkApplicationService;
 
     /**

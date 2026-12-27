@@ -34,6 +34,7 @@ import static com.dwl.common.constant.mq.MqConstant.DEBUG_CONTROL_EXCHANGE;
         """)
 public class RabbitDebugControlPort implements DebugControlPort {
 
+    /** 协作依赖：{@link RabbitTemplate} */
     private final RabbitTemplate rabbitTemplate;
 
     /**

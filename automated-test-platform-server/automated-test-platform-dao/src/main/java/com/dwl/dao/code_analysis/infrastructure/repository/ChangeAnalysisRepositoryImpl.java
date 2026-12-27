@@ -1,9 +1,8 @@
 package com.dwl.dao.code_analysis.infrastructure.repository;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.dwl.common.enums.code_analysis.AiSummaryStatus;
 import com.dwl.common.enums.code_analysis.impact.ImpactKind;
+import com.dwl.dao.code_analysis.infrastructure.repository.support.ChangeAnalysisAiSummaryUpdater;
 import com.dwl.dao.code_analysis.mapper.AffectedScopeMapper;
 import com.dwl.dao.code_analysis.mapper.ChangeAnalysisCommitMapper;
 import com.dwl.dao.code_analysis.mapper.ChangeAnalysisMapper;
@@ -35,9 +34,14 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ChangeAnalysisRepositoryImpl implements ChangeAnalysisRepository {
 
+    /** 协作依赖：{@link ChangeAnalysisMapper} */
     private final ChangeAnalysisMapper changeAnalysisMapper;
+    /** 协作依赖：{@link AffectedScopeMapper} */
     private final AffectedScopeMapper affectedScopeMapper;
+    /** 协作依赖：{@link ChangeAnalysisCommitMapper} */
     private final ChangeAnalysisCommitMapper changeAnalysisCommitMapper;
+    /** 协作依赖：{@link ChangeAnalysisAiSummaryUpdater} */
+    private final ChangeAnalysisAiSummaryUpdater aiSummaryUpdater;
 
     /**
      * 根据 ID 查找变更分析
@@ -233,22 +237,8 @@ public class ChangeAnalysisRepositoryImpl implements ChangeAnalysisRepository {
      * @return 更新行数
      */
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public int claimAiSummaryGeneration(Long analysisId, LocalDateTime staleBefore) {
-        LocalDateTime now = LocalDateTime.now();
-        LambdaUpdateWrapper<ChangeAnalysis> wrapper = new LambdaUpdateWrapper<ChangeAnalysis>()
-                .eq(ChangeAnalysis::getId, analysisId)
-                .and(wrapperCondition -> wrapperCondition
-                        .isNull(ChangeAnalysis::getAiSummaryStatus)
-                        .or()
-                        .eq(ChangeAnalysis::getAiSummaryStatus, AiSummaryStatus.PENDING.getCode())
-                        .or(generating -> generating
-                                .eq(ChangeAnalysis::getAiSummaryStatus, AiSummaryStatus.GENERATING.getCode())
-                                .le(ChangeAnalysis::getUpdatedAt, staleBefore)))
-                .set(ChangeAnalysis::getAiSummaryStatus, AiSummaryStatus.GENERATING.getCode())
-                .set(ChangeAnalysis::getAiSummaryError, null)
-                .set(ChangeAnalysis::getUpdatedAt, now);
-        return changeAnalysisMapper.update(wrapper);
+        return aiSummaryUpdater.claimAiSummaryGeneration(analysisId, staleBefore);
     }
 
     /**
@@ -261,16 +251,8 @@ public class ChangeAnalysisRepositoryImpl implements ChangeAnalysisRepository {
      * @return 更新行数
      */
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public int completeAiSummaryIfPending(Long analysisId, String summary, String testSuggestion, String source) {
-        LambdaUpdateWrapper<ChangeAnalysis> wrapper = inFlightAiSummaryWrapper(analysisId)
-                .set(ChangeAnalysis::getAiSummary, summary)
-                .set(ChangeAnalysis::getAiTestSuggestion, testSuggestion)
-                .set(ChangeAnalysis::getAiSummaryStatus, AiSummaryStatus.GENERATED.getCode())
-                .set(ChangeAnalysis::getAiSummaryError, null)
-                .set(ChangeAnalysis::getAiSummarySource, source)
-                .set(ChangeAnalysis::getUpdatedAt, LocalDateTime.now());
-        return changeAnalysisMapper.update(wrapper);
+        return aiSummaryUpdater.completeAiSummaryIfPending(analysisId, summary, testSuggestion, source);
     }
 
     /**
@@ -281,31 +263,8 @@ public class ChangeAnalysisRepositoryImpl implements ChangeAnalysisRepository {
      * @return 更新行数
      */
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public int markAiSummaryUnavailableIfPending(Long analysisId, String reason) {
-        LambdaUpdateWrapper<ChangeAnalysis> wrapper = inFlightAiSummaryWrapper(analysisId)
-                .set(ChangeAnalysis::getAiSummaryStatus, AiSummaryStatus.UNAVAILABLE.getCode())
-                .set(ChangeAnalysis::getAiSummaryError, reason)
-                .set(ChangeAnalysis::getUpdatedAt, LocalDateTime.now());
-        return changeAnalysisMapper.update(wrapper);
-    }
-
-    /**
-     * 构造「生成中或待生成」条件更新包装器
-     * <p>
-     * 历史数据状态可能为 NULL，与 pending 同等视为可补齐；已抢占为 generating 的记录也允许收口。
-     *
-     * @param analysisId 分析 ID
-     * @return 条件更新包装器
-     */
-    private LambdaUpdateWrapper<ChangeAnalysis> inFlightAiSummaryWrapper(Long analysisId) {
-        return new LambdaUpdateWrapper<ChangeAnalysis>()
-                .eq(ChangeAnalysis::getId, analysisId)
-                .and(wrapper -> wrapper.isNull(ChangeAnalysis::getAiSummaryStatus)
-                        .or()
-                        .eq(ChangeAnalysis::getAiSummaryStatus, AiSummaryStatus.PENDING.getCode())
-                        .or()
-                        .eq(ChangeAnalysis::getAiSummaryStatus, AiSummaryStatus.GENERATING.getCode()));
+        return aiSummaryUpdater.markAiSummaryUnavailableIfPending(analysisId, reason);
     }
 
     /**

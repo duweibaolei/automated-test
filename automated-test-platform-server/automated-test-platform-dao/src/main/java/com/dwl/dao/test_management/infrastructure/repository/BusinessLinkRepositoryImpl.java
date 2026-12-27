@@ -31,7 +31,9 @@ import static com.dwl.common.constant.testmanagement.TestManagementConstant.LINK
 @RequiredArgsConstructor
 public class BusinessLinkRepositoryImpl implements BusinessLinkRepository {
 
+    /** 协作依赖：{@link BusinessLinkMapper} */
     private final BusinessLinkMapper businessLinkMapper;
+    /** 协作依赖：{@link LinkNodeMapper} */
     private final LinkNodeMapper linkNodeMapper;
 
     /**

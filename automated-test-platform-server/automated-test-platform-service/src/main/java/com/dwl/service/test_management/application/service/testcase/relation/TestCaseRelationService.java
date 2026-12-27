@@ -5,10 +5,10 @@ import com.dwl.service.test_management.application.command.testcase.dataset.Bind
 import com.dwl.service.test_management.application.command.testcase.dataset.UnbindCaseDataSetsCommand;
 import com.dwl.service.test_management.application.command.testcase.link.BindCaseLinksCommand;
 import com.dwl.service.test_management.application.command.testcase.link.UnbindCaseLinksCommand;
-import com.dwl.service.test_management.application.handler.testcase.BindCaseDataSetsCommandHandler;
-import com.dwl.service.test_management.application.handler.testcase.BindCaseLinksCommandHandler;
-import com.dwl.service.test_management.application.handler.testcase.UnbindCaseDataSetsCommandHandler;
-import com.dwl.service.test_management.application.handler.testcase.UnbindCaseLinksCommandHandler;
+import com.dwl.service.test_management.application.handler.testcase.command.binding.BindCaseDataSetsCommandHandler;
+import com.dwl.service.test_management.application.handler.testcase.command.binding.BindCaseLinksCommandHandler;
+import com.dwl.service.test_management.application.handler.testcase.command.binding.UnbindCaseDataSetsCommandHandler;
+import com.dwl.service.test_management.application.handler.testcase.command.binding.UnbindCaseLinksCommandHandler;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -31,9 +31,13 @@ import org.springframework.stereotype.Service;
         """)
 public class TestCaseRelationService implements ApplicationService {
 
+    /** 协作依赖：{@link BindCaseLinksCommandHandler} */
     private final BindCaseLinksCommandHandler bindCaseLinksCommandHandler;
+    /** 协作依赖：{@link UnbindCaseLinksCommandHandler} */
     private final UnbindCaseLinksCommandHandler unbindCaseLinksCommandHandler;
+    /** 协作依赖：{@link BindCaseDataSetsCommandHandler} */
     private final BindCaseDataSetsCommandHandler bindCaseDataSetsCommandHandler;
+    /** 协作依赖：{@link UnbindCaseDataSetsCommandHandler} */
     private final UnbindCaseDataSetsCommandHandler unbindCaseDataSetsCommandHandler;
 
     /**

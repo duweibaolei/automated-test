@@ -5,8 +5,12 @@ import com.dwl.service.execution.application.command.debug.ContinueDebugSessionC
 import com.dwl.service.execution.application.command.debug.CreateDebugSessionCommand;
 import com.dwl.service.execution.application.command.debug.NextDebugSessionCommand;
 import com.dwl.service.execution.application.command.debug.StopDebugSessionCommand;
-import com.dwl.service.execution.application.handler.debug.*;
-import com.dwl.service.execution.application.query.DebugSessionDetailQuery;
+import com.dwl.service.execution.application.handler.debug.command.control.ContinueDebugSessionCommandHandler;
+import com.dwl.service.execution.application.handler.debug.command.session.CreateDebugSessionCommandHandler;
+import com.dwl.service.execution.application.handler.debug.query.DebugSessionDetailQueryHandler;
+import com.dwl.service.execution.application.handler.debug.command.control.NextDebugSessionCommandHandler;
+import com.dwl.service.execution.application.handler.debug.command.control.StopDebugSessionCommandHandler;
+import com.dwl.service.execution.application.query.debug.DebugSessionDetailQuery;
 import com.dwl.service.execution.application.vo.debug.DebugSessionDetailVO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
@@ -32,10 +36,15 @@ import org.springframework.stereotype.Service;
         """)
 public class DebugSessionApplicationService implements ApplicationService {
 
+    /** 协作依赖：{@link CreateDebugSessionCommandHandler} */
     private final CreateDebugSessionCommandHandler createDebugSessionCommandHandler;
+    /** 协作依赖：{@link NextDebugSessionCommandHandler} */
     private final NextDebugSessionCommandHandler nextDebugSessionCommandHandler;
+    /** 协作依赖：{@link ContinueDebugSessionCommandHandler} */
     private final ContinueDebugSessionCommandHandler continueDebugSessionCommandHandler;
+    /** 协作依赖：{@link StopDebugSessionCommandHandler} */
     private final StopDebugSessionCommandHandler stopDebugSessionCommandHandler;
+    /** 协作依赖：{@link DebugSessionDetailQueryHandler} */
     private final DebugSessionDetailQueryHandler debugSessionDetailQueryHandler;
 
     /**

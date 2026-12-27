@@ -40,10 +40,13 @@ import static com.dwl.common.util.text.TextUtils.nullToEmpty;
         """)
 public class AgentMemoryRecallAdapter implements AgentMemoryRecallPort {
 
+    /** 协作依赖：{@link AgentMemoryRepository} */
     private final AgentMemoryRepository agentMemoryRepository;
 
+    /** 协作依赖：{@link AiServiceClient} */
     private final AiServiceClient aiServiceClient;
 
+    /** 协作依赖：{@link AgentMemoryProperties} */
     private final AgentMemoryProperties agentMemoryProperties;
 
     /**

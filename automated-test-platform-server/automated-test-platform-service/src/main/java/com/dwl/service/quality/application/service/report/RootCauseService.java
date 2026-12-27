@@ -28,7 +28,9 @@ import org.springframework.stereotype.Service;
         """)
 public class RootCauseService implements ApplicationService {
 
+    /** 协作依赖：{@link AnalyzeRootCauseCommandHandler} */
     private final AnalyzeRootCauseCommandHandler analyzeRootCauseCommandHandler;
+    /** 协作依赖：{@link RootCauseQueryHandler} */
     private final RootCauseQueryHandler rootCauseQueryHandler;
 
     /**

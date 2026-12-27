@@ -30,7 +30,9 @@ import java.util.*;
 @RequiredArgsConstructor
 public class SystemAcl implements GitRepositoryInfoPort {
 
+    /** 协作依赖：{@link GitRepositoryMapper} */
     private final GitRepositoryMapper gitRepositoryMapper;
+    /** 协作依赖：{@link RepositoryBranchMapper} */
     private final RepositoryBranchMapper repositoryBranchMapper;
 
     /**

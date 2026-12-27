@@ -41,8 +41,11 @@ import static com.dwl.common.constant.system.SecurityConstant.*;
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
+    /** 协作依赖：{@link JwtUtil} */
     private final JwtUtil jwtUtil;
+    /** 协作依赖：{@link LoginTokenCache} */
     private final LoginTokenCache loginTokenCache;
+    /** 协作依赖：{@link UserPermissionQueryService} */
     private final UserPermissionQueryService userPermissionQueryService;
 
     /**

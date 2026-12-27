@@ -32,8 +32,11 @@ import java.util.Objects;
         """)
 public class ExecutionLivenessEvaluator {
 
+    /** 协作依赖：{@link ExecutionActivityCache} */
     private final ExecutionActivityCache executionActivityCache;
+    /** 协作依赖：{@link ExecNodeRepository} */
     private final ExecNodeRepository execNodeRepository;
+    /** 协作依赖：{@link ExecNodeRuntimeCache} */
     private final ExecNodeRuntimeCache execNodeRuntimeCache;
 
     /**

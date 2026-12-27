@@ -34,7 +34,9 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class ApiActionOpenApiCustomizer implements OpenApiCustomizer {
 
+    /** 协作依赖：{@link ApiActionRegistry} */
     private final ApiActionRegistry apiActionRegistry;
+    /** 协作依赖：{@link ApiActionSchemaFactory} */
     private final ApiActionSchemaFactory schemaFactory;
 
     /**

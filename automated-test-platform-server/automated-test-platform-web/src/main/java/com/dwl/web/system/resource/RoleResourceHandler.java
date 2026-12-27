@@ -24,7 +24,9 @@ import static com.dwl.common.constant.system.PermissionConstant.SYSTEM_ROLE_WRIT
 @RequiredArgsConstructor
 public class RoleResourceHandler implements SystemResourceHandler {
 
+    /** 协作依赖：{@link RoleApplicationService} */
     private final RoleApplicationService roleApplicationService;
+    /** 协作依赖：{@link SystemActionBinder} */
     private final SystemActionBinder binder;
 
     /**

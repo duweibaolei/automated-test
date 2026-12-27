@@ -33,6 +33,7 @@ import org.springframework.web.bind.annotation.RequestBody;
         """)
 public class KnowledgeSearchController implements ApiActionProvider {
 
+    /** 协作依赖：{@link KnowledgeApplicationService} */
     private final KnowledgeApplicationService knowledgeApplicationService;
 
     /**

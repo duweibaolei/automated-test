@@ -29,6 +29,7 @@ import static com.dwl.common.constant.system.RedisKey.EXECUTION_ACTIVITY;
         """)
 public class ExecutionActivityCache {
 
+    /** 协作依赖：{@link StringRedisTemplate} */
     private final StringRedisTemplate redisTemplate;
 
     /**

@@ -24,6 +24,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class DebugSessionRepositoryImpl implements DebugSessionRepository {
 
+    /** 协作依赖：{@link DebugSessionMapper} */
     private final DebugSessionMapper debugSessionMapper;
 
     /**

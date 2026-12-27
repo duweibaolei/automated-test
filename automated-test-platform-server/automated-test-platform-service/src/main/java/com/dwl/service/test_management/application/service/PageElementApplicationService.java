@@ -34,9 +34,13 @@ import java.util.List;
         """)
 public class PageElementApplicationService implements ApplicationService {
 
+    /** 协作依赖：{@link CreatePageElementCommandHandler} */
     private final CreatePageElementCommandHandler createPageElementCommandHandler;
+    /** 协作依赖：{@link UpdatePageElementCommandHandler} */
     private final UpdatePageElementCommandHandler updatePageElementCommandHandler;
+    /** 协作依赖：{@link DeletePageElementCommandHandler} */
     private final DeletePageElementCommandHandler deletePageElementCommandHandler;
+    /** 协作依赖：{@link PageElementListQueryHandler} */
     private final PageElementListQueryHandler pageElementListQueryHandler;
 
     /**

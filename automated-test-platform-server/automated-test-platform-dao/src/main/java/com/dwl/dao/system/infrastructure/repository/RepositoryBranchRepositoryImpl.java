@@ -26,6 +26,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class RepositoryBranchRepositoryImpl implements RepositoryBranchRepository {
 
+    /** 协作依赖：{@link RepositoryBranchMapper} */
     private final RepositoryBranchMapper repositoryBranchMapper;
 
     /**

@@ -27,7 +27,9 @@ import static com.dwl.common.constant.common.ActionConstant.RESOURCE_ID_REQUIRED
 @RequiredArgsConstructor
 public class SystemActionBinder {
 
+    /** 协作依赖：{@link ObjectMapper} */
     private final ObjectMapper objectMapper;
+    /** 协作依赖：{@link Validator} */
     private final Validator validator;
 
     /**

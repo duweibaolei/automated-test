@@ -50,9 +50,13 @@ import static com.dwl.common.util.text.TextUtils.truncate;
 @RequiredArgsConstructor
 public class ChangeTagGenerationHandler implements ChangeTagGenerationPort {
 
+    /** 协作依赖：{@link AffectedCaseSelectionPort} */
     private final AffectedCaseSelectionPort affectedCaseSelectionPort;
+    /** 协作依赖：{@link TestCaseRepository} */
     private final TestCaseRepository testCaseRepository;
+    /** 协作依赖：{@link CaseTagRepository} */
     private final CaseTagRepository caseTagRepository;
+    /** 协作依赖：{@link AnalysisRiskQueryPort} */
     private final AnalysisRiskQueryPort analysisRiskQueryPort;
 
     /**

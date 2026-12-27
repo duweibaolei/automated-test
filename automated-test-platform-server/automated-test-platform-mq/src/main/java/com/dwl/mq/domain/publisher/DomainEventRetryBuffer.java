@@ -27,6 +27,9 @@ import java.util.concurrent.ConcurrentHashMap;
         """)
 public class DomainEventRetryBuffer {
 
+    /**
+     * 待补发领域事件，按 eventId 暂存
+     */
     private final Map<String, PendingDomainEvent> pending = new ConcurrentHashMap<>();
 
     /**

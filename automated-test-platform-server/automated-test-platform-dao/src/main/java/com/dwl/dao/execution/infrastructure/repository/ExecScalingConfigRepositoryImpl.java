@@ -23,6 +23,7 @@ import static com.dwl.common.constant.execution.ExecutionConstant.SCALING_CONFIG
 @RequiredArgsConstructor
 public class ExecScalingConfigRepositoryImpl implements ExecScalingConfigRepository {
 
+    /** 协作依赖：{@link ExecScalingConfigMapper} */
     private final ExecScalingConfigMapper execScalingConfigMapper;
 
     /**

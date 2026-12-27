@@ -50,20 +50,14 @@ import static com.dwl.common.constant.code_analysis.CodeAnalysisConstant.*;
         """)
 public class GitRemoteClient {
 
-    /**
-     * 提交时间格式化器（Webhook 兼容格式）
-     */
+    /** 提交时间格式化器（Webhook 兼容格式） */
     private static final DateTimeFormatter COMMIT_TIME_FORMATTER =
             DateTimeFormatter.ofPattern(COMMIT_TIME_PATTERN);
 
-    /**
-     * 仓库工作根目录
-     */
+    /** 仓库工作根目录 */
     private final String workDir;
 
-    /**
-     * fetch 超时秒数
-     */
+    /** fetch 超时秒数 */
     private final int fetchTimeoutSeconds;
 
     /**
@@ -102,7 +96,7 @@ public class GitRemoteClient {
             GitSshSessionSupport.apply(ls, sshFactory);
             for (Ref ref : ls.call()) {
                 String name = ref.getName();
-                // refs/heads/main -> main
+                // 远端分支引用 refs/heads/main 去除前缀后得到分支名 main
                 String branch = name.startsWith("refs/heads/") ? name.substring(11) : name;
                 heads.put(branch, ref.getObjectId().getName());
             }
@@ -141,42 +135,54 @@ public class GitRemoteClient {
                         .setTimeout(fetchTimeoutSeconds);
                 GitSshSessionSupport.apply(fetch, sshFactory);
                 fetch.call();
-
-                // 确定日志范围
-                String remoteBranch = "refs/remotes/origin/" + branch;
-                ObjectId branchHead = git.getRepository().resolve(remoteBranch);
-                if (Objects.isNull(branchHead)) {
-                    log.warn("远端分支不存在或尚未 fetch：repoUrl={}，branch={}", repoUrl, branch);
-                    return List.of();
-                }
-
-                List<GitWebhookDTO> results = new ArrayList<>();
-                try (RevWalk revWalk = new RevWalk(git.getRepository())) {
-                    revWalk.markStart(revWalk.parseCommit(branchHead));
-                    revWalk.sort(org.eclipse.jgit.revwalk.RevSort.REVERSE); // 从旧到新
-
-                    // 如果 sinceHash 不为空，标记为排除边界
-                    if (Objects.nonNull(sinceHash) && !sinceHash.isBlank()) {
-                        ObjectId since = git.getRepository().resolve(sinceHash);
-                        if (Objects.nonNull(since)) {
-                            revWalk.markUninteresting(revWalk.parseCommit(since));
-                        }
-                    }
-
-                    int count = 0;
-                    for (RevCommit commit : revWalk) {
-                        if (count >= maxCount) {
-                            break;
-                        }
-                        results.add(toWebhookDTO(commit, branch));
-                        count++;
-                    }
-                }
-                return results;
+                return collectCommits(git, repoUrl, branch, sinceHash, maxCount);
             }
         } finally {
             GitSshSessionSupport.close(sshFactory);
         }
+    }
+
+    /**
+     * 解析远端分支并收集指定范围内的提交
+     *
+     * @param git      已打开的裸仓库
+     * @param repoUrl  仓库 URL
+     * @param branch   目标分支
+     * @param sinceHash 起始 commit hash（不含）
+     * @param maxCount 最大返回数量
+     * @return 从旧到新排列的提交 DTO 列表
+     * @throws IOException 仓库读取失败
+     */
+    private List<GitWebhookDTO> collectCommits(Git git, String repoUrl, String branch, String sinceHash, int maxCount)
+            throws IOException {
+        // 确定日志范围
+        String remoteBranch = "refs/remotes/origin/" + branch;
+        ObjectId branchHead = git.getRepository().resolve(remoteBranch);
+        if (Objects.isNull(branchHead)) {
+            log.warn("远端分支不存在或尚未 fetch：repoUrl={}，branch={}", repoUrl, branch);
+            return List.of();
+        }
+        List<GitWebhookDTO> results = new ArrayList<>();
+        try (RevWalk revWalk = new RevWalk(git.getRepository())) {
+            revWalk.markStart(revWalk.parseCommit(branchHead));
+            revWalk.sort(org.eclipse.jgit.revwalk.RevSort.REVERSE); // 从旧到新
+            // 如果 sinceHash 不为空，标记为排除边界
+            if (Objects.nonNull(sinceHash) && !sinceHash.isBlank()) {
+                ObjectId since = git.getRepository().resolve(sinceHash);
+                if (Objects.nonNull(since)) {
+                    revWalk.markUninteresting(revWalk.parseCommit(since));
+                }
+            }
+            int count = 0;
+            for (RevCommit commit : revWalk) {
+                if (count >= maxCount) {
+                    break;
+                }
+                results.add(toWebhookDTO(commit, branch));
+                count++;
+            }
+        }
+        return results;
     }
 
     /**

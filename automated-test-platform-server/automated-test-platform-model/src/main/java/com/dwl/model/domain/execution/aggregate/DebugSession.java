@@ -245,13 +245,6 @@ public class DebugSession extends AggregateRoot<Long> {
      * <p>
      * CREATED / RUNNING / PAUSED → FAILED；CREATED 用于调试指令投递失败；
      * 表结构未保留失败原因列，原因由调用方记录日志
-     */
-    public void fail() {
-        fail(null);
-    }
-
-    /**
-     * 调试失败
      *
      * @param reason 失败原因，仅用于调用方日志，不落库
      */

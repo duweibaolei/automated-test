@@ -31,7 +31,9 @@ import org.springframework.stereotype.Service;
         """)
 public class AgentRunApplicationService implements ApplicationService {
 
+    /** 协作依赖：{@link AgentRunCommandHandler} */
     private final AgentRunCommandHandler agentRunCommandHandler;
+    /** 协作依赖：{@link AgentRunQueryHandler} */
     private final AgentRunQueryHandler agentRunQueryHandler;
 
     /**

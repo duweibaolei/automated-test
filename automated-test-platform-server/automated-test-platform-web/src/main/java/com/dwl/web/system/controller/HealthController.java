@@ -30,6 +30,7 @@ import static com.dwl.common.constant.CommonConstant.HEALTH_STATUS_UP;
         """)
 public class HealthController {
 
+    /** 协作依赖：{@link ApplicationInfoProperties} */
     private final ApplicationInfoProperties applicationInfoProperties;
 
     /**

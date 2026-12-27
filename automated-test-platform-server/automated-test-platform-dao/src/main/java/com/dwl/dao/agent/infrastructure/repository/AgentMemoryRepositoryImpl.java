@@ -27,6 +27,7 @@ import static com.dwl.common.constant.common.DaoConstant.LIMIT_ONE;
 @RequiredArgsConstructor
 public class AgentMemoryRepositoryImpl implements AgentMemoryRepository {
 
+    /** 协作依赖：{@link AgentMemoryMapper} */
     private final AgentMemoryMapper agentMemoryMapper;
 
     /**

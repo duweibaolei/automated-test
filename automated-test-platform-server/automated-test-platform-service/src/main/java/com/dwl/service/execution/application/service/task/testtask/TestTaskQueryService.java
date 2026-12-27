@@ -2,11 +2,11 @@ package com.dwl.service.execution.application.service.task.testtask;
 
 import com.dwl.common.ddd.ApplicationService;
 import com.dwl.common.result.PageResult;
-import com.dwl.service.execution.application.handler.task.TaskOverviewQueryHandler;
-import com.dwl.service.execution.application.handler.task.TestTaskDetailQueryHandler;
-import com.dwl.service.execution.application.handler.task.TestTaskPageQueryHandler;
-import com.dwl.service.execution.application.query.TestTaskDetailQuery;
-import com.dwl.service.execution.application.query.TestTaskPageQuery;
+import com.dwl.service.execution.application.handler.task.query.TaskOverviewQueryHandler;
+import com.dwl.service.execution.application.handler.task.query.TestTaskDetailQueryHandler;
+import com.dwl.service.execution.application.handler.task.query.TestTaskPageQueryHandler;
+import com.dwl.service.execution.application.query.task.TestTaskDetailQuery;
+import com.dwl.service.execution.application.query.task.TestTaskPageQuery;
 import com.dwl.service.execution.application.vo.task.TaskOverviewVO;
 import com.dwl.service.execution.application.vo.task.TestTaskDetailVO;
 import com.dwl.service.execution.application.vo.task.TestTaskVO;
@@ -34,8 +34,11 @@ import org.springframework.stereotype.Service;
         """)
 public class TestTaskQueryService implements ApplicationService {
 
+    /** 协作依赖：{@link TestTaskPageQueryHandler} */
     private final TestTaskPageQueryHandler testTaskPageQueryHandler;
+    /** 协作依赖：{@link TestTaskDetailQueryHandler} */
     private final TestTaskDetailQueryHandler testTaskDetailQueryHandler;
+    /** 协作依赖：{@link TaskOverviewQueryHandler} */
     private final TaskOverviewQueryHandler taskOverviewQueryHandler;
 
     /**

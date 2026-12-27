@@ -18,7 +18,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import static com.dwl.common.constant.common.DomainEventConstant.HEADER_EVENT_ID;
 import static com.dwl.common.constant.common.DomainEventConstant.HEADER_EVENT_TYPE;
 import static com.dwl.common.constant.mq.MqConstant.*;
-import static com.dwl.common.constant.system.RedisKey.DOMAIN_EVENT_DEDUP_KEY;
 
 /**
  * 领域事件分发器
@@ -53,9 +52,9 @@ public class DomainEventDispatcher {
     private final Map<String, List<DomainEventHandler<?>>> handlerMap = new HashMap<>();
 
     /**
-     * Redis 模板，用于按 eventId 去重；为空时跳过去重
+     * 消费去重守卫
      */
-    private final StringRedisTemplate redisTemplate;
+    private final DomainEventDedupGuard dedupGuard;
 
     /**
      * 测试与无 Redis 场景构造函数：跳过去重
@@ -74,7 +73,7 @@ public class DomainEventDispatcher {
      */
     @Autowired
     public DomainEventDispatcher(List<DomainEventHandler<?>> handlers, StringRedisTemplate redisTemplate) {
-        this.redisTemplate = redisTemplate;
+        this.dedupGuard = new DomainEventDedupGuard(redisTemplate);
         // 按 @Order 排序，保证同一事件的多处理器编排顺序（圈选→生成→链路→标签→任务→摘要）
         List<DomainEventHandler<?>> orderedHandlers = new ArrayList<>(
                 Objects.isNull(handlers) ? List.of() : handlers);
@@ -102,17 +101,7 @@ public class DomainEventDispatcher {
         String eventId = Objects.isNull(eventIdHeader) ? null : eventIdHeader.toString();
         List<DomainEventHandler<?>> handlers = Objects.isNull(eventType) ? null : handlerMap.get(eventType);
         if (Objects.isNull(handlers) || handlers.isEmpty()) {
-            /* 没有处理器代表平台不关心该事件（例如只用于审计的 UserLoginEvent），不属于消费失败：
-             * 拒绝到死信只会制造重复死信与人工排查成本，按忽略语义直接确认；
-             * 每个事件类型只告警一次，避免高频事件把日志打满
-             */
-            String warnKey = Objects.isNull(eventType) ? DOMAIN_EVENT_UNKNOWN_TYPE : eventType;
-            if (warnedEventTypes.add(warnKey)) {
-                log.warn("领域事件无对应处理器，已按忽略确认，eventType={}, eventId={}", eventType, eventId);
-            } else {
-                log.debug("领域事件无对应处理器，已按忽略确认，eventType={}, eventId={}", eventType, eventId);
-            }
-            channel.basicAck(deliveryTag, false);
+            ackIgnoredEvent(channel, deliveryTag, eventType, eventId);
             return;
         }
 
@@ -128,33 +117,18 @@ public class DomainEventDispatcher {
             return;
         }
 
-        if (isDuplicate(eventId)) {
+        if (dedupGuard.isDuplicate(eventId)) {
             log.info("重复领域事件已跳过，eventType={}, eventId={}", eventType, eventId);
             channel.basicAck(deliveryTag, false);
             return;
         }
 
         // 逐处理器隔离：单个消费方异常不阻断其余消费方；任一失败都不确认，转死信等待重放
-        List<String> failedHandlers = new ArrayList<>();
-        for (DomainEventHandler<?> handler : handlers) {
-            if (isHandlerConsumed(eventId, handler)) {
-                log.info("领域事件处理器已成功消费，重放时跳过，eventType={}, eventId={}, handler={}",
-                        eventType, eventId, handler.getClass().getSimpleName());
-                continue;
-            }
-            try {
-                dispatch(handler, event);
-                markHandlerConsumed(eventId, handler);
-            } catch (Exception e) {
-                failedHandlers.add(handler.getClass().getSimpleName());
-                log.error("领域事件处理器执行失败，eventType={}, eventId={}, handler={}, 继续执行其余处理器",
-                        eventType, eventId, handler.getClass().getSimpleName(), e);
-            }
-        }
+        List<String> failedHandlers = dispatchHandlers(handlers, eventId, eventType, event);
         if (!failedHandlers.isEmpty()) {
             // 部分或全部失败都释放事件级去重键：重放同一 eventId 时失败处理器可再次执行；
             // 成功处理器已有独立去重键，不会被重复执行
-            releaseDedup(eventId);
+            dedupGuard.releaseEvent(eventId);
             log.error("领域事件存在失败处理器，消息进入死信队列等待重放：eventType={}, eventId={}, "
                             + "failed={}, total={}, handlers={}",
                     eventType, eventId, failedHandlers.size(), handlers.size(), failedHandlers);
@@ -165,94 +139,56 @@ public class DomainEventDispatcher {
     }
 
     /**
-     * 按 eventId 判断是否重复并登记本次消费
-     * <p>
-     * 使用 Redis SETNX 原子占位，占位成功即首次消费；Redis 不可用时按首次消费处理，
-     * 去重失败不能阻断正常业务
+     * 无处理器事件按忽略语义直接确认，每个事件类型仅告警一次
      *
-     * @param eventId 事件唯一标识
-     * @return 是否重复
+     * @param channel     RabbitMQ 通道
+     * @param deliveryTag 投递标签
+     * @param eventType   事件类型
+     * @param eventId     事件 ID
+     * @throws IOException 确认异常
      */
-    private boolean isDuplicate(String eventId) {
-        if (Objects.isNull(redisTemplate) || Objects.isNull(eventId) || eventId.isBlank()) {
-            return false;
+    private void ackIgnoredEvent(Channel channel, long deliveryTag, String eventType, String eventId)
+            throws IOException {
+        /* 没有处理器代表平台不关心该事件（例如只用于审计的 UserLoginEvent），不属于消费失败：
+         * 拒绝到死信只会制造重复死信与人工排查成本，按忽略语义直接确认；
+         * 每个事件类型只告警一次，避免高频事件把日志打满 */
+        String warnKey = Objects.isNull(eventType) ? DOMAIN_EVENT_UNKNOWN_TYPE : eventType;
+        if (warnedEventTypes.add(warnKey)) {
+            log.warn("领域事件无对应处理器，已按忽略确认，eventType={}, eventId={}", eventType, eventId);
+        } else {
+            log.debug("领域事件无对应处理器，已按忽略确认，eventType={}, eventId={}", eventType, eventId);
         }
-        try {
-            Boolean first = redisTemplate.opsForValue()
-                    .setIfAbsent(DOMAIN_EVENT_DEDUP_KEY + eventId, "1", DOMAIN_EVENT_DEDUP_TTL);
-            return Boolean.FALSE.equals(first);
-        } catch (Exception e) {
-            log.warn("领域事件去重检查失败，按首次消费处理：eventId={}, reason={}", eventId, e.getMessage());
-            return false;
-        }
+        channel.basicAck(deliveryTag, false);
     }
 
     /**
-     * 释放去重占位，供死信重放
+     * 逐处理器分发领域事件，单个处理器异常不阻断其余处理器
      *
-     * @param eventId 事件唯一标识
+     * @param handlers  事件处理器列表
+     * @param eventId   事件 ID
+     * @param eventType 事件类型
+     * @param event     反序列化后的事件对象
+     * @return 执行失败的处理器类名列表
      */
-    private void releaseDedup(String eventId) {
-        if (Objects.isNull(redisTemplate) || Objects.isNull(eventId) || eventId.isBlank()) {
-            return;
+    private List<String> dispatchHandlers(List<DomainEventHandler<?>> handlers, String eventId,
+                                          String eventType, Object event) {
+        List<String> failedHandlers = new ArrayList<>();
+        for (DomainEventHandler<?> handler : handlers) {
+            if (dedupGuard.isHandlerConsumed(eventId, handler)) {
+                log.info("领域事件处理器已成功消费，重放时跳过，eventType={}, eventId={}, handler={}",
+                        eventType, eventId, handler.getClass().getSimpleName());
+                continue;
+            }
+            try {
+                dispatch(handler, event);
+                dedupGuard.markHandlerConsumed(eventId, handler);
+            } catch (Exception e) {
+                failedHandlers.add(handler.getClass().getSimpleName());
+                log.error("领域事件处理器执行失败，eventType={}, eventId={}, handler={}, 继续执行其余处理器",
+                        eventType, eventId, handler.getClass().getSimpleName(), e);
+            }
         }
-        try {
-            redisTemplate.delete(DOMAIN_EVENT_DEDUP_KEY + eventId);
-        } catch (Exception e) {
-            log.warn("领域事件去重占位释放失败：eventId={}, reason={}", eventId, e.getMessage());
-        }
-    }
-
-    /**
-     * 判断处理器是否已成功消费过当前事件
-     * <p>
-     * Redis 不可用时按未消费处理，重放会再次执行处理器，由处理器自身幂等兜底
-     *
-     * @param eventId 事件唯一标识
-     * @param handler 事件处理器
-     * @return 已成功消费返回 true
-     */
-    private boolean isHandlerConsumed(String eventId, DomainEventHandler<?> handler) {
-        if (Objects.isNull(redisTemplate) || Objects.isNull(eventId) || eventId.isBlank()) {
-            return false;
-        }
-        try {
-            return Boolean.TRUE.equals(redisTemplate.hasKey(handlerKey(eventId, handler)));
-        } catch (Exception e) {
-            log.warn("领域事件处理器去重检查失败，按未消费处理：eventId={}, handler={}, reason={}",
-                    eventId, handler.getClass().getSimpleName(), e.getMessage());
-            return false;
-        }
-    }
-
-    /**
-     * 登记处理器已成功消费当前事件
-     *
-     * @param eventId 事件唯一标识
-     * @param handler 事件处理器
-     */
-    private void markHandlerConsumed(String eventId, DomainEventHandler<?> handler) {
-        if (Objects.isNull(redisTemplate) || Objects.isNull(eventId) || eventId.isBlank()) {
-            return;
-        }
-        try {
-            redisTemplate.opsForValue().set(handlerKey(eventId, handler), "1", DOMAIN_EVENT_DEDUP_TTL);
-        } catch (Exception e) {
-            log.warn("领域事件处理器消费登记失败：eventId={}, handler={}, reason={}",
-                    eventId, handler.getClass().getSimpleName(), e.getMessage());
-        }
-    }
-
-    /**
-     * 构造处理器级去重键
-     *
-     * @param eventId 事件唯一标识
-     * @param handler 事件处理器
-     * @return 去重键
-     */
-    private String handlerKey(String eventId, DomainEventHandler<?> handler) {
-        return DOMAIN_EVENT_DEDUP_KEY + eventId + DOMAIN_EVENT_HANDLER_DEDUP_SEPARATOR
-                + handler.getClass().getName();
+        return failedHandlers;
     }
 
     /**

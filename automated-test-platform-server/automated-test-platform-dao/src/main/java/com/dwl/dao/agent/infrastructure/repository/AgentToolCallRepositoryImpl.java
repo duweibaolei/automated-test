@@ -23,6 +23,7 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class AgentToolCallRepositoryImpl implements AgentToolCallRepository {
 
+    /** 协作依赖：{@link AgentToolCallMapper} */
     private final AgentToolCallMapper agentToolCallMapper;
 
     /**

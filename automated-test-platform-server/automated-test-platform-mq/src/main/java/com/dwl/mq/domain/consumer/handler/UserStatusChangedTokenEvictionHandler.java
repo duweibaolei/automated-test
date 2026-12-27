@@ -21,6 +21,7 @@ import org.springframework.stereotype.Component;
 public class UserStatusChangedTokenEvictionHandler
         implements DomainEventDispatcher.DomainEventHandler<UserStatusChangedEvent> {
 
+    /** 协作依赖：{@link LoginTokenCache} */
     private final LoginTokenCache loginTokenCache;
 
     /**

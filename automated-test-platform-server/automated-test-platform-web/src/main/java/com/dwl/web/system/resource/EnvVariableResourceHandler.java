@@ -24,7 +24,9 @@ import static com.dwl.common.constant.system.PermissionConstant.SYSTEM_ENV_WRITE
 @RequiredArgsConstructor
 public class EnvVariableResourceHandler implements SystemResourceHandler {
 
+    /** 协作依赖：{@link EnvVariableApplicationService} */
     private final EnvVariableApplicationService envVariableApplicationService;
+    /** 协作依赖：{@link SystemActionBinder} */
     private final SystemActionBinder binder;
 
     /**

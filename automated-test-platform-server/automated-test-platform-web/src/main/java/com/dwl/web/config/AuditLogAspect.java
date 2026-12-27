@@ -47,6 +47,7 @@ import static com.dwl.common.constant.system.SecurityConstant.FORWARDED_FOR_HEAD
 @RequiredArgsConstructor
 public class AuditLogAspect {
 
+    /** 协作依赖：{@link AuditLogApplicationService} */
     private final AuditLogApplicationService auditLogApplicationService;
 
     /**

@@ -13,10 +13,7 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * 测试用例仓储实现
- * <p>
- * 基础设施层，实现领域层的 TestCaseRepository；事务边界保留在本类，
- * 聚合持久化、步骤同步与绑定关系分别委托给独立存储协作完成
+ * 测试用例仓储实现，事务边界保留在本类，聚合持久化、步骤同步与绑定关系委托独立存储协作完成
  *
  * @Author ByDWL
  */
@@ -24,13 +21,15 @@ import java.util.List;
 @RequiredArgsConstructor
 public class TestCaseRepositoryImpl implements TestCaseRepository {
 
+    /** 协作依赖：{@link TestCaseAggregateStore} */
     private final TestCaseAggregateStore aggregateStore;
+    /** 协作依赖：{@link TestCaseStepStore} */
     private final TestCaseStepStore stepStore;
+    /** 协作依赖：{@link TestCaseBindingStore} */
     private final TestCaseBindingStore bindingStore;
 
     /**
      * 根据 ID 查找用例
-     *
      * @param id 用例 ID
      * @return 用例聚合根，未找到返回 null
      */
@@ -44,7 +43,6 @@ public class TestCaseRepositoryImpl implements TestCaseRepository {
      * <p>
      * 更新时由乐观锁插件校验版本号，影响行数为 0 说明版本已被其他请求推进，抛出版本冲突而不是静默成功；
      * 步骤按 ID 做差异同步，未携带步骤的更新不改动库内步骤
-     *
      * @param testCase 用例聚合根
      * @return 保存后的用例
      */
@@ -58,7 +56,6 @@ public class TestCaseRepositoryImpl implements TestCaseRepository {
 
     /**
      * 根据 ID 删除用例（逻辑删除）
-     *
      * @param id 用例 ID
      */
     @Override
@@ -69,7 +66,6 @@ public class TestCaseRepositoryImpl implements TestCaseRepository {
 
     /**
      * 判断用例是否存在
-     *
      * @param id 用例 ID
      * @return 存在返回 true
      */
@@ -80,7 +76,6 @@ public class TestCaseRepositoryImpl implements TestCaseRepository {
 
     /**
      * 判断用例编号是否存在
-     *
      * @param caseNo 用例编号
      * @return 存在返回 true
      */
@@ -91,7 +86,6 @@ public class TestCaseRepositoryImpl implements TestCaseRepository {
 
     /**
      * 查询当前最大用例流水号
-     *
      * @return 当前最大流水号，无记录时返回 null
      */
     @Override
@@ -101,7 +95,6 @@ public class TestCaseRepositoryImpl implements TestCaseRepository {
 
     /**
      * 查询模块下已存在的用例名称
-     *
      * @param moduleName 模块名称
      * @param caseNames  待检查的用例名称
      * @return 已存在的用例名称
@@ -113,7 +106,6 @@ public class TestCaseRepositoryImpl implements TestCaseRepository {
 
     /**
      * 查询模块下已存在的用例（含来源）
-     *
      * @param moduleName 模块名称
      * @param caseNames  待检查的用例名称
      * @return 命中的用例列表
@@ -125,7 +117,6 @@ public class TestCaseRepositoryImpl implements TestCaseRepository {
 
     /**
      * 按 ID 批量查询用例摘要
-     *
      * @param caseIds 用例 ID 集合
      * @return 命中的用例列表
      */
@@ -136,7 +127,6 @@ public class TestCaseRepositoryImpl implements TestCaseRepository {
 
     /**
      * 按差异同步用例的覆盖范围
-     *
      * @param caseId    用例 ID
      * @param relations 新的覆盖范围列表
      */
@@ -148,7 +138,6 @@ public class TestCaseRepositoryImpl implements TestCaseRepository {
 
     /**
      * 整体替换用例步骤
-     *
      * @param caseId 用例 ID
      * @param steps  新步骤列表
      */
@@ -160,7 +149,6 @@ public class TestCaseRepositoryImpl implements TestCaseRepository {
 
     /**
      * 追加绑定用例标签
-     *
      * @param caseId 用例 ID
      * @param tagIds 标签 ID 列表
      */
@@ -172,7 +160,6 @@ public class TestCaseRepositoryImpl implements TestCaseRepository {
 
     /**
      * 解绑用例标签
-     *
      * @param caseId 用例 ID
      * @param tagIds 待解绑的标签 ID 列表
      */
@@ -184,7 +171,6 @@ public class TestCaseRepositoryImpl implements TestCaseRepository {
 
     /**
      * 追加绑定用例链路
-     *
      * @param caseId  用例 ID
      * @param linkIds 链路 ID 列表
      */
@@ -196,7 +182,6 @@ public class TestCaseRepositoryImpl implements TestCaseRepository {
 
     /**
      * 解绑用例链路
-     *
      * @param caseId  用例 ID
      * @param linkIds 待解绑的链路 ID 列表
      */
@@ -208,7 +193,6 @@ public class TestCaseRepositoryImpl implements TestCaseRepository {
 
     /**
      * 追加绑定用例测试数据集
-     *
      * @param caseId     用例 ID
      * @param dataSetIds 数据集 ID 列表
      */
@@ -220,7 +204,6 @@ public class TestCaseRepositoryImpl implements TestCaseRepository {
 
     /**
      * 解绑用例测试数据集
-     *
      * @param caseId     用例 ID
      * @param dataSetIds 待解绑的数据集 ID 列表
      */
@@ -232,7 +215,6 @@ public class TestCaseRepositoryImpl implements TestCaseRepository {
 
     /**
      * 查询用例的步骤列表
-     *
      * @param caseId 用例 ID
      * @return 步骤列表
      */
@@ -243,7 +225,6 @@ public class TestCaseRepositoryImpl implements TestCaseRepository {
 
     /**
      * 查询用例下的单个步骤
-     *
      * @param caseId 用例 ID
      * @param stepId 步骤 ID
      * @return 步骤实体，不存在或不属于该用例时返回 null
@@ -255,7 +236,6 @@ public class TestCaseRepositoryImpl implements TestCaseRepository {
 
     /**
      * 新增单个步骤
-     *
      * @param step 步骤实体
      * @return 新步骤 ID
      */
@@ -267,7 +247,6 @@ public class TestCaseRepositoryImpl implements TestCaseRepository {
 
     /**
      * 更新单个步骤
-     *
      * @param step 步骤实体
      */
     @Override
@@ -278,7 +257,6 @@ public class TestCaseRepositoryImpl implements TestCaseRepository {
 
     /**
      * 逻辑删除单个步骤
-     *
      * @param caseId 用例 ID
      * @param stepId 步骤 ID
      */
@@ -290,7 +268,6 @@ public class TestCaseRepositoryImpl implements TestCaseRepository {
 
     /**
      * 按给定顺序重排步骤
-     *
      * @param caseId         用例 ID
      * @param orderedStepIds 按目标顺序排列的步骤 ID 列表
      */
@@ -302,7 +279,6 @@ public class TestCaseRepositoryImpl implements TestCaseRepository {
 
     /**
      * 写入版本快照
-     *
      * @param version 版本实体
      */
     @Override
@@ -313,7 +289,6 @@ public class TestCaseRepositoryImpl implements TestCaseRepository {
 
     /**
      * 查询指定版本快照
-     *
      * @param caseId  用例 ID
      * @param version 版本号
      * @return 版本实体，不存在时返回 null

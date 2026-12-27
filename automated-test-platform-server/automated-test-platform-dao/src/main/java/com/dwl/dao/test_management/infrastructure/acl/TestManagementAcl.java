@@ -32,7 +32,9 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class TestManagementAcl implements AffectedCaseQueryPort {
 
+    /** 协作依赖：{@link CaseAnalysisRelationMapper} */
     private final CaseAnalysisRelationMapper caseAnalysisRelationMapper;
+    /** 协作依赖：{@link TestCaseMapper} */
     private final TestCaseMapper testCaseMapper;
 
     /**

@@ -23,7 +23,9 @@ import static com.dwl.common.constant.system.PermissionConstant.SYSTEM_AUDIT_REA
 @RequiredArgsConstructor
 public class AuditLogResourceHandler implements SystemResourceHandler {
 
+    /** 协作依赖：{@link AuditLogApplicationService} */
     private final AuditLogApplicationService auditLogApplicationService;
+    /** 协作依赖：{@link SystemActionBinder} */
     private final SystemActionBinder binder;
 
     /**

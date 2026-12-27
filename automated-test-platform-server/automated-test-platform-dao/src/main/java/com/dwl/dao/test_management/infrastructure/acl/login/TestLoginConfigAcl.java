@@ -34,7 +34,9 @@ import static com.dwl.common.constant.testmanagement.TestManagementConstant.DICT
 @RequiredArgsConstructor
 public class TestLoginConfigAcl implements TestLoginConfigPort {
 
+    /** 协作依赖：{@link DictDataMapper} */
     private final DictDataMapper dictDataMapper;
+    /** 协作依赖：{@link ObjectMapper} */
     private final ObjectMapper objectMapper;
 
     /**

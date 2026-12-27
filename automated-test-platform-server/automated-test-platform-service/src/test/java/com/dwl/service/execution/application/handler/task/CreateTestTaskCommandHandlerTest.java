@@ -9,7 +9,7 @@ import com.dwl.model.domain.execution.port.testcase.TestCaseInfo;
 import com.dwl.model.domain.execution.port.testcase.TestCaseInfoPort;
 import com.dwl.model.domain.execution.repository.TestTaskRepository;
 import com.dwl.service.execution.application.command.task.CreateTestTaskCommand;
-import com.dwl.service.test_management.application.service.testcase.support.TestCaseNoCollisionRetry;
+import com.dwl.common.transaction.NoCollisionRetry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -22,6 +22,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+import com.dwl.service.execution.application.handler.task.command.task.CreateTestTaskCommandHandler;
 
 /**
  * 创建测试任务命令处理器测试
@@ -43,7 +44,7 @@ class CreateTestTaskCommandHandlerTest {
             mock(IndependentTransactionExecutor.class);
 
     private final CreateTestTaskCommandHandler handler = new CreateTestTaskCommandHandler(
-            testTaskRepository, testCaseInfoPort, new TestCaseNoCollisionRetry(),
+            testTaskRepository, testCaseInfoPort, new NoCollisionRetry(),
             independentTransactionExecutor);
 
     @BeforeEach

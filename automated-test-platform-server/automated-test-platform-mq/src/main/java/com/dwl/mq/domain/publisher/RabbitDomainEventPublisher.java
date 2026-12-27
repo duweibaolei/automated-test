@@ -25,6 +25,7 @@ import static com.dwl.common.constant.mq.MqConstant.DOMAIN_EVENT_ROUTING_KEY_PRE
 @Component
 public class RabbitDomainEventPublisher implements DomainEventPublisher {
 
+    /** 协作依赖：{@link RabbitTemplate} */
     private final RabbitTemplate rabbitTemplate;
 
     /**

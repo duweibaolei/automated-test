@@ -51,7 +51,9 @@ import static com.dwl.common.constant.system.SecurityConstant.EXEC_NODE_TOKEN_HE
         """)
 public class ExecutionArtifactController implements ApiActionProvider {
 
+    /** 协作依赖：{@link TaskExecutionApplicationService} */
     private final TaskExecutionApplicationService taskExecutionApplicationService;
+    /** 协作依赖：{@link ExecutionProperties} */
     private final ExecutionProperties executionProperties;
 
     /**

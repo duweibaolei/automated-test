@@ -24,6 +24,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class AnalysisRiskQueryAcl implements AnalysisRiskQueryPort {
 
+    /** 协作依赖：{@link ChangeAnalysisMapper} */
     private final ChangeAnalysisMapper changeAnalysisMapper;
 
     /**

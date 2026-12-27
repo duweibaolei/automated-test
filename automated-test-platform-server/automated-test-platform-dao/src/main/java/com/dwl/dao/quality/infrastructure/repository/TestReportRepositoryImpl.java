@@ -30,7 +30,9 @@ import static com.dwl.common.constant.quality.QualityConstant.REPORT_NO_PREFIX;
 @RequiredArgsConstructor
 public class TestReportRepositoryImpl implements TestReportRepository {
 
+    /** 协作依赖：{@link TestReportMapper} */
     private final TestReportMapper testReportMapper;
+    /** 协作依赖：{@link ReportExecutionRelationMapper} */
     private final ReportExecutionRelationMapper reportExecutionRelationMapper;
 
     /**

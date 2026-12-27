@@ -26,7 +26,9 @@ import java.util.Optional;
 @Repository
 public class DictTypeRepositoryImpl implements DictTypeRepository {
 
+    /** 协作依赖：{@link DictTypeMapper} */
     private final DictTypeMapper dictTypeMapper;
+    /** 协作依赖：{@link DictDataMapper} */
     private final DictDataMapper dictDataMapper;
 
     /**

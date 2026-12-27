@@ -10,12 +10,13 @@ import com.dwl.model.domain.code_analysis.event.ChangeAnalysisCompletedEvent;
 import com.dwl.model.domain.code_analysis.port.*;
 import com.dwl.model.domain.code_analysis.repository.ChangeAnalysisRepository;
 import com.dwl.model.domain.code_analysis.repository.GitCommitRepository;
-import com.dwl.service.code_analysis.application.command.CreateChangeAnalysisCommand;
+import com.dwl.service.code_analysis.application.command.analysis.CreateChangeAnalysisCommand;
 import com.dwl.service.code_analysis.application.dto.GitWebhookDTO;
-import com.dwl.service.code_analysis.application.handler.changeanalysis.AdjustRiskLevelCommandHandler;
-import com.dwl.service.code_analysis.application.handler.changeanalysis.AffectedScopeSelectionCommandHandler;
-import com.dwl.service.code_analysis.application.handler.changeanalysis.CreateChangeAnalysisCommandHandler;
-import com.dwl.service.code_analysis.application.handler.changeanalysis.CreateRegressionTaskCommandHandler;
+import com.dwl.service.code_analysis.application.handler.changeanalysis.command.AdjustRiskLevelCommandHandler;
+import com.dwl.service.code_analysis.application.handler.changeanalysis.command.AffectedScopeSelectionCommandHandler;
+import com.dwl.service.code_analysis.application.handler.changeanalysis.command.CreateChangeAnalysisCommandHandler;
+import com.dwl.service.code_analysis.application.handler.changeanalysis.command.CreateRegressionTaskCommandHandler;
+import com.dwl.service.code_analysis.application.handler.webhook.GitWebhookCommitProcessor;
 import com.dwl.service.code_analysis.application.handler.webhook.GitWebhookCommandHandler;
 import com.dwl.service.code_analysis.application.port.AiRiskAssessmentPort;
 import com.dwl.service.code_analysis.application.port.EngineAnalysisPort;
@@ -27,8 +28,8 @@ import com.dwl.service.code_analysis.application.webhook.GitWebhookPayloadParser
 import com.dwl.service.code_analysis.application.webhook.WebhookSignatureVerifier;
 import com.dwl.service.code_analysis.config.GitPollingProperties;
 import com.dwl.service.test_management.application.command.testcase.generate.GenerateTestCasesCommand;
-import com.dwl.service.test_management.application.handler.testcase.ChangeCaseGenerationHandler;
-import com.dwl.service.test_management.application.handler.testcase.GenerateTestCasesCommandHandler;
+import com.dwl.service.test_management.application.handler.testcase.command.generation.ChangeCaseGenerationHandler;
+import com.dwl.service.test_management.application.handler.testcase.command.generation.GenerateTestCasesCommandHandler;
 import com.dwl.service.test_management.application.port.CaseGenerationAlertPort;
 import com.dwl.service.test_management.application.vo.testcase.generation.GeneratedTestCaseVO;
 import com.dwl.service.test_management.application.vo.testcase.generation.TestCaseGenerationVO;
@@ -141,9 +142,11 @@ class AutoCaseGenerationTriggerTest {
                 mock(AdjustRiskLevelCommandHandler.class),
                 mock(CreateRegressionTaskCommandHandler.class),
                 mock(AffectedScopeSelectionCommandHandler.class));
+        GitWebhookCommitProcessor commitProcessor = new GitWebhookCommitProcessor(
+                gitCommitRepository, changeAnalysisRepository, commandService, payloadParser,
+                independentTransactionExecutor);
         GitWebhookCommandHandler webhookHandler = new GitWebhookCommandHandler(
-                gitRepositoryInfoPort, gitCommitRepository, changeAnalysisRepository,
-                commandService, signatureVerifier, payloadParser, independentTransactionExecutor);
+                gitRepositoryInfoPort, signatureVerifier, payloadParser, commitProcessor);
         GitPollingProperties properties = new GitPollingProperties();
         properties.setEnabled(true);
         properties.setWorkDir("./target/git-polling-trigger-test");

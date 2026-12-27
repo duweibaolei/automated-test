@@ -1,7 +1,7 @@
 package com.dwl.service.system.application.service.permission;
 
 import com.dwl.common.ddd.ApplicationService;
-import com.dwl.service.system.application.handler.permission.UserPermissionQueryHandler;
+import com.dwl.service.system.application.handler.permission.query.UserPermissionQueryHandler;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,6 +28,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class UserPermissionQueryService implements ApplicationService {
 
+    /** 协作依赖：{@link UserPermissionQueryHandler} */
     private final UserPermissionQueryHandler userPermissionQueryHandler;
 
     /**

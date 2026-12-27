@@ -27,7 +27,9 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class PermissionRepositoryImpl implements PermissionRepository {
 
+    /** 协作依赖：{@link PermissionMapper} */
     private final PermissionMapper permissionMapper;
+    /** 协作依赖：{@link RolePermissionMapper} */
     private final RolePermissionMapper rolePermissionMapper;
 
     /**

@@ -23,6 +23,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class AuditLogPageQueryHandler {
 
+    /** 协作依赖：{@link AuditLogMapper} */
     private final AuditLogMapper auditLogMapper;
 
     /**

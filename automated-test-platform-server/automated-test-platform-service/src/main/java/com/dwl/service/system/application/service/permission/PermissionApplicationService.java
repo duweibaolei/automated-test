@@ -5,7 +5,11 @@ import com.dwl.model.domain.system.aggregate.Permission;
 import com.dwl.service.system.application.command.permission.CreatePermissionCommand;
 import com.dwl.service.system.application.command.permission.DeletePermissionCommand;
 import com.dwl.service.system.application.command.permission.UpdatePermissionCommand;
-import com.dwl.service.system.application.handler.permission.*;
+import com.dwl.service.system.application.handler.permission.command.CreatePermissionCommandHandler;
+import com.dwl.service.system.application.handler.permission.command.DeletePermissionCommandHandler;
+import com.dwl.service.system.application.handler.permission.query.PermissionDetailQueryHandler;
+import com.dwl.service.system.application.handler.permission.query.PermissionTreeQueryHandler;
+import com.dwl.service.system.application.handler.permission.command.UpdatePermissionCommandHandler;
 import com.dwl.service.system.application.query.permission.PermissionDetailQuery;
 import com.dwl.service.system.application.query.permission.PermissionTreeQuery;
 import com.dwl.service.system.application.vo.permission.PermissionVO;
@@ -41,13 +45,16 @@ public class PermissionApplicationService implements ApplicationService {
      *  命令处理器（写操作）
      * ============================================================ */
     private final CreatePermissionCommandHandler createPermissionCommandHandler;
+    /** 协作依赖：{@link UpdatePermissionCommandHandler} */
     private final UpdatePermissionCommandHandler updatePermissionCommandHandler;
+    /** 协作依赖：{@link DeletePermissionCommandHandler} */
     private final DeletePermissionCommandHandler deletePermissionCommandHandler;
 
     /* ============================================================
      *  查询处理器（读操作）
      * ============================================================ */
     private final PermissionTreeQueryHandler permissionTreeQueryHandler;
+    /** 协作依赖：{@link PermissionDetailQueryHandler} */
     private final PermissionDetailQueryHandler permissionDetailQueryHandler;
 
     /* ================================================================

@@ -29,7 +29,9 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class ImpactGraphQueryHandler {
 
+    /** 协作依赖：{@link ChangeAnalysisMapper} */
     private final ChangeAnalysisMapper changeAnalysisMapper;
+    /** 协作依赖：{@link AffectedScopeMapper} */
     private final AffectedScopeMapper affectedScopeMapper;
 
     /**

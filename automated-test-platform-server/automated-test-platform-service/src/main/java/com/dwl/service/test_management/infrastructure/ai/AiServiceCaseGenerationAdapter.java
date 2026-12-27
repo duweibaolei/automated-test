@@ -51,6 +51,7 @@ import static com.dwl.common.util.text.TextUtils.nullToEmpty;
         """)
 public class AiServiceCaseGenerationAdapter implements AiCaseGenerationPort {
 
+    /** 协作依赖：{@link AiServiceClient} */
     private final AiServiceClient aiServiceClient;
 
     /**

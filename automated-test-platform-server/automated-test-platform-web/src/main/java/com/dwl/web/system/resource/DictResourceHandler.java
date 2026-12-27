@@ -24,7 +24,9 @@ import static com.dwl.common.constant.system.PermissionConstant.SYSTEM_DICT_WRIT
 @RequiredArgsConstructor
 public class DictResourceHandler implements SystemResourceHandler {
 
+    /** 协作依赖：{@link DictApplicationService} */
     private final DictApplicationService dictApplicationService;
+    /** 协作依赖：{@link SystemActionBinder} */
     private final SystemActionBinder binder;
 
     /**

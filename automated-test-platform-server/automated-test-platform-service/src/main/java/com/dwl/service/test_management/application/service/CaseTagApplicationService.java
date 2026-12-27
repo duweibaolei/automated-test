@@ -34,9 +34,13 @@ import java.util.List;
         """)
 public class CaseTagApplicationService implements ApplicationService {
 
+    /** 协作依赖：{@link CreateCaseTagCommandHandler} */
     private final CreateCaseTagCommandHandler createCaseTagCommandHandler;
+    /** 协作依赖：{@link UpdateCaseTagCommandHandler} */
     private final UpdateCaseTagCommandHandler updateCaseTagCommandHandler;
+    /** 协作依赖：{@link DeleteCaseTagCommandHandler} */
     private final DeleteCaseTagCommandHandler deleteCaseTagCommandHandler;
+    /** 协作依赖：{@link CaseTagListQueryHandler} */
     private final CaseTagListQueryHandler caseTagListQueryHandler;
 
     /**

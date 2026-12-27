@@ -4,10 +4,10 @@ import com.dwl.common.ddd.ApplicationService;
 import com.dwl.service.test_management.application.command.testcase.CreateTestCaseCommand;
 import com.dwl.service.test_management.application.command.testcase.DeleteTestCaseCommand;
 import com.dwl.service.test_management.application.command.testcase.UpdateTestCaseCommand;
-import com.dwl.service.test_management.application.handler.testcase.CreateTestCaseCommandHandler;
-import com.dwl.service.test_management.application.handler.testcase.DeleteTestCaseCommandHandler;
-import com.dwl.service.test_management.application.handler.testcase.UpdateTestCaseCommandHandler;
-import com.dwl.service.test_management.application.service.testcase.support.TestCaseNoCollisionRetry;
+import com.dwl.service.test_management.application.handler.testcase.command.crud.CreateTestCaseCommandHandler;
+import com.dwl.service.test_management.application.handler.testcase.command.crud.DeleteTestCaseCommandHandler;
+import com.dwl.service.test_management.application.handler.testcase.command.crud.UpdateTestCaseCommandHandler;
+import com.dwl.common.transaction.NoCollisionRetry;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -30,10 +30,14 @@ import org.springframework.stereotype.Service;
         """)
 public class TestCaseCommandService implements ApplicationService {
 
+    /** 协作依赖：{@link CreateTestCaseCommandHandler} */
     private final CreateTestCaseCommandHandler createTestCaseCommandHandler;
+    /** 协作依赖：{@link UpdateTestCaseCommandHandler} */
     private final UpdateTestCaseCommandHandler updateTestCaseCommandHandler;
+    /** 协作依赖：{@link DeleteTestCaseCommandHandler} */
     private final DeleteTestCaseCommandHandler deleteTestCaseCommandHandler;
-    private final TestCaseNoCollisionRetry testCaseNoCollisionRetry;
+    /** 协作依赖：{@link TestCaseNoCollisionRetry} */
+    private final NoCollisionRetry testCaseNoCollisionRetry;
 
     /**
      * 创建测试用例

@@ -5,10 +5,10 @@ import com.dwl.common.result.PageResult;
 import com.dwl.service.quality.application.command.CreateDefectCommand;
 import com.dwl.service.quality.application.command.DefectIdCommand;
 import com.dwl.service.quality.application.command.UpdateDefectCommand;
-import com.dwl.service.quality.application.handler.defect.CreateDefectCommandHandler;
-import com.dwl.service.quality.application.handler.defect.DefectPageQueryHandler;
-import com.dwl.service.quality.application.handler.defect.DeleteDefectCommandHandler;
-import com.dwl.service.quality.application.handler.defect.UpdateDefectCommandHandler;
+import com.dwl.service.quality.application.handler.defect.command.lifecycle.CreateDefectCommandHandler;
+import com.dwl.service.quality.application.handler.defect.query.DefectPageQueryHandler;
+import com.dwl.service.quality.application.handler.defect.command.mutation.DeleteDefectCommandHandler;
+import com.dwl.service.quality.application.handler.defect.command.mutation.UpdateDefectCommandHandler;
 import com.dwl.service.quality.application.query.DefectPageQuery;
 import com.dwl.service.quality.application.vo.DefectVO;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -33,9 +33,13 @@ import org.springframework.stereotype.Service;
         """)
 public class DefectCrudService implements ApplicationService {
 
+    /** 协作依赖：{@link DefectPageQueryHandler} */
     private final DefectPageQueryHandler defectPageQueryHandler;
+    /** 协作依赖：{@link CreateDefectCommandHandler} */
     private final CreateDefectCommandHandler createDefectCommandHandler;
+    /** 协作依赖：{@link UpdateDefectCommandHandler} */
     private final UpdateDefectCommandHandler updateDefectCommandHandler;
+    /** 协作依赖：{@link DeleteDefectCommandHandler} */
     private final DeleteDefectCommandHandler deleteDefectCommandHandler;
 
     /**

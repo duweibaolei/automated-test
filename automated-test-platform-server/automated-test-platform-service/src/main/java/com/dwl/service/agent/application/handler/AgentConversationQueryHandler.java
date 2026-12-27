@@ -36,7 +36,9 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class AgentConversationQueryHandler {
 
+    /** 协作依赖：{@link AgentConversationMapper} */
     private final AgentConversationMapper agentConversationMapper;
+    /** 协作依赖：{@link AgentToolCallMapper} */
     private final AgentToolCallMapper agentToolCallMapper;
 
     /**

@@ -3,11 +3,16 @@ package com.dwl.service.code_analysis.application.service;
 import com.dwl.common.ddd.ApplicationService;
 import com.dwl.common.enums.ErrorCode;
 import com.dwl.common.exception.BusinessException;
-import com.dwl.service.code_analysis.application.command.*;
-import com.dwl.service.code_analysis.application.handler.changeanalysis.AdjustRiskLevelCommandHandler;
-import com.dwl.service.code_analysis.application.handler.changeanalysis.AffectedScopeSelectionCommandHandler;
-import com.dwl.service.code_analysis.application.handler.changeanalysis.CreateChangeAnalysisCommandHandler;
-import com.dwl.service.code_analysis.application.handler.changeanalysis.CreateRegressionTaskCommandHandler;
+import com.dwl.service.code_analysis.application.command.scope.AddManualScopeCommand;
+import com.dwl.service.code_analysis.application.command.analysis.AdjustRiskLevelCommand;
+import com.dwl.service.code_analysis.application.command.analysis.CreateChangeAnalysisCommand;
+import com.dwl.service.code_analysis.application.command.analysis.CreateRegressionTaskCommand;
+import com.dwl.service.code_analysis.application.command.scope.ScopeSelectionTargetCommand;
+import com.dwl.service.code_analysis.application.command.scope.UpdateScopeSelectionCommand;
+import com.dwl.service.code_analysis.application.handler.changeanalysis.command.AdjustRiskLevelCommandHandler;
+import com.dwl.service.code_analysis.application.handler.changeanalysis.command.AffectedScopeSelectionCommandHandler;
+import com.dwl.service.code_analysis.application.handler.changeanalysis.command.CreateChangeAnalysisCommandHandler;
+import com.dwl.service.code_analysis.application.handler.changeanalysis.command.CreateRegressionTaskCommandHandler;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -38,9 +43,13 @@ import static com.dwl.common.constant.code_analysis.CodeAnalysisConstant.ANALYSI
         """)
 public class ChangeAnalysisCommandService implements ApplicationService {
 
+    /** 协作依赖：{@link CreateChangeAnalysisCommandHandler} */
     private final CreateChangeAnalysisCommandHandler createChangeAnalysisCommandHandler;
+    /** 协作依赖：{@link AdjustRiskLevelCommandHandler} */
     private final AdjustRiskLevelCommandHandler adjustRiskLevelCommandHandler;
+    /** 协作依赖：{@link CreateRegressionTaskCommandHandler} */
     private final CreateRegressionTaskCommandHandler createRegressionTaskCommandHandler;
+    /** 协作依赖：{@link AffectedScopeSelectionCommandHandler} */
     private final AffectedScopeSelectionCommandHandler affectedScopeSelectionCommandHandler;
 
     /**

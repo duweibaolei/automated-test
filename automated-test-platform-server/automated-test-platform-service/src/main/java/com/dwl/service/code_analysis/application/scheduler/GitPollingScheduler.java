@@ -23,7 +23,6 @@ import java.util.Optional;
 /**
  * Git 仓库轮询调度器
  * <p>
- * 本地演示场景无法接收 Git Webhook 时的兜底方案。
  * 定时扫描所有已启用的 Git 仓库，对比远端分支头部与本地已记录的最新提交，
  * 有变更则 fetch 新提交并触发变更分析。
  * 默认关闭，需要在配置中设置 {@code atp.git-polling.enabled=true} 启用。
@@ -35,9 +34,13 @@ import java.util.Optional;
 @ConditionalOnProperty(prefix = "atp.git-polling", name = "enabled", havingValue = "true")
 public class GitPollingScheduler {
 
+    /** 协作依赖：{@link GitPollingProperties} */
     private final GitPollingProperties properties;
+    /** 协作依赖：{@link GitRepositoryInfoPort} */
     private final GitRepositoryInfoPort gitRepositoryInfoPort;
+    /** 协作依赖：{@link GitCommitRepository} */
     private final GitCommitRepository gitCommitRepository;
+    /** 协作依赖：{@link GitWebhookCommandHandler} */
     private final GitWebhookCommandHandler gitWebhookCommandHandler;
 
     /**
@@ -124,8 +127,8 @@ public class GitPollingScheduler {
             log.info("检测到分支变更：repoId={}，branch={}，local={}，remote={}",
                     repo.repoId(), branch, localHash, remoteHead);
 
-            // localHash 为 null 表示首次扫描，按从旧到新处理远端最近 maxCommitsPerRepo 个提交，
-            // 首条根提交由统一处理器以自身作为空差异基线，避免起始提交为空导致分析失败
+            /* localHash 为 null 表示首次扫描，按从旧到新处理远端最近 maxCommitsPerRepo 个提交，
+             * 首条根提交由统一处理器以自身作为空差异基线，避免起始提交为空导致分析失败。 */
             List<GitWebhookDTO> newCommits = getRemoteClient().listNewCommits(
                     repo.repoUrl(), repo.credentialType(), repo.credentialKey(),
                     branch, localHash, properties.getMaxCommitsPerRepo());

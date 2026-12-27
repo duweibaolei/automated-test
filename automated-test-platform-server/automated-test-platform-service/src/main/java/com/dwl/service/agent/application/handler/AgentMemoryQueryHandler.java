@@ -25,6 +25,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class AgentMemoryQueryHandler {
 
+    /** 协作依赖：{@link AgentMemoryMapper} */
     private final AgentMemoryMapper agentMemoryMapper;
 
     /**

@@ -18,10 +18,19 @@ import java.io.Serializable;
 public class HealthVO implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
+    /**
+     * 服务状态
+     */
     @Schema(description = "服务状态", example = "UP")
     private String status;
+    /**
+     * 服务名称
+     */
     @Schema(description = "服务名称", example = "automated-test-platform-server")
     private String service;
+    /**
+     * 应用版本号
+     */
     @Schema(description = "应用版本号", example = "1.0.0-SNAPSHOT")
     private String version;
 }

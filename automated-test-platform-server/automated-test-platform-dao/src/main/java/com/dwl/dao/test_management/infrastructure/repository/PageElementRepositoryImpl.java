@@ -26,6 +26,7 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class PageElementRepositoryImpl implements PageElementRepository {
 
+    /** 协作依赖：{@link PageElementMapper} */
     private final PageElementMapper pageElementMapper;
 
     /**

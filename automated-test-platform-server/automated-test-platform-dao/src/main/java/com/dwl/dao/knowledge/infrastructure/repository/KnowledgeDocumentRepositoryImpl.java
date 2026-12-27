@@ -28,7 +28,9 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class KnowledgeDocumentRepositoryImpl implements KnowledgeDocumentRepository {
 
+    /** 协作依赖：{@link KnowledgeDocumentMapper} */
     private final KnowledgeDocumentMapper knowledgeDocumentMapper;
+    /** 协作依赖：{@link KnowledgeChunkMapper} */
     private final KnowledgeChunkMapper knowledgeChunkMapper;
 
     /**

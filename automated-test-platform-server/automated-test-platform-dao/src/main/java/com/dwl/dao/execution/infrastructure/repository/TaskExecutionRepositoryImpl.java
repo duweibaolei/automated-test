@@ -31,8 +31,11 @@ import static com.dwl.common.constant.execution.ExecutionConstant.ACCEPTABLE_STA
 @RequiredArgsConstructor
 public class TaskExecutionRepositoryImpl implements TaskExecutionRepository {
 
+    /** 协作依赖：{@link TaskExecutionMapper} */
     private final TaskExecutionMapper taskExecutionMapper;
+    /** 协作依赖：{@link ExecutionStepResultWriter} */
     private final ExecutionStepResultWriter stepResultWriter;
+    /** 协作依赖：{@link TaskExecutionResultAcceptor} */
     private final TaskExecutionResultAcceptor resultAcceptor;
 
     /**

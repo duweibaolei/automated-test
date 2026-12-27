@@ -24,6 +24,9 @@ import java.util.Objects;
 public class TaskReportGenerationHandler
         implements DomainEventDispatcher.DomainEventHandler<TaskCompletedEvent> {
 
+    /**
+     * 协作依赖：{@link TaskReportGenerationPort}
+     */
     private final TaskReportGenerationPort taskReportGenerationPort;
 
     /**

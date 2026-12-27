@@ -25,6 +25,7 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class TestCaseInfoAcl implements TestCaseInfoPort {
 
+    /** 协作依赖：{@link TestCaseMapper} */
     private final TestCaseMapper testCaseMapper;
 
     /**

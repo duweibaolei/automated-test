@@ -32,6 +32,9 @@ public class EnvVariableCipher {
      */
     private final SecretKeySpec key;
 
+    /**
+     * 安全随机数生成器，用于生成 AES-GCM 初始向量
+     */
     private final SecureRandom secureRandom = new SecureRandom();
 
     /**

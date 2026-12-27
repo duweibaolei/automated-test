@@ -24,6 +24,7 @@ import java.util.Objects;
 public class AffectedScopeSelectionChangedHandler
         implements DomainEventDispatcher.DomainEventHandler<AffectedScopeSelectionChangedEvent> {
 
+    /** 协作依赖：{@link AffectedCaseSelectionPort} */
     private final AffectedCaseSelectionPort affectedCaseSelectionPort;
 
     /**

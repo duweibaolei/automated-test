@@ -27,7 +27,9 @@ import static com.dwl.common.constant.system.PermissionConstant.SYSTEM_REPO_WRIT
 @RequiredArgsConstructor
 public class GitRepositoryResourceHandler implements SystemResourceHandler {
 
+    /** 协作依赖：{@link GitRepositoryApplicationService} */
     private final GitRepositoryApplicationService gitRepositoryApplicationService;
+    /** 协作依赖：{@link SystemActionBinder} */
     private final SystemActionBinder binder;
 
     /**

@@ -38,9 +38,13 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class AffectedCaseSelectionAcl implements AffectedCaseSelectionPort {
 
+    /** 协作依赖：{@link AffectedScopeMapper} */
     private final AffectedScopeMapper affectedScopeMapper;
+    /** 协作依赖：{@link CaseScopeRelationMapper} */
     private final CaseScopeRelationMapper caseScopeRelationMapper;
+    /** 协作依赖：{@link CaseAnalysisRelationMapper} */
     private final CaseAnalysisRelationMapper caseAnalysisRelationMapper;
+    /** 协作依赖：{@link TestCaseMapper} */
     private final TestCaseMapper testCaseMapper;
 
     /**
@@ -58,55 +62,30 @@ public class AffectedCaseSelectionAcl implements AffectedCaseSelectionPort {
         if (Objects.isNull(analysisId)) {
             return 0;
         }
-
-        List<CaseSelectionPolicy.ScopeView> scopeViews = affectedScopeMapper.selectList(
-                        new LambdaQueryWrapper<AffectedScope>()
-                                .eq(AffectedScope::getAnalysisId, analysisId))
-                .stream()
-                .map(scope -> new CaseSelectionPolicy.ScopeView(scope.getScopeType(),
-                        scope.getScopePath(), scope.getImpactKind(), scope.getChangeType(),
-                        scope.getSelectedForRegression()))
-                .collect(Collectors.toList());
+        List<CaseSelectionPolicy.ScopeView> scopeViews = loadScopeViews(analysisId);
         if (scopeViews.isEmpty()) {
             log.info("受影响用例圈选已跳过：没有影响范围，analysisId={}", analysisId);
             return 0;
         }
-
-        List<CaseSelectionPolicy.RuleView> ruleViews = caseScopeRelationMapper
-                .selectList(new LambdaQueryWrapper<>())
-                .stream()
-                .map(rule -> new CaseSelectionPolicy.RuleView(rule.getCaseId(),
-                        rule.getScopeType(), rule.getScopePathPattern()))
-                .collect(Collectors.toList());
+        List<CaseSelectionPolicy.RuleView> ruleViews = loadRuleViews();
         if (ruleViews.isEmpty()) {
             log.info("受影响用例圈选已跳过：没有用例范围规则，analysisId={}", analysisId);
             return 0;
         }
-
         // 过滤规则中指向已删除或不存在用例的悬空 case_id，避免先写关联再在创建任务时失败
         ruleViews = filterDanglingRules(ruleViews, analysisId);
         if (ruleViews.isEmpty()) {
             log.info("受影响用例圈选已跳过：所有规则均为悬空规则，analysisId={}", analysisId);
             return 0;
         }
-
         Set<Long> existingCaseIds = caseAnalysisRelationMapper.selectList(
                         new LambdaQueryWrapper<CaseAnalysisRelation>()
                                 .eq(CaseAnalysisRelation::getAnalysisId, analysisId))
-                .stream()
-                .map(CaseAnalysisRelation::getCaseId)
-                .filter(Objects::nonNull)
+                .stream().map(CaseAnalysisRelation::getCaseId).filter(Objects::nonNull)
                 .collect(Collectors.toSet());
-
         List<CaseSelectionPolicy.SelectionItem> plan =
                 CaseSelectionPolicy.plan(analysisId, scopeViews, ruleViews, existingCaseIds);
-
-        int inserted = 0;
-        for (CaseSelectionPolicy.SelectionItem item : plan) {
-            if (insertRelation(item)) {
-                inserted++;
-            }
-        }
+        int inserted = insertRelations(plan);
         log.info("受影响用例圈选完成：analysisId={}，scopes={}，rules={}，"
                         + "existingCases={}，inserted={}",
                 analysisId, scopeViews.size(), ruleViews.size(), existingCaseIds.size(), inserted);
@@ -127,32 +106,15 @@ public class AffectedCaseSelectionAcl implements AffectedCaseSelectionPort {
         if (Objects.isNull(analysisId)) {
             return 0;
         }
-
-        List<CaseSelectionPolicy.ScopeView> scopeViews = affectedScopeMapper.selectList(
-                        new LambdaQueryWrapper<AffectedScope>()
-                                .eq(AffectedScope::getAnalysisId, analysisId))
-                .stream()
-                .map(scope -> new CaseSelectionPolicy.ScopeView(scope.getScopeType(),
-                        scope.getScopePath(), scope.getImpactKind(), scope.getChangeType(),
-                        scope.getSelectedForRegression()))
-                .collect(Collectors.toList());
-
-        List<CaseSelectionPolicy.RuleView> ruleViews = caseScopeRelationMapper
-                .selectList(new LambdaQueryWrapper<>())
-                .stream()
-                .map(rule -> new CaseSelectionPolicy.RuleView(rule.getCaseId(),
-                        rule.getScopeType(), rule.getScopePathPattern()))
-                .collect(Collectors.toList());
+        List<CaseSelectionPolicy.ScopeView> scopeViews = loadScopeViews(analysisId);
+        List<CaseSelectionPolicy.RuleView> ruleViews = loadRuleViews();
         if (!ruleViews.isEmpty()) {
             ruleViews = filterDanglingRules(ruleViews, analysisId);
         }
-
         List<CaseSelectionPolicy.SelectionItem> plan =
                 CaseSelectionPolicy.plan(analysisId, scopeViews, ruleViews, Set.of());
         Set<Long> desiredCaseIds = plan.stream()
-                .map(CaseSelectionPolicy.SelectionItem::caseId)
-                .collect(Collectors.toSet());
-
+                .map(CaseSelectionPolicy.SelectionItem::caseId).collect(Collectors.toSet());
         List<CaseAnalysisRelation> existingRelations = caseAnalysisRelationMapper.selectList(
                 new LambdaQueryWrapper<CaseAnalysisRelation>()
                         .eq(CaseAnalysisRelation::getAnalysisId, analysisId));
@@ -163,22 +125,60 @@ public class AffectedCaseSelectionAcl implements AffectedCaseSelectionPort {
                 removed++;
             }
         }
-
         Set<Long> remainingCaseIds = existingRelations.stream()
-                .map(CaseAnalysisRelation::getCaseId)
-                .filter(desiredCaseIds::contains)
+                .map(CaseAnalysisRelation::getCaseId).filter(desiredCaseIds::contains)
                 .collect(Collectors.toSet());
+        int inserted = insertRelations(plan.stream()
+                .filter(item -> !remainingCaseIds.contains(item.caseId())).toList());
+        log.info("受影响用例重算完成：analysisId={}，desired={}，removed={}，inserted={}",
+                analysisId, desiredCaseIds.size(), removed, inserted);
+        return inserted;
+    }
+
+    /**
+     * 加载分析下的影响范围视图
+     *
+     * @param analysisId 分析 ID
+     * @return 影响范围视图列表
+     */
+    private List<CaseSelectionPolicy.ScopeView> loadScopeViews(Long analysisId) {
+        return affectedScopeMapper.selectList(
+                        new LambdaQueryWrapper<AffectedScope>()
+                                .eq(AffectedScope::getAnalysisId, analysisId))
+                .stream()
+                .map(scope -> new CaseSelectionPolicy.ScopeView(scope.getScopeType(),
+                        scope.getScopePath(), scope.getImpactKind(), scope.getChangeType(),
+                        scope.getSelectedForRegression()))
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * 加载全部用例范围规则视图
+     *
+     * @return 规则视图列表
+     */
+    private List<CaseSelectionPolicy.RuleView> loadRuleViews() {
+        return caseScopeRelationMapper
+                .selectList(new LambdaQueryWrapper<>())
+                .stream()
+                .map(rule -> new CaseSelectionPolicy.RuleView(rule.getCaseId(),
+                        rule.getScopeType(), rule.getScopePathPattern()))
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * 批量写入圈选计划中的用例关联
+     *
+     * @param plan 圈选计划
+     * @return 新增关联数量
+     */
+    private int insertRelations(List<CaseSelectionPolicy.SelectionItem> plan) {
         int inserted = 0;
         for (CaseSelectionPolicy.SelectionItem item : plan) {
-            if (remainingCaseIds.contains(item.caseId())) {
-                continue;
-            }
             if (insertRelation(item)) {
                 inserted++;
             }
         }
-        log.info("受影响用例重算完成：analysisId={}，desired={}，removed={}，inserted={}",
-                analysisId, desiredCaseIds.size(), removed, inserted);
         return inserted;
     }
 

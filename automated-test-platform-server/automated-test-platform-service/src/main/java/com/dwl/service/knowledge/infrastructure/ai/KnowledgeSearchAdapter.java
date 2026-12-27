@@ -38,12 +38,23 @@ import java.util.stream.Collectors;
         """)
 public class KnowledgeSearchAdapter implements KnowledgeSearchPort {
 
+    /** 协作依赖：{@link KnowledgeChunkMapper} */
     private final KnowledgeChunkMapper knowledgeChunkMapper;
 
+    /** 协作依赖：{@link AiServiceClient} */
     private final AiServiceClient aiServiceClient;
 
+    /** 协作依赖：{@link KnowledgeProperties} */
     private final KnowledgeProperties knowledgeProperties;
 
+    /**
+     * 在指定知识库内检索
+     *
+     * @param knowledgeBaseId 知识库 ID，为空表示全部启用知识库
+     * @param query           查询文本
+     * @param topK            返回条数上限，小于等于 0 时使用配置默认值
+     * @return 命中切片列表，按相似度降序
+     */
     @Override
     public List<KnowledgeSnippet> search(Long knowledgeBaseId, String query, int topK) {
         if (!knowledgeProperties.isEnabled() || !StringUtils.isNotNull(query)) {

@@ -25,6 +25,7 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class TestCaseStepStore {
 
+    /** 协作依赖：{@link CaseStepMapper} */
     private final CaseStepMapper caseStepMapper;
 
     /**

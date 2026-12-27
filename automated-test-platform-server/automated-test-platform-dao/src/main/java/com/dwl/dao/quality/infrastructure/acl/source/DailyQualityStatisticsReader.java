@@ -39,10 +39,15 @@ import static com.dwl.common.constant.quality.QualityConstant.UNSPECIFIED_ENV_ID
 @RequiredArgsConstructor
 public class DailyQualityStatisticsReader {
 
+    /** 协作依赖：{@link TestTaskMapper} */
     private final TestTaskMapper testTaskMapper;
+    /** 协作依赖：{@link TaskExecutionMapper} */
     private final TaskExecutionMapper taskExecutionMapper;
+    /** 协作依赖：{@link TestCaseMapper} */
     private final TestCaseMapper testCaseMapper;
+    /** 协作依赖：{@link EnvironmentMapper} */
     private final EnvironmentMapper environmentMapper;
+    /** 协作依赖：{@link DefectRecordMapper} */
     private final DefectRecordMapper defectRecordMapper;
 
     /**
@@ -56,7 +61,36 @@ public class DailyQualityStatisticsReader {
     public List<DailyQualitySnapshot> loadDailyStatistics(LocalDate statDate) {
         LocalDateTime dayStart = statDate.atStartOfDay();
         LocalDateTime dayEnd = dayStart.plusDays(1);
+        TaskScope scope = loadTaskScope(dayStart, dayEnd);
+        List<TaskExecution> executions = scope.dimensions().isEmpty() ? List.of()
+                : taskExecutionMapper.selectList(new LambdaQueryWrapper<TaskExecution>()
+                .in(TaskExecution::getTaskId, scope.dimensions().keySet())
+                .in(TaskExecution::getStatus, TERMINAL_EXECUTION_STATUSES));
+        // 仅统计任务当前执行次数的执行记录，重跑历史轮次不重复计入日统计
+        Map<DimensionKey, List<TaskExecution>> executionsByDimension = executions.stream()
+                .filter(execution -> scope.dimensions().containsKey(execution.getTaskId()))
+                .filter(execution -> Objects.equals(execution.getAttemptNo(),
+                        scope.attempts().get(execution.getTaskId())))
+                .collect(Collectors.groupingBy(execution -> scope.dimensions().get(execution.getTaskId())));
+        Map<Long, TestCase> caseMap = loadCases(executions);
+        Map<Long, String> envNames = loadEnvironmentNames(executionsByDimension.keySet());
+        int newDefects = (int) countDefects(new LambdaQueryWrapper<DefectRecord>()
+                .ge(DefectRecord::getCreatedAt, dayStart)
+                .lt(DefectRecord::getCreatedAt, dayEnd));
+        int resolvedDefects = (int) countDefects(new LambdaQueryWrapper<DefectRecord>()
+                .ge(DefectRecord::getResolvedAt, dayStart)
+                .lt(DefectRecord::getResolvedAt, dayEnd));
+        return buildSnapshots(statDate, executionsByDimension, caseMap, envNames, newDefects, resolvedDefects);
+    }
 
+    /**
+     * 加载当天结束的任务及统计维度与执行次数
+     *
+     * @param dayStart 当天开始时间
+     * @param dayEnd   次日开始时间
+     * @return 任务维度与执行次数映射
+     */
+    private TaskScope loadTaskScope(LocalDateTime dayStart, LocalDateTime dayEnd) {
         List<TestTask> tasks = testTaskMapper.selectList(new LambdaQueryWrapper<TestTask>()
                 .in(TestTask::getStatus, TERMINAL_TASK_STATUSES)
                 .ge(TestTask::getEndTime, dayStart)
@@ -69,27 +103,25 @@ public class DailyQualityStatisticsReader {
                 taskAttempts.put(task.getId(), ExecutionAttemptSupport.attemptOf(task));
             }
         }
+        return new TaskScope(taskDimensions, taskAttempts);
+    }
 
-        List<TaskExecution> executions = taskDimensions.isEmpty() ? List.of()
-                : taskExecutionMapper.selectList(new LambdaQueryWrapper<TaskExecution>()
-                .in(TaskExecution::getTaskId, taskDimensions.keySet())
-                .in(TaskExecution::getStatus, TERMINAL_EXECUTION_STATUSES));
-        // 仅统计任务当前执行次数的执行记录，重跑历史轮次不重复计入日统计
-        Map<DimensionKey, List<TaskExecution>> executionsByDimension = executions.stream()
-                .filter(execution -> taskDimensions.containsKey(execution.getTaskId()))
-                .filter(execution -> Objects.equals(execution.getAttemptNo(),
-                        taskAttempts.get(execution.getTaskId())))
-                .collect(Collectors.groupingBy(execution -> taskDimensions.get(execution.getTaskId())));
-
-        Map<Long, TestCase> caseMap = loadCases(executions);
-        Map<Long, String> envNames = loadEnvironmentNames(executionsByDimension.keySet());
-        int newDefects = (int) countDefects(new LambdaQueryWrapper<DefectRecord>()
-                .ge(DefectRecord::getCreatedAt, dayStart)
-                .lt(DefectRecord::getCreatedAt, dayEnd));
-        int resolvedDefects = (int) countDefects(new LambdaQueryWrapper<DefectRecord>()
-                .ge(DefectRecord::getResolvedAt, dayStart)
-                .lt(DefectRecord::getResolvedAt, dayEnd));
-
+    /**
+     * 组装各维度质量日统计快照
+     *
+     * @param statDate             统计日期
+     * @param executionsByDimension 按维度分组的执行记录
+     * @param caseMap              用例映射
+     * @param envNames             环境名称映射
+     * @param newDefects           新增缺陷数
+     * @param resolvedDefects      已解决缺陷数
+     * @return 质量日统计快照列表
+     */
+    private List<DailyQualitySnapshot> buildSnapshots(LocalDate statDate,
+                                                      Map<DimensionKey, List<TaskExecution>> executionsByDimension,
+                                                      Map<Long, TestCase> caseMap,
+                                                      Map<Long, String> envNames, int newDefects,
+                                                      int resolvedDefects) {
         DimensionKey unspecified = new DimensionKey(UNSPECIFIED_ENV_ID, UNKNOWN_BROWSER_TYPE);
         List<DailyQualitySnapshot> snapshots = new ArrayList<>();
         boolean containsUnspecified = false;
@@ -107,6 +139,15 @@ public class DailyQualityStatisticsReader {
         snapshots.sort(Comparator.comparing(DailyQualitySnapshot::envId)
                 .thenComparing(DailyQualitySnapshot::browserType));
         return snapshots;
+    }
+
+    /**
+     * 当天任务维度与执行次数
+     *
+     * @param dimensions 任务 ID 到维度的映射
+     * @param attempts   任务 ID 到执行次数的映射
+     */
+    private record TaskScope(Map<Long, DimensionKey> dimensions, Map<Long, Integer> attempts) {
     }
 
     /**

@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class RecordAuditLogCommandHandler {
 
+    /** 协作依赖：{@link AuditLogRepository} */
     private final AuditLogRepository auditLogRepository;
 
     /**

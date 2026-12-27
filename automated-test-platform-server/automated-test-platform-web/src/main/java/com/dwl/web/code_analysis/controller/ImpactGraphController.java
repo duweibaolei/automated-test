@@ -34,6 +34,7 @@ import org.springframework.web.bind.annotation.RequestParam;
         """)
 public class ImpactGraphController implements ApiActionProvider {
 
+    /** 协作依赖：{@link ChangeAnalysisQueryService} */
     private final ChangeAnalysisQueryService changeAnalysisQueryService;
 
     /**

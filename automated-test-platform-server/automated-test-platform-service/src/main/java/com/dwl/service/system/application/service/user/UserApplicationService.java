@@ -2,9 +2,13 @@ package com.dwl.service.system.application.service.user;
 
 import com.dwl.common.ddd.ApplicationService;
 import com.dwl.common.result.PageResult;
-import com.dwl.model.domain.system.aggregate.User;
-import com.dwl.service.system.application.command.user.*;
-import com.dwl.service.system.application.handler.user.*;
+import com.dwl.service.system.application.command.user.CreateUserCommand;
+import com.dwl.service.system.application.command.user.DeleteUserCommand;
+import com.dwl.service.system.application.command.user.LoginUserCommand;
+import com.dwl.service.system.application.command.user.LogoutCommand;
+import com.dwl.service.system.application.command.user.RefreshTokenCommand;
+import com.dwl.service.system.application.command.user.ResetPasswordCommand;
+import com.dwl.service.system.application.command.user.UpdateUserCommand;
 import com.dwl.service.system.application.query.user.UserDetailQuery;
 import com.dwl.service.system.application.query.user.UserPageQuery;
 import com.dwl.service.system.application.vo.auth.LoginVO;
@@ -18,44 +22,27 @@ import org.springframework.stereotype.Service;
 /**
  * 用户应用服务
  * <p>
- * 系统管理域的应用服务入口，Controller 唯一依赖的对象
- * 负责编排 CommandHandler 和 QueryHandler 完成用例，不包含业务规则
- * 写操作走 CommandHandler, 读操作走 QueryHandler, CQRS 隔离
+ * 系统管理域的应用服务入口，Controller 唯一依赖的对象；认证、管理与查询分别委托
+ * {@link UserAuthService}、{@link UserManagementService}、{@link UserQueryService}
  *
  * @Author ByDWL
  */
 @Schema(description = """
         用户应用服务
         
-        系统管理域的应用服务入口，Controller 唯一依赖的对象
-        负责编排 CommandHandler 和 QueryHandler 完成用例，不包含业务规则
-        写操作走 CommandHandler, 读操作走 QueryHandler, CQRS 隔离
+        系统管理域的应用服务入口，Controller 唯一依赖的对象；认证、管理与查询分别委托 UserAuthService、UserManagementService、UserQueryService
         """)
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class UserApplicationService implements ApplicationService {
 
-    /* ============================================================
-     *  命令处理器（写操作）
-     * ============================================================ */
-    private final CreateUserCommandHandler createUserCommandHandler;
-    private final UpdateUserCommandHandler updateUserCommandHandler;
-    private final DeleteUserCommandHandler deleteUserCommandHandler;
-    private final ResetPasswordCommandHandler resetPasswordCommandHandler;
-    private final LoginUserCommandHandler loginUserCommandHandler;
-    private final RefreshTokenCommandHandler refreshTokenCommandHandler;
-    private final LogoutCommandHandler logoutCommandHandler;
-
-    /* ============================================================
-     *  查询处理器（读操作）
-     * ============================================================ */
-    private final UserPageQueryHandler userPageQueryHandler;
-    private final UserDetailQueryHandler userDetailQueryHandler;
-
-    /* ================================================================
-     * 写操作
-     * ================================================================ */
+    /** 协作依赖：{@link UserAuthService} */
+    private final UserAuthService userAuthService;
+    /** 协作依赖：{@link UserManagementService} */
+    private final UserManagementService userManagementService;
+    /** 协作依赖：{@link UserQueryService} */
+    private final UserQueryService userQueryService;
 
     /**
      * 创建用户
@@ -64,8 +51,7 @@ public class UserApplicationService implements ApplicationService {
      * @return 新用户 ID
      */
     public Long createUser(CreateUserCommand command) {
-        log.info("创建用户：username={}", command.get(User::getUsername));
-        return createUserCommandHandler.handle(command);
+        return userManagementService.createUser(command);
     }
 
     /**
@@ -74,8 +60,7 @@ public class UserApplicationService implements ApplicationService {
      * @param command 更新用户命令（仅更新非空字段）
      */
     public void updateUser(UpdateUserCommand command) {
-        log.info("更新用户：userId={}", command.getUserId());
-        updateUserCommandHandler.handle(command);
+        userManagementService.updateUser(command);
     }
 
     /**
@@ -84,8 +69,7 @@ public class UserApplicationService implements ApplicationService {
      * @param command 重置密码命令
      */
     public void resetPassword(ResetPasswordCommand command) {
-        log.info("重置用户密码：userId={}", command.getUserId());
-        resetPasswordCommandHandler.handle(command);
+        userManagementService.resetPassword(command);
     }
 
     /**
@@ -94,8 +78,7 @@ public class UserApplicationService implements ApplicationService {
      * @param command 删除用户命令
      */
     public void deleteUser(DeleteUserCommand command) {
-        log.info("删除用户：userId={}", command.getUserId());
-        deleteUserCommandHandler.handle(command);
+        userManagementService.deleteUser(command);
     }
 
     /**
@@ -105,8 +88,7 @@ public class UserApplicationService implements ApplicationService {
      * @return 登录结果（令牌与用户信息）
      */
     public LoginVO login(LoginUserCommand command) {
-        log.info("用户登录：username={}", command.getUsername());
-        return loginUserCommandHandler.handle(command);
+        return userAuthService.login(command);
     }
 
     /**
@@ -116,8 +98,7 @@ public class UserApplicationService implements ApplicationService {
      * @return 令牌结果 (令牌 + 类型 + 过期时间)
      */
     public TokenVO refreshToken(RefreshTokenCommand command) {
-        log.info("刷新令牌");
-        return refreshTokenCommandHandler.handle(command);
+        return userAuthService.refreshToken(command);
     }
 
     /**
@@ -126,13 +107,8 @@ public class UserApplicationService implements ApplicationService {
      * @param command 退出登录命令
      */
     public void logout(LogoutCommand command) {
-        log.info("退出登录");
-        logoutCommandHandler.handle(command);
+        userAuthService.logout(command);
     }
-
-    /* ================================================================
-     * 读操作
-     * ================================================================ */
 
     /**
      * 分页查询用户
@@ -141,7 +117,7 @@ public class UserApplicationService implements ApplicationService {
      * @return 分页用户列表
      */
     public PageResult<UserVO> pageUsers(UserPageQuery query) {
-        return userPageQueryHandler.handle(query);
+        return userQueryService.pageUsers(query);
     }
 
     /**
@@ -151,6 +127,6 @@ public class UserApplicationService implements ApplicationService {
      * @return 用户详情 VO
      */
     public UserVO getUserDetail(UserDetailQuery query) {
-        return userDetailQueryHandler.handle(query);
+        return userQueryService.getUserDetail(query);
     }
 }

@@ -6,7 +6,7 @@ import com.dwl.common.enums.testmanagement.HandlingStatus;
 import com.dwl.common.enums.testmanagement.RecommendedAction;
 import com.dwl.common.util.BeanCopyUtils;
 import com.dwl.model.domain.code_analysis.port.AffectedCaseRecord;
-import com.dwl.service.code_analysis.application.vo.AffectedCaseVO;
+import com.dwl.service.code_analysis.application.vo.scope.AffectedCaseVO;
 
 import java.util.Objects;
 

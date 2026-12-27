@@ -32,8 +32,11 @@ import static com.dwl.common.constant.testmanagement.TestManagementConstant.CASE
 @RequiredArgsConstructor
 public class TestCaseAggregateStore {
 
+    /** 协作依赖：{@link TestCaseMapper} */
     private final TestCaseMapper testCaseMapper;
+    /** 协作依赖：{@link CaseScopeRelationMapper} */
     private final CaseScopeRelationMapper caseScopeRelationMapper;
+    /** 协作依赖：{@link CaseVersionMapper} */
     private final CaseVersionMapper caseVersionMapper;
 
     /**

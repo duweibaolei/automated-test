@@ -25,7 +25,9 @@ import static com.dwl.common.constant.system.PermissionConstant.SYSTEM_ENV_WRITE
 @RequiredArgsConstructor
 public class EnvironmentResourceHandler implements SystemResourceHandler {
 
+    /** 协作依赖：{@link EnvironmentApplicationService} */
     private final EnvironmentApplicationService environmentApplicationService;
+    /** 协作依赖：{@link SystemActionBinder} */
     private final SystemActionBinder binder;
 
     /**

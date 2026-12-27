@@ -31,9 +31,13 @@ import static com.dwl.common.constant.execution.ExecutionConstant.FAILED_EXECUTI
 @RequiredArgsConstructor
 public class ExecutionSourceReader {
 
+    /** 协作依赖：{@link TaskExecutionMapper} */
     private final TaskExecutionMapper taskExecutionMapper;
+    /** 协作依赖：{@link TestTaskMapper} */
     private final TestTaskMapper testTaskMapper;
+    /** 协作依赖：{@link TestCaseMapper} */
     private final TestCaseMapper testCaseMapper;
+    /** 协作依赖：{@link ExecutionStepResultMapper} */
     private final ExecutionStepResultMapper executionStepResultMapper;
 
     /**

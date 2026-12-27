@@ -31,6 +31,9 @@ public final class MqTransactionSupport {
     public static void afterCommit(Runnable action) {
         if (TransactionSynchronizationManager.isSynchronizationActive()) {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                /**
+                 * 事务提交后执行发送动作
+                 */
                 @Override
                 public void afterCommit() {
                     action.run();

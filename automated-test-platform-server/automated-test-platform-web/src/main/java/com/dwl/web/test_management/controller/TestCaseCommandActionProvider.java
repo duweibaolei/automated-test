@@ -40,7 +40,9 @@ import static com.dwl.common.constant.common.ActionConstant.*;
         """)
 public class TestCaseCommandActionProvider implements ApiActionProvider {
 
+    /** 协作依赖：{@link TestCaseCommandService} */
     private final TestCaseCommandService testCaseCommandService;
+    /** 协作依赖：{@link TestCaseGenerationService} */
     private final TestCaseGenerationService testCaseGenerationService;
 
     /**

@@ -25,7 +25,9 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class EnvVariableRepositoryImpl implements EnvVariableRepository {
 
+    /** 协作依赖：{@link EnvVariableMapper} */
     private final EnvVariableMapper envVariableMapper;
+    /** 协作依赖：{@link EnvVariableCipher} */
     private final EnvVariableCipher envVariableCipher;
 
     /**

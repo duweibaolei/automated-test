@@ -42,8 +42,11 @@ import java.util.List;
         """)
 public class TestCaseQueryActionProvider implements ApiActionProvider {
 
+    /** 协作依赖：{@link TestCaseQueryService} */
     private final TestCaseQueryService testCaseQueryService;
+    /** 协作依赖：{@link TestCaseStepService} */
     private final TestCaseStepService testCaseStepService;
+    /** 协作依赖：{@link TestCaseVersionService} */
     private final TestCaseVersionService testCaseVersionService;
 
     /**

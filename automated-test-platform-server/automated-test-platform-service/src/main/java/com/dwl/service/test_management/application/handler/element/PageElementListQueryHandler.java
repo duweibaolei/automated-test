@@ -23,6 +23,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class PageElementListQueryHandler {
 
+    /** 协作依赖：{@link PageElementMapper} */
     private final PageElementMapper pageElementMapper;
 
     /**

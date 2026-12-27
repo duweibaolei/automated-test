@@ -7,6 +7,7 @@ import com.dwl.common.transaction.IndependentTransactionExecutor;
 import com.dwl.model.domain.agent.repository.AgentConversationRepository;
 import com.dwl.model.domain.agent.repository.AgentMemoryRepository;
 import com.dwl.model.domain.agent.repository.AgentToolCallRepository;
+import com.dwl.service.agent.application.handler.memory.AgentMemoryPersistenceSupport;
 import com.dwl.service.agent.infrastructure.ai.AgentMemoryEmbeddingAdapter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -48,9 +49,12 @@ class AgentRunCommandHandlerTest {
     private final IndependentTransactionExecutor independentTransactionExecutor =
             mock(IndependentTransactionExecutor.class);
 
+    private final AgentMemoryPersistenceSupport memoryPersistenceSupport =
+            new AgentMemoryPersistenceSupport(agentMemoryRepository, agentMemoryEmbeddingAdapter);
+
     private final AgentRunCommandHandler handler = new AgentRunCommandHandler(
-            mock(AiServiceClient.class), agentConversationRepository, agentMemoryRepository,
-            agentToolCallRepository, agentMemoryEmbeddingAdapter, independentTransactionExecutor);
+            mock(AiServiceClient.class), agentConversationRepository,
+            agentToolCallRepository, memoryPersistenceSupport, independentTransactionExecutor);
 
     @BeforeEach
     void setUp() {

@@ -31,6 +31,7 @@ import java.util.Objects;
         """)
 public class LoginTokenCache {
 
+    /** 协作依赖：{@link StringRedisTemplate} */
     private final StringRedisTemplate redisTemplate;
 
     /**

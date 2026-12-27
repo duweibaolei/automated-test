@@ -35,9 +35,13 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class EnvVariableApplicationService implements ApplicationService {
 
+    /** 协作依赖：{@link CreateEnvVariableCommandHandler} */
     private final CreateEnvVariableCommandHandler createEnvVariableCommandHandler;
+    /** 协作依赖：{@link UpdateEnvVariableCommandHandler} */
     private final UpdateEnvVariableCommandHandler updateEnvVariableCommandHandler;
+    /** 协作依赖：{@link DeleteEnvVariableCommandHandler} */
     private final DeleteEnvVariableCommandHandler deleteEnvVariableCommandHandler;
+    /** 协作依赖：{@link EnvVariablePageQueryHandler} */
     private final EnvVariablePageQueryHandler envVariablePageQueryHandler;
 
     /**

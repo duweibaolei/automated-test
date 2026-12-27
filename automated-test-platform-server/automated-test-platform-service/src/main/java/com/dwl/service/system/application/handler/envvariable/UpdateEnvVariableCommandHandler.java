@@ -27,6 +27,7 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class UpdateEnvVariableCommandHandler {
 
+    /** 协作依赖：{@link EnvVariableRepository} */
     private final EnvVariableRepository envVariableRepository;
 
     /**

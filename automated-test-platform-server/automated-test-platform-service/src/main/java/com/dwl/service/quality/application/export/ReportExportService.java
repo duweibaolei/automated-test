@@ -7,9 +7,9 @@ import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.quality.aggregate.QualityDailyStats;
 import com.dwl.model.domain.quality.aggregate.TestReport;
 import com.dwl.service.quality.application.export.TabularExportWriter.Sheet;
-import com.dwl.service.quality.application.handler.report.QualityTrendQueryHandler;
-import com.dwl.service.quality.application.handler.report.ReportDetailQueryHandler;
-import com.dwl.service.quality.application.handler.report.ReportFailedCaseQueryHandler;
+import com.dwl.service.quality.application.handler.report.query.quality.QualityTrendQueryHandler;
+import com.dwl.service.quality.application.handler.report.query.report.ReportDetailQueryHandler;
+import com.dwl.service.quality.application.handler.report.query.report.ReportFailedCaseQueryHandler;
 import com.dwl.service.quality.application.query.QualityTrendQuery;
 import com.dwl.service.quality.application.vo.FailedCaseVO;
 import com.dwl.service.quality.application.vo.QualityTrendVO;
@@ -50,9 +50,13 @@ public class ReportExportService {
      */
     private static final DateTimeFormatter FILE_DATE = DateTimeFormatter.ofPattern(EXPORT_FILE_DATE_PATTERN);
 
+    /** 协作依赖：{@link ReportDetailQueryHandler} */
     private final ReportDetailQueryHandler reportDetailQueryHandler;
+    /** 协作依赖：{@link ReportFailedCaseQueryHandler} */
     private final ReportFailedCaseQueryHandler reportFailedCaseQueryHandler;
+    /** 协作依赖：{@link QualityTrendQueryHandler} */
     private final QualityTrendQueryHandler qualityTrendQueryHandler;
+    /** 协作依赖：{@link TabularExportWriter} */
     private final TabularExportWriter tabularExportWriter;
 
     /**

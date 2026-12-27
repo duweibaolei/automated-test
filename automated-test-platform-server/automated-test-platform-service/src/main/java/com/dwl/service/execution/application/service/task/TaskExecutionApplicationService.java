@@ -5,12 +5,12 @@ import com.dwl.model.domain.execution.port.execution.ArtifactContent;
 import com.dwl.model.domain.execution.port.execution.ExecutionArtifactStorage;
 import com.dwl.model.domain.execution.port.execution.StoredArtifact;
 import com.dwl.service.execution.application.command.lifecycle.TriggerTestTaskCommand;
-import com.dwl.service.execution.application.handler.execution.ExecutionLogQueryHandler;
-import com.dwl.service.execution.application.handler.execution.ExecutionStepListQueryHandler;
-import com.dwl.service.execution.application.handler.execution.TaskExecutionListQueryHandler;
-import com.dwl.service.execution.application.handler.execution.TriggerTestTaskCommandHandler;
-import com.dwl.service.execution.application.query.ExecutionStepListQuery;
-import com.dwl.service.execution.application.query.TaskExecutionListQuery;
+import com.dwl.service.execution.application.handler.execution.query.ExecutionLogQueryHandler;
+import com.dwl.service.execution.application.handler.execution.query.ExecutionStepListQueryHandler;
+import com.dwl.service.execution.application.handler.execution.query.TaskExecutionListQueryHandler;
+import com.dwl.service.execution.application.handler.execution.command.TriggerTestTaskCommandHandler;
+import com.dwl.service.execution.application.query.debug.ExecutionStepListQuery;
+import com.dwl.service.execution.application.query.task.TaskExecutionListQuery;
 import com.dwl.service.execution.application.vo.artifact.ArtifactUrlVO;
 import com.dwl.service.execution.application.vo.execution.ExecutionLogsVO;
 import com.dwl.service.execution.application.vo.execution.ExecutionStepVO;
@@ -39,10 +39,15 @@ import java.util.List;
         """)
 public class TaskExecutionApplicationService implements ApplicationService {
 
+    /** 协作依赖：{@link TriggerTestTaskCommandHandler} */
     private final TriggerTestTaskCommandHandler triggerTestTaskCommandHandler;
+    /** 协作依赖：{@link TaskExecutionListQueryHandler} */
     private final TaskExecutionListQueryHandler taskExecutionListQueryHandler;
+    /** 协作依赖：{@link ExecutionStepListQueryHandler} */
     private final ExecutionStepListQueryHandler executionStepListQueryHandler;
+    /** 协作依赖：{@link ExecutionLogQueryHandler} */
     private final ExecutionLogQueryHandler executionLogQueryHandler;
+    /** 协作依赖：{@link ExecutionArtifactStorage} */
     private final ExecutionArtifactStorage executionArtifactStorage;
 
     /**

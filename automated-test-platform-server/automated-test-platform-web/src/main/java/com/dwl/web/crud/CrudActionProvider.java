@@ -3,31 +3,11 @@ package com.dwl.web.crud;
 import com.dwl.common.enums.ErrorCode;
 import com.dwl.common.enums.action.ActionOperation;
 import com.dwl.common.exception.BusinessException;
-import com.dwl.service.knowledge.application.command.CreateKnowledgeBaseCommand;
-import com.dwl.service.knowledge.application.command.DeleteKnowledgeBaseCommand;
-import com.dwl.service.knowledge.application.command.UpdateKnowledgeBaseCommand;
-import com.dwl.service.knowledge.application.query.KnowledgeBasePageQuery;
-import com.dwl.service.knowledge.application.service.KnowledgeApplicationService;
-import com.dwl.service.quality.application.command.CreateDefectCommand;
-import com.dwl.service.quality.application.command.DefectIdCommand;
-import com.dwl.service.quality.application.command.UpdateDefectCommand;
-import com.dwl.service.quality.application.query.DefectPageQuery;
-import com.dwl.service.quality.application.service.defect.DefectCrudService;
-import com.dwl.service.test_management.application.command.dataset.TestDataSetCreateCommand;
-import com.dwl.service.test_management.application.command.dataset.TestDataSetUpdateCommand;
-import com.dwl.service.test_management.application.command.element.PageElementCreateCommand;
-import com.dwl.service.test_management.application.command.element.PageElementUpdateCommand;
-import com.dwl.service.test_management.application.command.link.BusinessLinkCreateCommand;
-import com.dwl.service.test_management.application.command.link.BusinessLinkUpdateCommand;
-import com.dwl.service.test_management.application.command.tag.CaseTagCreateCommand;
-import com.dwl.service.test_management.application.command.tag.CaseTagUpdateCommand;
-import com.dwl.service.test_management.application.service.BusinessLinkApplicationService;
-import com.dwl.service.test_management.application.service.CaseTagApplicationService;
-import com.dwl.service.test_management.application.service.PageElementApplicationService;
-import com.dwl.service.test_management.application.service.TestDataSetApplicationService;
 import com.dwl.web.action.ApiAction;
 import com.dwl.web.action.ApiActionProvider;
 import com.dwl.web.action.ApiDomain;
+import com.dwl.web.crud.resource.CaseCrudResources;
+import com.dwl.web.crud.resource.DefectKnowledgeCrudResources;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -40,12 +20,12 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.ObjectMapper;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
 import static com.dwl.common.constant.common.ActionConstant.RESOURCE_ID_REQUIRED_MESSAGE;
-import static com.dwl.common.constant.system.PermissionConstant.*;
 
 /**
  * 通用增删改查动作提供器
@@ -64,13 +44,12 @@ import static com.dwl.common.constant.system.PermissionConstant.*;
         """)
 public class CrudActionProvider implements ApiActionProvider {
 
+    /** 协作依赖：{@link ObjectMapper} */
     private final ObjectMapper objectMapper;
-    private final CaseTagApplicationService caseTagService;
-    private final PageElementApplicationService pageElementService;
-    private final TestDataSetApplicationService testDataSetService;
-    private final BusinessLinkApplicationService businessLinkService;
-    private final DefectCrudService defectCrudService;
-    private final KnowledgeApplicationService knowledgeService;
+    /** 协作依赖：{@link CaseCrudResources} */
+    private final CaseCrudResources caseCrudResources;
+    /** 协作依赖：{@link DefectKnowledgeCrudResources} */
+    private final DefectKnowledgeCrudResources defectKnowledgeCrudResources;
 
     /**
      * 执行通用增删改查
@@ -117,76 +96,14 @@ public class CrudActionProvider implements ApiActionProvider {
     }
 
     /**
-     * 注册允许通用访问的资源
+     * 合并各业务域注册的 CRUD 资源
      *
      * @return 资源映射
      */
     private Map<String, CrudResource> resources() {
-        return Map.of(
-                "caseTag", new CrudResource("caseTag", CASE_READ, CASE_WRITE, Void.class,
-                        CaseTagCreateCommand.class, CaseTagUpdateCommand.class,
-                        query -> caseTagService.list(),
-                        body -> caseTagService.create((CaseTagCreateCommand) body),
-                        (id, body) -> caseTagService.update(id, (CaseTagUpdateCommand) body),
-                        id -> {
-                            caseTagService.delete(id);
-                            return null;
-                        }),
-                "pageElement", new CrudResource("pageElement", CASE_READ, CASE_WRITE, Void.class,
-                        PageElementCreateCommand.class, PageElementUpdateCommand.class,
-                        query -> pageElementService.list(),
-                        body -> pageElementService.create((PageElementCreateCommand) body),
-                        (id, body) -> pageElementService.update(id, (PageElementUpdateCommand) body),
-                        id -> {
-                            pageElementService.delete(id);
-                            return null;
-                        }),
-                "testDataSet", new CrudResource("testDataSet", CASE_READ, CASE_WRITE, Void.class,
-                        TestDataSetCreateCommand.class, TestDataSetUpdateCommand.class,
-                        query -> testDataSetService.list(),
-                        body -> testDataSetService.create((TestDataSetCreateCommand) body),
-                        (id, body) -> testDataSetService.update(id, (TestDataSetUpdateCommand) body),
-                        id -> {
-                            testDataSetService.delete(id);
-                            return null;
-                        }),
-                "businessLink", new CrudResource("businessLink", CASE_READ, CASE_WRITE, Void.class,
-                        BusinessLinkCreateCommand.class, BusinessLinkUpdateCommand.class,
-                        query -> businessLinkService.list(),
-                        body -> businessLinkService.create((BusinessLinkCreateCommand) body),
-                        (id, body) -> businessLinkService.update(id, (BusinessLinkUpdateCommand) body),
-                        id -> {
-                            businessLinkService.delete(id);
-                            return null;
-                        }),
-                "defect", new CrudResource("defect", REPORT_READ, REPORT_WRITE, DefectPageQuery.class,
-                        CreateDefectCommand.class, UpdateDefectCommand.class,
-                        query -> defectCrudService.pageDefects((DefectPageQuery) query),
-                        body -> defectCrudService.createDefect((CreateDefectCommand) body),
-                        (id, body) -> {
-                            UpdateDefectCommand update = (UpdateDefectCommand) body;
-                            update.setDefectId(id);
-                            defectCrudService.updateDefect(update);
-                        },
-                        id -> {
-                            defectCrudService.deleteDefect(new DefectIdCommand(id));
-                            return null;
-                        }),
-                "knowledgeBase", new CrudResource("knowledgeBase", KNOWLEDGE_READ, KNOWLEDGE_WRITE,
-                        KnowledgeBasePageQuery.class, CreateKnowledgeBaseCommand.class, UpdateKnowledgeBaseCommand.class,
-                        query -> knowledgeService.pageKnowledgeBases((KnowledgeBasePageQuery) query),
-                        body -> knowledgeService.createKnowledgeBase((CreateKnowledgeBaseCommand) body),
-                        (id, body) -> {
-                            UpdateKnowledgeBaseCommand update = (UpdateKnowledgeBaseCommand) body;
-                            update.setBaseId(id);
-                            knowledgeService.updateKnowledgeBase(update);
-                        },
-                        id -> {
-                            knowledgeService.deleteKnowledgeBase(
-                                    DeleteKnowledgeBaseCommand.builder()
-                                            .baseId(id).build());
-                            return null;
-                        }));
+        Map<String, CrudResource> resources = new LinkedHashMap<>(caseCrudResources.resources());
+        resources.putAll(defectKnowledgeCrudResources.resources());
+        return resources;
     }
 
     /**
@@ -217,7 +134,8 @@ public class CrudActionProvider implements ApiActionProvider {
      * @param operation 操作类型
      */
     private void checkAuthority(CrudResource resource, String operation) {
-        String authority = ActionOperation.LIST.getCode().equals(operation) ? resource.readAuthority() : resource.writeAuthority();
+        String authority = ActionOperation.LIST.getCode().equals(operation)
+                ? resource.readAuthority() : resource.writeAuthority();
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         boolean allowed = Objects.nonNull(authentication) && authentication.getAuthorities().stream()
                 .anyMatch(granted -> authority.equals(granted.getAuthority()));

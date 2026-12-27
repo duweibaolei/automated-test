@@ -36,7 +36,9 @@ import java.util.Objects;
 @ConditionalOnProperty(name = "atp.security.migrate-plaintext", havingValue = "true")
 public class EnvVariableEncryptionMigration implements ApplicationRunner {
 
+    /** 协作依赖：{@link EnvVariableRepository} */
     private final EnvVariableRepository envVariableRepository;
+    /** 协作依赖：{@link EnvVariableCipher} */
     private final EnvVariableCipher envVariableCipher;
 
     /**

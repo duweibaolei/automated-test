@@ -9,9 +9,8 @@ import com.dwl.service.execution.application.command.node.RegisterExecNodeComman
 import com.dwl.service.execution.application.command.node.config.UpdateExecNodeCommand;
 import com.dwl.service.execution.application.command.node.config.UpdateExecScalingConfigCommand;
 import com.dwl.service.execution.application.command.node.runtime.ExecNodeHeartbeatCommand;
-import com.dwl.service.execution.application.handler.node.*;
-import com.dwl.service.execution.application.query.ExecNodeOverviewQuery;
-import com.dwl.service.execution.application.query.ExecNodePageQuery;
+import com.dwl.service.execution.application.query.node.ExecNodeOverviewQuery;
+import com.dwl.service.execution.application.query.node.ExecNodePageQuery;
 import com.dwl.service.execution.application.vo.node.ExecNodeOverviewVO;
 import com.dwl.service.execution.application.vo.node.ExecNodeVO;
 import com.dwl.service.execution.application.vo.scaling.ExecScalingConfigVO;
@@ -23,8 +22,8 @@ import org.springframework.stereotype.Service;
 /**
  * 执行节点应用服务
  * <p>
- * 执行节点的应用服务入口，Controller 唯一依赖的对象；写操作走 CommandHandler，
- * 读操作走 QueryHandler
+ * 执行节点的应用服务入口，Controller 唯一依赖的对象；生命周期写操作委托
+ * {@link ExecNodeLifecycleService}，运行时与查询操作委托 {@link ExecNodeRuntimeService}
  *
  * @Author ByDWL
  */
@@ -34,21 +33,14 @@ import org.springframework.stereotype.Service;
 @Schema(description = """
         执行节点应用服务
         
-        执行节点的应用服务入口，Controller 唯一依赖的对象；写操作走 CommandHandler，
-        读操作走 QueryHandler
+        执行节点的应用服务入口，Controller 唯一依赖的对象；生命周期写操作委托 ExecNodeLifecycleService，运行时与查询操作委托 ExecNodeRuntimeService
         """)
 public class ExecNodeApplicationService implements ApplicationService {
 
-    private final RegisterExecNodeCommandHandler registerExecNodeCommandHandler;
-    private final UpdateExecNodeCommandHandler updateExecNodeCommandHandler;
-    private final DeleteExecNodeCommandHandler deleteExecNodeCommandHandler;
-    private final ExecNodeHeartbeatCommandHandler execNodeHeartbeatCommandHandler;
-    private final ExecNodePageQueryHandler execNodePageQueryHandler;
-    private final EnableExecNodeCommandHandler enableExecNodeCommandHandler;
-    private final DisableExecNodeCommandHandler disableExecNodeCommandHandler;
-    private final ExecNodeOverviewQueryHandler execNodeOverviewQueryHandler;
-    private final ExecScalingConfigQueryHandler execScalingConfigQueryHandler;
-    private final UpdateExecScalingConfigCommandHandler updateExecScalingConfigCommandHandler;
+    /** 协作依赖：{@link ExecNodeLifecycleService} */
+    private final ExecNodeLifecycleService execNodeLifecycleService;
+    /** 协作依赖：{@link ExecNodeRuntimeService} */
+    private final ExecNodeRuntimeService execNodeRuntimeService;
 
     /**
      * 注册执行节点
@@ -57,8 +49,7 @@ public class ExecNodeApplicationService implements ApplicationService {
      * @return 节点 ID
      */
     public Long register(RegisterExecNodeCommand command) {
-        log.info("注册执行节点：name={}，host={}", command.getNodeName(), command.getNodeHost());
-        return registerExecNodeCommandHandler.handle(command);
+        return execNodeLifecycleService.register(command);
     }
 
     /**
@@ -67,8 +58,7 @@ public class ExecNodeApplicationService implements ApplicationService {
      * @param command 更新执行节点命令
      */
     public void update(UpdateExecNodeCommand command) {
-        log.info("更新执行节点：nodeId={}，name={}", command.getNodeId(), command.getNodeName());
-        updateExecNodeCommandHandler.handle(command);
+        execNodeLifecycleService.update(command);
     }
 
     /**
@@ -77,8 +67,7 @@ public class ExecNodeApplicationService implements ApplicationService {
      * @param command 删除执行节点命令
      */
     public void delete(DeleteExecNodeCommand command) {
-        log.info("删除执行节点：nodeId={}", command.getNodeId());
-        deleteExecNodeCommandHandler.handle(command);
+        execNodeLifecycleService.delete(command);
     }
 
     /**
@@ -87,8 +76,7 @@ public class ExecNodeApplicationService implements ApplicationService {
      * @param command 执行节点心跳命令
      */
     public void heartbeat(ExecNodeHeartbeatCommand command) {
-        log.debug("上报执行节点心跳：nodeId={}", command.getNodeId());
-        execNodeHeartbeatCommandHandler.handle(command);
+        execNodeRuntimeService.heartbeat(command);
     }
 
     /**
@@ -98,8 +86,7 @@ public class ExecNodeApplicationService implements ApplicationService {
      * @return 分页结果
      */
     public PageResult<ExecNodeVO> page(ExecNodePageQuery query) {
-        log.info("分页查询执行节点：status={}", query.getStatus());
-        return execNodePageQueryHandler.handle(query);
+        return execNodeRuntimeService.page(query);
     }
 
     /**
@@ -108,8 +95,7 @@ public class ExecNodeApplicationService implements ApplicationService {
      * @param command 启用执行节点命令
      */
     public void enable(EnableExecNodeCommand command) {
-        log.info("启用执行节点：nodeId={}", command.getNodeId());
-        enableExecNodeCommandHandler.handle(command);
+        execNodeLifecycleService.enable(command);
     }
 
     /**
@@ -118,8 +104,7 @@ public class ExecNodeApplicationService implements ApplicationService {
      * @param command 停用执行节点命令
      */
     public void disable(DisableExecNodeCommand command) {
-        log.info("停用执行节点：nodeId={}", command.getNodeId());
-        disableExecNodeCommandHandler.handle(command);
+        execNodeLifecycleService.disable(command);
     }
 
     /**
@@ -129,8 +114,7 @@ public class ExecNodeApplicationService implements ApplicationService {
      * @return 执行节点概览
      */
     public ExecNodeOverviewVO overview(ExecNodeOverviewQuery query) {
-        log.info("查询执行节点概览");
-        return execNodeOverviewQueryHandler.handle(query);
+        return execNodeRuntimeService.overview(query);
     }
 
     /**
@@ -139,7 +123,7 @@ public class ExecNodeApplicationService implements ApplicationService {
      * @return 弹性伸缩配置
      */
     public ExecScalingConfigVO scalingConfig() {
-        return execScalingConfigQueryHandler.handle();
+        return execNodeRuntimeService.scalingConfig();
     }
 
     /**
@@ -148,8 +132,6 @@ public class ExecNodeApplicationService implements ApplicationService {
      * @param command 更新伸缩配置命令
      */
     public void updateScalingConfig(UpdateExecScalingConfigCommand command) {
-        log.info("更新执行节点弹性伸缩配置：min={}，max={}",
-                command.getMinInstances(), command.getMaxInstances());
-        updateExecScalingConfigCommandHandler.handle(command);
+        execNodeRuntimeService.updateScalingConfig(command);
     }
 }

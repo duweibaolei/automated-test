@@ -26,6 +26,7 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class CaseTagRepositoryImpl implements CaseTagRepository {
 
+    /** 协作依赖：{@link CaseTagMapper} */
     private final CaseTagMapper caseTagMapper;
 
     /**

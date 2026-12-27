@@ -4,9 +4,9 @@ import com.dwl.common.ddd.ApplicationService;
 import com.dwl.service.quality.application.command.MarkFailureCommand;
 import com.dwl.service.quality.application.command.PublishReportCommand;
 import com.dwl.service.quality.application.command.UpdateReportConclusionCommand;
-import com.dwl.service.quality.application.handler.report.MarkFailureCommandHandler;
-import com.dwl.service.quality.application.handler.report.PublishReportCommandHandler;
-import com.dwl.service.quality.application.handler.report.UpdateReportConclusionCommandHandler;
+import com.dwl.service.quality.application.handler.report.command.MarkFailureCommandHandler;
+import com.dwl.service.quality.application.handler.report.command.PublishReportCommandHandler;
+import com.dwl.service.quality.application.handler.report.command.UpdateReportConclusionCommandHandler;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -29,8 +29,11 @@ import org.springframework.stereotype.Service;
         """)
 public class ReportCommandService implements ApplicationService {
 
+    /** 协作依赖：{@link PublishReportCommandHandler} */
     private final PublishReportCommandHandler publishReportCommandHandler;
+    /** 协作依赖：{@link UpdateReportConclusionCommandHandler} */
     private final UpdateReportConclusionCommandHandler updateReportConclusionCommandHandler;
+    /** 协作依赖：{@link MarkFailureCommandHandler} */
     private final MarkFailureCommandHandler markFailureCommandHandler;
 
     /**

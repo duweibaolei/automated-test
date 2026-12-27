@@ -32,7 +32,9 @@ import static com.dwl.common.constant.execution.ExecutionConstant.TASK_NO_PREFIX
 @RequiredArgsConstructor
 public class TestTaskRepositoryImpl implements TestTaskRepository {
 
+    /** 协作依赖：{@link TestTaskMapper} */
     private final TestTaskMapper testTaskMapper;
+    /** 协作依赖：{@link TaskCaseRelationMapper} */
     private final TaskCaseRelationMapper taskCaseRelationMapper;
 
     /**

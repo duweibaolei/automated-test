@@ -1,7 +1,7 @@
 package com.dwl.web.code_analysis.controller;
 
 import com.dwl.common.result.R;
-import com.dwl.service.code_analysis.application.command.GitWebhookCommand;
+import com.dwl.service.code_analysis.application.command.analysis.GitWebhookCommand;
 import com.dwl.service.code_analysis.application.service.GitWebhookApplicationService;
 import com.dwl.web.action.ApiAction;
 import com.dwl.web.action.ApiActionProvider;
@@ -33,6 +33,7 @@ import org.springframework.web.bind.annotation.RequestParam;
         """)
 public class GitWebhookController implements ApiActionProvider {
 
+    /** 协作依赖：{@link GitWebhookApplicationService} */
     private final GitWebhookApplicationService gitWebhookApplicationService;
 
     /**

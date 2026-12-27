@@ -9,7 +9,7 @@ import com.dwl.service.execution.application.command.debug.ContinueDebugSessionC
 import com.dwl.service.execution.application.command.debug.CreateDebugSessionCommand;
 import com.dwl.service.execution.application.command.debug.NextDebugSessionCommand;
 import com.dwl.service.execution.application.command.debug.StopDebugSessionCommand;
-import com.dwl.service.execution.application.query.DebugSessionDetailQuery;
+import com.dwl.service.execution.application.query.debug.DebugSessionDetailQuery;
 import com.dwl.service.execution.application.service.debug.DebugSessionApplicationService;
 import com.dwl.service.execution.application.vo.debug.DebugSessionDetailVO;
 import com.dwl.web.action.ApiAction;
@@ -44,6 +44,7 @@ import static com.dwl.common.constant.common.ActionConstant.TRANSITION;
         """)
 public class DebugSessionController implements ApiActionProvider {
 
+    /** 协作依赖：{@link DebugSessionApplicationService} */
     private final DebugSessionApplicationService debugSessionApplicationService;
 
     /**

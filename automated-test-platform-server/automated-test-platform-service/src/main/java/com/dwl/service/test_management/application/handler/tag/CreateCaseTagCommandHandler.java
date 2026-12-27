@@ -22,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class CreateCaseTagCommandHandler {
 
+    /** 协作依赖：{@link CaseTagRepository} */
     private final CaseTagRepository caseTagRepository;
 
     /**

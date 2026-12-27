@@ -2,8 +2,8 @@ package com.dwl.service.test_management.application.service.testcase.crud;
 
 import com.dwl.common.ddd.ApplicationService;
 import com.dwl.common.result.PageResult;
-import com.dwl.service.test_management.application.handler.testcase.TestCaseDetailQueryHandler;
-import com.dwl.service.test_management.application.handler.testcase.TestCasePageQueryHandler;
+import com.dwl.service.test_management.application.handler.testcase.query.TestCaseDetailQueryHandler;
+import com.dwl.service.test_management.application.handler.testcase.query.TestCasePageQueryHandler;
 import com.dwl.service.test_management.application.query.TestCaseDetailQuery;
 import com.dwl.service.test_management.application.query.TestCasePageQuery;
 import com.dwl.service.test_management.application.vo.testcase.TestCaseDetailVO;
@@ -30,7 +30,9 @@ import org.springframework.stereotype.Service;
         """)
 public class TestCaseQueryService implements ApplicationService {
 
+    /** 协作依赖：{@link TestCasePageQueryHandler} */
     private final TestCasePageQueryHandler testCasePageQueryHandler;
+    /** 协作依赖：{@link TestCaseDetailQueryHandler} */
     private final TestCaseDetailQueryHandler testCaseDetailQueryHandler;
 
     /**

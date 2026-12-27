@@ -6,7 +6,11 @@ import com.dwl.service.execution.application.command.lifecycle.ResumeTestTaskCom
 import com.dwl.service.execution.application.command.rerun.RerunFailedCasesCommand;
 import com.dwl.service.execution.application.command.rerun.RerunTestTaskCommand;
 import com.dwl.service.execution.application.command.task.CancelTestTaskCommand;
-import com.dwl.service.execution.application.handler.task.*;
+import com.dwl.service.execution.application.handler.task.command.task.CancelTestTaskCommandHandler;
+import com.dwl.service.execution.application.handler.task.command.run.PauseTestTaskCommandHandler;
+import com.dwl.service.execution.application.handler.task.command.run.RerunFailedCasesCommandHandler;
+import com.dwl.service.execution.application.handler.task.command.run.RerunTestTaskCommandHandler;
+import com.dwl.service.execution.application.handler.task.command.run.ResumeTestTaskCommandHandler;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -32,10 +36,15 @@ import org.springframework.stereotype.Service;
         """)
 public class TestTaskLifecycleService implements ApplicationService {
 
+    /** 协作依赖：{@link CancelTestTaskCommandHandler} */
     private final CancelTestTaskCommandHandler cancelTestTaskCommandHandler;
+    /** 协作依赖：{@link PauseTestTaskCommandHandler} */
     private final PauseTestTaskCommandHandler pauseTestTaskCommandHandler;
+    /** 协作依赖：{@link ResumeTestTaskCommandHandler} */
     private final ResumeTestTaskCommandHandler resumeTestTaskCommandHandler;
+    /** 协作依赖：{@link RerunTestTaskCommandHandler} */
     private final RerunTestTaskCommandHandler rerunTestTaskCommandHandler;
+    /** 协作依赖：{@link RerunFailedCasesCommandHandler} */
     private final RerunFailedCasesCommandHandler rerunFailedCasesCommandHandler;
 
     /**

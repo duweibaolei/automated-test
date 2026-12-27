@@ -56,8 +56,11 @@ import static com.dwl.common.constant.quality.QualityConstant.*;
         """)
 public class TestReportCommandActionProvider implements ApiActionProvider {
 
+    /** 协作依赖：{@link ReportCommandService} */
     private final ReportCommandService reportCommandService;
+    /** 协作依赖：{@link RootCauseService} */
     private final RootCauseService rootCauseService;
+    /** 协作依赖：{@link ReportExportService} */
     private final ReportExportService reportExportService;
 
     /**

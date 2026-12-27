@@ -3,7 +3,7 @@ package com.dwl.service.code_analysis.application.handler.changeanalysis;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.dwl.dao.code_analysis.mapper.ChangeAnalysisMapper;
 import com.dwl.service.code_analysis.application.query.ChangeAnalysisStatisticsQuery;
-import com.dwl.service.code_analysis.application.vo.ChangeAnalysisStatisticsVO;
+import com.dwl.service.code_analysis.application.vo.analysis.ChangeAnalysisStatisticsVO;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
@@ -13,6 +13,7 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+import com.dwl.service.code_analysis.application.handler.changeanalysis.query.analysis.ChangeAnalysisStatisticsQueryHandler;
 
 /**
  * 变更分析统计概览查询处理器测试

@@ -1,7 +1,7 @@
 package com.dwl.service.code_analysis.application.service;
 
 import com.dwl.common.ddd.ApplicationService;
-import com.dwl.service.code_analysis.application.command.GitWebhookCommand;
+import com.dwl.service.code_analysis.application.command.analysis.GitWebhookCommand;
 import com.dwl.service.code_analysis.application.handler.webhook.GitWebhookCommandHandler;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +25,7 @@ import org.springframework.stereotype.Service;
         """)
 public class GitWebhookApplicationService implements ApplicationService {
 
+    /** 协作依赖：{@link GitWebhookCommandHandler} */
     private final GitWebhookCommandHandler gitWebhookCommandHandler;
 
     /**

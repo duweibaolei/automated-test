@@ -6,7 +6,11 @@ import com.dwl.model.domain.system.aggregate.Environment;
 import com.dwl.service.system.application.command.environment.CreateEnvironmentCommand;
 import com.dwl.service.system.application.command.environment.DeleteEnvironmentCommand;
 import com.dwl.service.system.application.command.environment.UpdateEnvironmentCommand;
-import com.dwl.service.system.application.handler.environment.*;
+import com.dwl.service.system.application.handler.environment.command.CreateEnvironmentCommandHandler;
+import com.dwl.service.system.application.handler.environment.command.DeleteEnvironmentCommandHandler;
+import com.dwl.service.system.application.handler.environment.query.EnvironmentDetailQueryHandler;
+import com.dwl.service.system.application.handler.environment.query.EnvironmentPageQueryHandler;
+import com.dwl.service.system.application.handler.environment.command.UpdateEnvironmentCommandHandler;
 import com.dwl.service.system.application.query.environment.EnvironmentDetailQuery;
 import com.dwl.service.system.application.query.environment.EnvironmentPageQuery;
 import com.dwl.service.system.application.vo.environment.EnvironmentVO;
@@ -40,13 +44,16 @@ public class EnvironmentApplicationService implements ApplicationService {
      *  命令处理器（写操作）
      * ============================================================ */
     private final CreateEnvironmentCommandHandler createEnvironmentCommandHandler;
+    /** 协作依赖：{@link UpdateEnvironmentCommandHandler} */
     private final UpdateEnvironmentCommandHandler updateEnvironmentCommandHandler;
+    /** 协作依赖：{@link DeleteEnvironmentCommandHandler} */
     private final DeleteEnvironmentCommandHandler deleteEnvironmentCommandHandler;
 
     /* ============================================================
      *  查询处理器（读操作）
      * ============================================================ */
     private final EnvironmentPageQueryHandler environmentPageQueryHandler;
+    /** 协作依赖：{@link EnvironmentDetailQueryHandler} */
     private final EnvironmentDetailQueryHandler environmentDetailQueryHandler;
 
     /* ================================================================

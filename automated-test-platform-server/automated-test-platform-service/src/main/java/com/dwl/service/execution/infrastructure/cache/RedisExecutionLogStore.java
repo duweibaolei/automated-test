@@ -28,9 +28,13 @@ import static com.dwl.common.constant.system.RedisKey.EXECUTION_LOG;
 @RequiredArgsConstructor
 public class RedisExecutionLogStore implements ExecutionLogStore {
 
+    /** 协作依赖：{@link StringRedisTemplate} */
     private final StringRedisTemplate stringRedisTemplate;
+    /** 协作依赖：{@link ObjectMapper} */
     private final ObjectMapper objectMapper;
+    /** 协作依赖：{@link ExecutionProperties} */
     private final ExecutionProperties executionProperties;
+    /** 协作依赖：{@link ExecutionActivityCache} */
     private final ExecutionActivityCache executionActivityCache;
 
     /**

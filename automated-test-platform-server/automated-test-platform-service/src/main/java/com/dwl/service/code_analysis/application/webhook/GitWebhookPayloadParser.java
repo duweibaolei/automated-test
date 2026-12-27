@@ -36,6 +36,7 @@ public class GitWebhookPayloadParser {
     private static final DateTimeFormatter COMMIT_TIME_FORMATTER =
             DateTimeFormatter.ofPattern(COMMIT_TIME_PATTERN);
 
+    /** 协作依赖：{@link ObjectMapper} */
     private final ObjectMapper objectMapper;
 
     /**

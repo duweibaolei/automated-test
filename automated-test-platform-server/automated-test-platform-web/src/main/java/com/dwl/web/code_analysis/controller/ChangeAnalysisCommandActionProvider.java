@@ -8,7 +8,12 @@ import com.dwl.common.enums.ErrorCode;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.common.result.R;
 import com.dwl.common.util.BeanCopyUtils;
-import com.dwl.service.code_analysis.application.command.*;
+import com.dwl.service.code_analysis.application.command.scope.AddManualScopeCommand;
+import com.dwl.service.code_analysis.application.command.analysis.AdjustRiskLevelCommand;
+import com.dwl.service.code_analysis.application.command.analysis.CreateChangeAnalysisCommand;
+import com.dwl.service.code_analysis.application.command.analysis.CreateRegressionTaskCommand;
+import com.dwl.service.code_analysis.application.command.scope.ScopeSelectionTargetCommand;
+import com.dwl.service.code_analysis.application.command.scope.UpdateScopeSelectionCommand;
 import com.dwl.service.code_analysis.application.service.ChangeAnalysisCommandService;
 import com.dwl.web.action.ApiAction;
 import com.dwl.web.action.ApiActionProvider;
@@ -50,8 +55,11 @@ import java.util.Set;
         """)
 public class ChangeAnalysisCommandActionProvider implements ApiActionProvider {
 
+    /** 协作依赖：{@link ChangeAnalysisCommandService} */
     private final ChangeAnalysisCommandService changeAnalysisCommandService;
+    /** 协作依赖：{@link ObjectMapper} */
     private final ObjectMapper objectMapper;
+    /** 协作依赖：{@link Validator} */
     private final Validator validator;
 
     /**

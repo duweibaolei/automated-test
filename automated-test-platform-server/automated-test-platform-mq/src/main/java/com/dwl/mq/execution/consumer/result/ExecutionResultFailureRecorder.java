@@ -35,7 +35,9 @@ public class ExecutionResultFailureRecorder {
      */
     private final Map<FailureType, LongAdder> counters = new ConcurrentHashMap<>();
 
+    /** 协作依赖：{@link ExecutionResultFailurePort} */
     private final ExecutionResultFailurePort executionResultFailurePort;
+    /** 协作依赖：{@link ExecutionResultRetryProperties} */
     private final ExecutionResultRetryProperties properties;
 
     /**

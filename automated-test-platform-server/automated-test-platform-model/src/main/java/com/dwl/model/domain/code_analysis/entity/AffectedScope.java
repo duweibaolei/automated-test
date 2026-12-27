@@ -41,155 +41,79 @@ import java.util.Objects;
 public class AffectedScope extends Entity<Long> {
     @Serial
     private static final long serialVersionUID = 1L;
-    /**
-     * 分析 ID
-     */
+    /** 分析 ID */
     @Schema(description = "所属分析 ID",
             example = "1")
     private Long analysisId;
 
-    /**
-     * 范围类型
-     */
+    /** 范围类型 */
     @Schema(description = "范围类型",
             example = "backend_api",
             implementation = CodeAnalysisScopeType.class)
     private String scopeType;
 
-    /**
-     * 范围名称
-     */
+    /** 范围名称 */
     @Schema(description = "范围名称",
             example = "用户登录接口")
     private String scopeName;
 
-    /**
-     * 范围路径或标识
-     */
+    /** 范围路径或标识 */
     @Schema(description = "范围路径/标识",
             example = "/api/auth/login",
             implementation = ScopePathType.class)
     private String scopePath;
 
-    /**
-     * 影响类型
-     */
+    /** 影响类型 */
     @Schema(description = "影响类型：changed_file/direct_dependent/transitive_dependent/symbol/changed_symbol/unknown",
             example = "direct_dependent")
     private String impactKind;
 
-    /**
-     * 影响依据
-     */
+    /** 影响依据 */
     @Schema(description = "影响依据",
             example = "UserController.java:3 imports com.demo.service.UserService")
     private String evidence;
 
-    /**
-     * 关联文件路径列表 JSON，引擎未返回时为空
-     */
+    /** 关联文件路径列表 JSON，引擎未返回时为空 */
     @Schema(description = "关联文件路径列表 JSON，引擎未返回时为空")
     private String relatedFiles;
 
-    /**
-     * 文件变更类型
-     */
+    /** 文件变更类型 */
     @Schema(description = "文件变更类型：added/modified/deleted/renamed/unknown",
             example = "modified",
             implementation = FileChangeType.class)
     private String changeType;
 
-    /**
-     * 入选标记
-     */
+    /** 入选标记 */
     @Schema(description = "是否选入回归范围",
             example = "1",
             implementation = SelectedStatus.class)
     private Integer selectedForRegression;
 
-    /**
-     * 条目来源：auto-自动分析 manual-人工新增或覆盖
-     */
+    /** 条目来源：auto-自动分析 manual-人工新增或覆盖 */
     @Schema(description = "条目来源：auto-自动分析 manual-人工新增或覆盖",
             example = "auto")
     private String selectionSource;
 
-    /**
-     * 自动基线快照，支持恢复自动；人工新增行为空
-     */
+    /** 自动基线快照，支持恢复自动；人工新增行为空 */
     @Schema(description = "自动基线快照，支持恢复自动；人工新增行为空",
             example = "1")
     private Integer autoSelectedForRegression;
 
-    /**
-     * 人工调整/新增原因
-     */
+    /** 人工调整/新增原因 */
     @Schema(description = "人工调整/新增原因")
     private String manualReason;
 
-    /**
-     * 最后人工操作人 ID
-     */
+    /** 最后人工操作人 ID */
     @Schema(description = "最后人工操作人 ID")
     private Long manualUserId;
 
-    /**
-     * 最后人工操作时间
-     */
+    /** 最后人工操作时间 */
     @Schema(description = "最后人工操作时间")
     private LocalDateTime manualAdjustedAt;
 
     /* ================================================================
      * 业务方法
      * ================================================================ */
-
-    /**
-     * 工厂方法：创建影响范围
-     *
-     * @param analysisId 分析 ID
-     * @param scopeType  范围类型
-     * @param scopeName  范围名称
-     * @param scopePath  范围路径或标识
-     * @return 新影响范围
-     */
-    public static AffectedScope create(Long analysisId, String scopeType, String scopeName, String scopePath) {
-        return create(analysisId, scopeType, scopeName, scopePath, null, null, null);
-    }
-
-    /**
-     * 工厂方法：创建带影响类型与依据的影响范围
-     *
-     * @param analysisId 分析 ID
-     * @param scopeType  范围类型
-     * @param scopeName  范围名称
-     * @param scopePath  范围路径或标识
-     * @param impactKind 影响类型
-     * @param evidence   影响依据
-     * @return 新影响范围
-     */
-    public static AffectedScope create(Long analysisId, String scopeType, String scopeName,
-                                       String scopePath, String impactKind, String evidence) {
-        return create(analysisId, scopeType, scopeName, scopePath, impactKind, evidence, null);
-    }
-
-    /**
-     * 工厂方法：创建带文件变更类型的影响范围
-     *
-     * @param analysisId 分析 ID
-     * @param scopeType  范围类型
-     * @param scopeName  范围名称
-     * @param scopePath  范围路径或标识
-     * @param impactKind 影响类型
-     * @param evidence   影响依据
-     * @param changeType 文件变更类型，为空时归一为 unknown
-     * @return 新影响范围
-     */
-    public static AffectedScope create(Long analysisId, String scopeType, String scopeName,
-                                       String scopePath, String impactKind, String evidence,
-                                       String changeType) {
-        return create(analysisId, scopeType, scopeName, scopePath, impactKind, evidence,
-                changeType, null);
-    }
 
     /**
      * 工厂方法：创建带关联文件的影响范围
@@ -269,42 +193,6 @@ public class AffectedScope extends Entity<Long> {
     }
 
     /**
-     * 创建前端页面影响范围
-     *
-     * @param analysisId 分析 ID
-     * @param scopeName  范围名称
-     * @param scopePath  范围路径或标识
-     * @return 前端页面影响范围
-     */
-    public static AffectedScope createFrontendPage(Long analysisId, String scopeName, String scopePath) {
-        return create(analysisId, CodeAnalysisScopeType.FRONTEND_PAGE.getCode(), scopeName, scopePath);
-    }
-
-    /**
-     * 创建后端 API 影响范围
-     *
-     * @param analysisId 分析 ID
-     * @param scopeName  范围名称
-     * @param scopePath  范围路径或标识
-     * @return 后端 API 影响范围
-     */
-    public static AffectedScope createBackendApi(Long analysisId, String scopeName, String scopePath) {
-        return create(analysisId, CodeAnalysisScopeType.BACKEND_API.getCode(), scopeName, scopePath);
-    }
-
-    /**
-     * 创建数据库表影响范围
-     *
-     * @param analysisId 分析 ID
-     * @param scopeName  范围名称
-     * @param scopePath  范围路径或标识
-     * @return 数据库表影响范围
-     */
-    public static AffectedScope createDatabaseTable(Long analysisId, String scopeName, String scopePath) {
-        return create(analysisId, CodeAnalysisScopeType.DATABASE_TABLE.getCode(), scopeName, scopePath);
-    }
-
-    /**
      * 人工覆盖入选状态
      * <p>
      * 首次覆盖前固化自动基线，之后只更新生效值与人工审计字段
@@ -363,20 +251,6 @@ public class AffectedScope extends Entity<Long> {
     }
 
     /**
-     * 选入回归范围
-     */
-    public void selectForRegression() {
-        this.selectedForRegression = SelectedStatus.SELECTED.getValue();
-    }
-
-    /**
-     * 取消回归范围选择
-     */
-    public void deselectFromRegression() {
-        this.selectedForRegression = SelectedStatus.NOT_SELECTED.getValue();
-    }
-
-    /**
      * 判断是否已选入回归范围
      * <p>
      * 方法名不能以 is/get 加字段名开头，否则会与 Lombok 生成的
@@ -387,24 +261,6 @@ public class AffectedScope extends Entity<Long> {
      */
     public boolean selectedInRegression() {
         return SelectedStatus.isSelected(this.selectedForRegression);
-    }
-
-    /**
-     * 判断是否为前端类型
-     *
-     * @return 为前端类型时返回 true
-     */
-    public boolean isFrontend() {
-        return CodeAnalysisScopeType.isFrontend(this.scopeType);
-    }
-
-    /**
-     * 判断是否为后端类型
-     *
-     * @return 为后端类型时返回 true
-     */
-    public boolean isBackend() {
-        return CodeAnalysisScopeType.isBackend(this.scopeType);
     }
 
     /**

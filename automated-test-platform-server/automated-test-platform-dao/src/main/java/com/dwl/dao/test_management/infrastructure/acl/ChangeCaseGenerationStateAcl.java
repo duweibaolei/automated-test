@@ -29,6 +29,7 @@ import static com.dwl.common.constant.testmanagement.TestManagementConstant.CHAN
 @RequiredArgsConstructor
 public class ChangeCaseGenerationStateAcl implements ChangeCaseGenerationStatePort {
 
+    /** 协作依赖：{@link ChangeAnalysisMapper} */
     private final ChangeAnalysisMapper changeAnalysisMapper;
 
     /**

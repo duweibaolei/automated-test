@@ -18,8 +18,8 @@ import com.dwl.service.execution.application.command.task.CancelTestTaskCommand;
 import com.dwl.service.execution.application.command.task.CreateTestTaskCommand;
 import com.dwl.service.execution.application.command.task.DeleteTestTaskCommand;
 import com.dwl.service.execution.application.command.task.UpdateTestTaskCommand;
-import com.dwl.service.execution.application.query.TestTaskDetailQuery;
-import com.dwl.service.execution.application.query.TestTaskPageQuery;
+import com.dwl.service.execution.application.query.task.TestTaskDetailQuery;
+import com.dwl.service.execution.application.query.task.TestTaskPageQuery;
 import com.dwl.service.execution.application.service.task.testtask.TestTaskCommandService;
 import com.dwl.service.execution.application.service.task.testtask.TestTaskLifecycleService;
 import com.dwl.service.execution.application.service.task.testtask.TestTaskQueryService;
@@ -66,8 +66,11 @@ import static com.dwl.common.constant.common.PageConstant.DEFAULT_PAGE_SIZE_VALU
         """)
 public class TestTaskController implements ApiActionProvider {
 
+    /** 协作依赖：{@link TestTaskCommandService} */
     private final TestTaskCommandService testTaskCommandService;
+    /** 协作依赖：{@link TestTaskLifecycleService} */
     private final TestTaskLifecycleService testTaskLifecycleService;
+    /** 协作依赖：{@link TestTaskQueryService} */
     private final TestTaskQueryService testTaskQueryService;
 
     /**

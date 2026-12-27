@@ -16,8 +16,8 @@ import com.dwl.service.execution.application.command.node.RegisterExecNodeComman
 import com.dwl.service.execution.application.command.node.config.UpdateExecNodeCommand;
 import com.dwl.service.execution.application.command.node.config.UpdateExecScalingConfigCommand;
 import com.dwl.service.execution.application.command.node.runtime.ExecNodeHeartbeatCommand;
-import com.dwl.service.execution.application.query.ExecNodeOverviewQuery;
-import com.dwl.service.execution.application.query.ExecNodePageQuery;
+import com.dwl.service.execution.application.query.node.ExecNodeOverviewQuery;
+import com.dwl.service.execution.application.query.node.ExecNodePageQuery;
 import com.dwl.service.execution.application.service.node.ExecNodeApplicationService;
 import com.dwl.service.execution.application.vo.node.ExecNodeOverviewVO;
 import com.dwl.service.execution.application.vo.node.ExecNodeVO;
@@ -59,6 +59,7 @@ import static com.dwl.common.constant.common.PageConstant.DEFAULT_PAGE_SIZE_VALU
         """)
 public class ExecNodeController implements ApiActionProvider {
 
+    /** 协作依赖：{@link ExecNodeApplicationService} */
     private final ExecNodeApplicationService execNodeApplicationService;
 
     /**

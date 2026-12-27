@@ -43,7 +43,9 @@ import static com.dwl.common.constant.system.SecurityConstant.AUTHORIZATION_HEAD
         """)
 public class AuthController implements ApiActionProvider {
 
+    /** 协作依赖：{@link UserApplicationService} */
     private final UserApplicationService userApplicationService;
+    /** 协作依赖：{@link UserPermissionQueryService} */
     private final UserPermissionQueryService userPermissionQueryService;
 
     /**

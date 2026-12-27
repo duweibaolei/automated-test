@@ -29,7 +29,9 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class UserRepositoryImpl implements UserRepository {
 
+    /** 协作依赖：{@link UserMapper} */
     private final UserMapper userMapper;
+    /** 协作依赖：{@link UserRoleMapper} */
     private final UserRoleMapper userRoleMapper;
 
     /**

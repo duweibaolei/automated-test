@@ -4,11 +4,11 @@ import com.dwl.common.ddd.ApplicationService;
 import com.dwl.service.test_management.application.command.testcase.generate.GenerateTestCasesCommand;
 import com.dwl.service.test_management.application.command.testcase.importing.ImportTestCasesCommand;
 import com.dwl.service.test_management.application.command.testcase.merge.MergeGeneratedCaseCommand;
-import com.dwl.service.test_management.application.handler.testcase.GenerateTestCasesCommandHandler;
-import com.dwl.service.test_management.application.handler.testcase.ImportTestCasesCommandHandler;
-import com.dwl.service.test_management.application.handler.testcase.MergeGeneratedCaseCommandHandler;
+import com.dwl.service.test_management.application.handler.testcase.command.generation.GenerateTestCasesCommandHandler;
+import com.dwl.service.test_management.application.handler.testcase.command.crud.ImportTestCasesCommandHandler;
+import com.dwl.service.test_management.application.handler.testcase.command.generation.MergeGeneratedCaseCommandHandler;
 import com.dwl.service.test_management.application.service.TestCaseImportParser;
-import com.dwl.service.test_management.application.service.testcase.support.TestCaseNoCollisionRetry;
+import com.dwl.common.transaction.NoCollisionRetry;
 import com.dwl.service.test_management.application.vo.testcase.generation.TestCaseGenerationVO;
 import com.dwl.service.test_management.application.vo.testcase.importing.TestCaseImportResultVO;
 import com.dwl.service.test_management.application.vo.testcase.importing.TestCaseImportTemplateVO;
@@ -34,11 +34,16 @@ import org.springframework.stereotype.Service;
         """)
 public class TestCaseGenerationService implements ApplicationService {
 
+    /** 协作依赖：{@link GenerateTestCasesCommandHandler} */
     private final GenerateTestCasesCommandHandler generateTestCasesCommandHandler;
+    /** 协作依赖：{@link ImportTestCasesCommandHandler} */
     private final ImportTestCasesCommandHandler importTestCasesCommandHandler;
+    /** 协作依赖：{@link MergeGeneratedCaseCommandHandler} */
     private final MergeGeneratedCaseCommandHandler mergeGeneratedCaseCommandHandler;
+    /** 协作依赖：{@link TestCaseImportParser} */
     private final TestCaseImportParser testCaseImportParser;
-    private final TestCaseNoCollisionRetry testCaseNoCollisionRetry;
+    /** 协作依赖：{@link TestCaseNoCollisionRetry} */
+    private final NoCollisionRetry testCaseNoCollisionRetry;
 
     /**
      * AI 生成测试用例

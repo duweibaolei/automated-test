@@ -35,6 +35,7 @@ import static com.dwl.common.constant.mq.MqConstant.EXECUTION_EXCHANGE;
         """)
 public class RabbitDebugSessionDispatchPort implements DebugSessionDispatchPort {
 
+    /** 协作依赖：{@link RabbitTemplate} */
     private final RabbitTemplate rabbitTemplate;
 
     /**

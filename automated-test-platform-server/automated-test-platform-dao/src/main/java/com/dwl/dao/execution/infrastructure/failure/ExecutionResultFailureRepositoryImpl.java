@@ -22,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class ExecutionResultFailureRepositoryImpl implements ExecutionResultFailurePort {
 
+    /** 协作依赖：{@link ExecutionResultFailureMapper} */
     private final ExecutionResultFailureMapper executionResultFailureMapper;
 
     /**

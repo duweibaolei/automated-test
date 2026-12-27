@@ -29,9 +29,13 @@ import static com.dwl.common.constant.common.ScopeConstant.PATH_WILDCARD;
 @RequiredArgsConstructor
 public class LinkSourceReader {
 
+    /** 协作依赖：{@link BusinessLinkMapper} */
     private final BusinessLinkMapper businessLinkMapper;
+    /** 协作依赖：{@link LinkNodeMapper} */
     private final LinkNodeMapper linkNodeMapper;
+    /** 协作依赖：{@link CaseLinkRelationMapper} */
     private final CaseLinkRelationMapper caseLinkRelationMapper;
+    /** 协作依赖：{@link CaseScopeRelationMapper} */
     private final CaseScopeRelationMapper caseScopeRelationMapper;
 
     /**
@@ -51,14 +55,7 @@ public class LinkSourceReader {
         if (relations.isEmpty()) {
             return List.of();
         }
-        Map<Long, Set<Long>> casesByLink = new HashMap<>();
-        for (CaseLinkRelation relation : relations) {
-            if (Objects.isNull(relation.getLinkId()) || Objects.isNull(relation.getCaseId())) {
-                continue;
-            }
-            casesByLink.computeIfAbsent(relation.getLinkId(), key -> new HashSet<>())
-                    .add(relation.getCaseId());
-        }
+        Map<Long, Set<Long>> casesByLink = groupCasesByLink(relations);
         if (casesByLink.isEmpty()) {
             return List.of();
         }
@@ -93,6 +90,24 @@ public class LinkSourceReader {
             }
         }
         return targets;
+    }
+
+    /**
+     * 按链路 ID 归并关联用例
+     *
+     * @param relations 用例与链路关联关系
+     * @return 链路 ID 到用例 ID 集合的映射
+     */
+    private Map<Long, Set<Long>> groupCasesByLink(List<CaseLinkRelation> relations) {
+        Map<Long, Set<Long>> casesByLink = new HashMap<>();
+        for (CaseLinkRelation relation : relations) {
+            if (Objects.isNull(relation.getLinkId()) || Objects.isNull(relation.getCaseId())) {
+                continue;
+            }
+            casesByLink.computeIfAbsent(relation.getLinkId(), key -> new HashSet<>())
+                    .add(relation.getCaseId());
+        }
+        return casesByLink;
     }
 
     /**

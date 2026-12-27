@@ -23,6 +23,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class TestDataSetListQueryHandler {
 
+    /** 协作依赖：{@link TestDataSetMapper} */
     private final TestDataSetMapper testDataSetMapper;
 
     /**

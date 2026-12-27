@@ -24,6 +24,7 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class UpdateCaseTagCommandHandler {
 
+    /** 协作依赖：{@link CaseTagRepository} */
     private final CaseTagRepository caseTagRepository;
 
     /**

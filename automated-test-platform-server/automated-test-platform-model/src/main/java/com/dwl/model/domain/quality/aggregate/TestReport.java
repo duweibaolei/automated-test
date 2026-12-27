@@ -46,147 +46,105 @@ import java.util.Objects;
 public class TestReport extends AggregateRoot<Long> {
     @Serial
     private static final long serialVersionUID = 1L;
-    /**
-     * 报告编号
-     */
+    /** 报告编号 */
     @Schema(description = "报告编号",
             example = "RPT-20260101-0001")
     private String reportNo;
 
-    /**
-     * 关联任务 ID
-     */
+    /** 关联任务 ID */
     @Schema(description = "关联任务 ID",
             example = "1")
     private Long taskId;
 
-    /**
-     * 代表执行记录 ID，任务报告按执行记录保证唯一
-     */
+    /** 代表执行记录 ID，任务报告按执行记录保证唯一 */
     @Schema(description = "代表执行记录 ID，任务报告按执行记录保证唯一")
     private Long executionId;
 
-    /**
-     * 任务执行次数，同一任务重跑时递增
-     */
+    /** 任务执行次数，同一任务重跑时递增 */
     @Schema(description = "任务执行次数，同一任务重跑时递增",
             example = "1")
     private Integer attemptNo;
 
-    /**
-     * 报告类型
-     */
+    /** 报告类型 */
     @Schema(description = "报告类型",
             example = "task",
             implementation = ReportType.class)
     private String reportType;
 
-    /**
-     * 触发来源
-     */
+    /** 触发来源 */
     @Schema(description = "触发来源",
             example = "auto",
             implementation = SourceType.class)
     private String triggerSource;
 
-    /**
-     * 总用例数
-     */
+    /** 总用例数 */
     @Schema(description = "总用例数",
             example = "10")
     private Integer totalCount;
 
-    /**
-     * 通过数
-     */
+    /** 通过数 */
     @Schema(description = "通过数",
             example = "8")
     private Integer passCount;
 
-    /**
-     * 失败数
-     */
+    /** 失败数 */
     @Schema(description = "失败数",
             example = "1")
     private Integer failCount;
 
-    /**
-     * 跳过数
-     */
+    /** 跳过数 */
     @Schema(description = "跳过数",
             example = "1")
     private Integer skipCount;
 
-    /**
-     * 通过率（%）
-     */
+    /** 通过率（%） */
     @Schema(description = "通过率（%）",
             example = "80.00")
     private BigDecimal passRate;
 
-    /**
-     * 总执行耗时
-     */
+    /** 总执行耗时 */
     @Schema(description = "总执行耗时")
     private Long durationMs;
 
-    /**
-     * AI 分析摘要
-     */
+    /** AI 分析摘要 */
     @Schema(description = "AI 分析摘要")
     private String aiSummary;
 
-    /**
-     * AI 修复建议
-     */
+    /** AI 修复建议 */
     @Schema(description = "AI 修复建议")
     private String aiSuggestion;
 
-    /**
-     * AI 是否完成分析
-     */
+    /** AI 是否完成分析 */
     @Schema(description = "AI 是否完成分析",
             example = "0",
             implementation = SelectedStatus.class)
     private Integer aiAnalyzed;
 
-    /**
-     * 手动调整的报告结论
-     */
+    /** 手动调整的报告结论 */
     @Schema(description = "手动调整的报告结论")
     private String manualConclusion;
 
-    /**
-     * 手动补充测试备注
-     */
+    /** 手动补充测试备注 */
     @Schema(description = "手动补充测试备注")
     private String manualRemark;
 
-    /**
-     * 状态
-     */
+    /** 状态 */
     @Schema(description = "状态",
             example = "draft",
             implementation = CaseStatus.class)
     private String status;
 
-    /**
-     * 执行记录关联列表
-     */
+    /** 执行记录关联列表 */
     @Schema(description = "执行记录关联列表")
     @Builder.Default
     private transient List<ReportExecutionRelation> executionRelations = new ArrayList<>();
 
-    /**
-     * AI 根因分析列表
-     */
+    /** AI 根因分析列表 */
     @Schema(description = "AI 根因分析列表")
     @Builder.Default
     private transient List<AiRootCause> aiRootCauses = new ArrayList<>();
 
-    /**
-     * 手动失败标记列表
-     */
+    /** 手动失败标记列表 */
     @Schema(description = "手动失败标记列表")
     @Builder.Default
     private transient List<ManualFailureMark> manualFailureMarks = new ArrayList<>();

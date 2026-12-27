@@ -39,6 +39,7 @@ import org.springframework.web.bind.annotation.RequestParam;
         """)
 public class AgentRunController implements ApiActionProvider {
 
+    /** 协作依赖：{@link AgentRunApplicationService} */
     private final AgentRunApplicationService agentRunApplicationService;
 
     /**

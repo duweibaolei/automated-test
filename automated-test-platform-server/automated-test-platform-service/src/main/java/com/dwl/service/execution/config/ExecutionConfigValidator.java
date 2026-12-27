@@ -16,7 +16,9 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class ExecutionConfigValidator {
 
+    /** 协作依赖：{@link ExecutionProperties} */
     private final ExecutionProperties executionProperties;
+    /** 协作依赖：{@link ExecutionRecoveryProperties} */
     private final ExecutionRecoveryProperties recoveryProperties;
 
     /**

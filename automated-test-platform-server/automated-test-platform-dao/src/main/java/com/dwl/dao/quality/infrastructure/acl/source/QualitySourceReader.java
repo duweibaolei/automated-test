@@ -25,7 +25,9 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class QualitySourceReader {
 
+    /** 协作依赖：{@link DefectRecordMapper} */
     private final DefectRecordMapper defectRecordMapper;
+    /** 协作依赖：{@link ChangeAnalysisMapper} */
     private final ChangeAnalysisMapper changeAnalysisMapper;
 
     /**

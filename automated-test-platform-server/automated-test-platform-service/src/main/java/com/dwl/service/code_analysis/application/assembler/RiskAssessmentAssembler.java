@@ -6,8 +6,8 @@ import com.dwl.common.util.json.JsonUtils;
 import com.dwl.model.domain.code_analysis.aggregate.ChangeAnalysis;
 import com.dwl.model.domain.code_analysis.aggregate.GitCommit;
 import com.dwl.model.domain.code_analysis.port.AffectedCaseStatistics;
-import com.dwl.service.code_analysis.application.vo.RiskAssessmentVO;
-import com.dwl.service.code_analysis.application.vo.RiskFactorVO;
+import com.dwl.service.code_analysis.application.vo.scope.RiskAssessmentVO;
+import com.dwl.service.code_analysis.application.vo.scope.RiskFactorVO;
 import lombok.extern.slf4j.Slf4j;
 import tools.jackson.core.type.TypeReference;
 

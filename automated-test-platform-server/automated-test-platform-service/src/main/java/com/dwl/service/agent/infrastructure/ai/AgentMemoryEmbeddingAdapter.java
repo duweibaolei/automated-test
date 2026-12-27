@@ -37,8 +37,10 @@ import static com.dwl.common.util.text.TextUtils.truncate;
         """)
 public class AgentMemoryEmbeddingAdapter {
 
+    /** 协作依赖：{@link AiServiceClient} */
     private final AiServiceClient aiServiceClient;
 
+    /** 协作依赖：{@link AgentMemoryProperties} */
     private final AgentMemoryProperties agentMemoryProperties;
 
     /**

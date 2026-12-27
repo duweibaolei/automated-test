@@ -25,6 +25,7 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class GitRepositoryRepositoryImpl implements GitRepositoryRepository {
 
+    /** 协作依赖：{@link GitRepositoryMapper} */
     private final GitRepositoryMapper gitRepositoryMapper;
 
     /**

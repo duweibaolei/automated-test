@@ -38,6 +38,7 @@ import static com.dwl.mq.execution.consumer.result.ExecutionResultFailureClassif
 @Component
 public class ExecutionResultListener {
 
+    /** 协作依赖：{@link ExecutionResultPort} */
     private final ExecutionResultPort executionResultPort;
 
     /**

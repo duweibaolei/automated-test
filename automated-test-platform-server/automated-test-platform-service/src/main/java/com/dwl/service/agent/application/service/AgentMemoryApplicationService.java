@@ -27,6 +27,7 @@ import org.springframework.stereotype.Service;
         """)
 public class AgentMemoryApplicationService implements ApplicationService {
 
+    /** 协作依赖：{@link AgentMemoryQueryHandler} */
     private final AgentMemoryQueryHandler agentMemoryQueryHandler;
 
     /**

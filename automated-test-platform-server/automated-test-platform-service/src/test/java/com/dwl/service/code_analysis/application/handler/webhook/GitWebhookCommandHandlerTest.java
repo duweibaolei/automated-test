@@ -7,8 +7,8 @@ import com.dwl.model.domain.code_analysis.port.GitRepositoryInfo;
 import com.dwl.model.domain.code_analysis.port.GitRepositoryInfoPort;
 import com.dwl.model.domain.code_analysis.repository.ChangeAnalysisRepository;
 import com.dwl.model.domain.code_analysis.repository.GitCommitRepository;
-import com.dwl.service.code_analysis.application.command.CreateChangeAnalysisCommand;
-import com.dwl.service.code_analysis.application.command.GitWebhookCommand;
+import com.dwl.service.code_analysis.application.command.analysis.CreateChangeAnalysisCommand;
+import com.dwl.service.code_analysis.application.command.analysis.GitWebhookCommand;
 import com.dwl.service.code_analysis.application.dto.GitWebhookDTO;
 import com.dwl.service.code_analysis.application.service.ChangeAnalysisCommandService;
 import com.dwl.service.code_analysis.application.webhook.GitWebhookPayloadParser;
@@ -47,10 +47,12 @@ class GitWebhookCommandHandlerTest {
     private final IndependentTransactionExecutor independentTransactionExecutor =
             mock(IndependentTransactionExecutor.class);
 
+    private final GitWebhookCommitProcessor commitProcessor = new GitWebhookCommitProcessor(
+            gitCommitRepository, changeAnalysisRepository, changeAnalysisCommandService,
+            payloadParser, independentTransactionExecutor);
+
     private final GitWebhookCommandHandler handler = new GitWebhookCommandHandler(
-            gitRepositoryInfoPort, gitCommitRepository, changeAnalysisRepository,
-            changeAnalysisCommandService, signatureVerifier, payloadParser,
-            independentTransactionExecutor);
+            gitRepositoryInfoPort, signatureVerifier, payloadParser, commitProcessor);
 
     /**
      * 准备通用桩：仓库、验签、载荷解析与独立事务执行器

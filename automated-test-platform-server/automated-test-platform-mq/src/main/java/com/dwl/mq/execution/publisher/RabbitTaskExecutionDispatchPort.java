@@ -44,6 +44,7 @@ import static com.dwl.common.constant.mq.MqConstant.*;
         """)
 public class RabbitTaskExecutionDispatchPort implements TaskExecutionDispatchPort {
 
+    /** 协作依赖：{@link RabbitTemplate} */
     private final RabbitTemplate rabbitTemplate;
 
     /**

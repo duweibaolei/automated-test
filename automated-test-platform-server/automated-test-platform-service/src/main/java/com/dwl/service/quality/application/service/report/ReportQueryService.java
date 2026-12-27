@@ -2,10 +2,10 @@ package com.dwl.service.quality.application.service.report;
 
 import com.dwl.common.ddd.ApplicationService;
 import com.dwl.common.result.PageResult;
-import com.dwl.service.quality.application.handler.report.QualityTrendQueryHandler;
-import com.dwl.service.quality.application.handler.report.ReportDetailQueryHandler;
-import com.dwl.service.quality.application.handler.report.ReportFailedCaseQueryHandler;
-import com.dwl.service.quality.application.handler.report.ReportPageQueryHandler;
+import com.dwl.service.quality.application.handler.report.query.quality.QualityTrendQueryHandler;
+import com.dwl.service.quality.application.handler.report.query.report.ReportDetailQueryHandler;
+import com.dwl.service.quality.application.handler.report.query.report.ReportFailedCaseQueryHandler;
+import com.dwl.service.quality.application.handler.report.query.report.ReportPageQueryHandler;
 import com.dwl.service.quality.application.query.QualityTrendQuery;
 import com.dwl.service.quality.application.query.ReportPageQuery;
 import com.dwl.service.quality.application.vo.FailedCaseVO;
@@ -35,9 +35,13 @@ import java.util.List;
         """)
 public class ReportQueryService implements ApplicationService {
 
+    /** 协作依赖：{@link ReportPageQueryHandler} */
     private final ReportPageQueryHandler reportPageQueryHandler;
+    /** 协作依赖：{@link ReportDetailQueryHandler} */
     private final ReportDetailQueryHandler reportDetailQueryHandler;
+    /** 协作依赖：{@link ReportFailedCaseQueryHandler} */
     private final ReportFailedCaseQueryHandler reportFailedCaseQueryHandler;
+    /** 协作依赖：{@link QualityTrendQueryHandler} */
     private final QualityTrendQueryHandler qualityTrendQueryHandler;
 
     /**

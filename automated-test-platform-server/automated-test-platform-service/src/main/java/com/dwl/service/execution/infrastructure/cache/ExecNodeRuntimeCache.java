@@ -35,6 +35,7 @@ import static com.dwl.common.constant.system.RedisKey.EXEC_NODE_RUNTIME;
         """)
 public class ExecNodeRuntimeCache {
 
+    /** 协作依赖：{@link StringRedisTemplate} */
     private final StringRedisTemplate redisTemplate;
 
     /**

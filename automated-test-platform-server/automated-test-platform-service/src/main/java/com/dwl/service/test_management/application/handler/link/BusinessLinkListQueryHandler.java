@@ -30,8 +30,11 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class BusinessLinkListQueryHandler {
 
+    /** 协作依赖：{@link BusinessLinkMapper} */
     private final BusinessLinkMapper businessLinkMapper;
+    /** 协作依赖：{@link LinkNodeMapper} */
     private final LinkNodeMapper linkNodeMapper;
+    /** 协作依赖：{@link CaseLinkRelationMapper} */
     private final CaseLinkRelationMapper caseLinkRelationMapper;
 
     /**

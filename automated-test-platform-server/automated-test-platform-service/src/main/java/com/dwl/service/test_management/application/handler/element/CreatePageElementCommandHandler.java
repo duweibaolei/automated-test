@@ -26,7 +26,9 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class CreatePageElementCommandHandler {
 
+    /** 协作依赖：{@link PageElementRepository} */
     private final PageElementRepository pageElementRepository;
+    /** 协作依赖：{@link IndependentTransactionExecutor} */
     private final IndependentTransactionExecutor independentTransactionExecutor;
 
     /**

@@ -25,6 +25,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class TestDataSetRepositoryImpl implements TestDataSetRepository {
 
+    /** 协作依赖：{@link TestDataSetMapper} */
     private final TestDataSetMapper testDataSetMapper;
 
     /**

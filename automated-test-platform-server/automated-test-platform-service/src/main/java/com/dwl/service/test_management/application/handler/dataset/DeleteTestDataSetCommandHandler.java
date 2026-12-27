@@ -23,6 +23,7 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class DeleteTestDataSetCommandHandler {
 
+    /** 协作依赖：{@link TestDataSetRepository} */
     private final TestDataSetRepository testDataSetRepository;
 
     /**

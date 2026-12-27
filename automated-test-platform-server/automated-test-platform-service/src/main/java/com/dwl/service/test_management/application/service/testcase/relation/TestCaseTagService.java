@@ -4,9 +4,9 @@ import com.dwl.common.ddd.ApplicationService;
 import com.dwl.service.test_management.application.command.testcase.tag.BatchBindCaseTagsCommand;
 import com.dwl.service.test_management.application.command.testcase.tag.BindCaseTagsCommand;
 import com.dwl.service.test_management.application.command.testcase.tag.UnbindCaseTagsCommand;
-import com.dwl.service.test_management.application.handler.testcase.BatchBindCaseTagsCommandHandler;
-import com.dwl.service.test_management.application.handler.testcase.BindCaseTagsCommandHandler;
-import com.dwl.service.test_management.application.handler.testcase.UnbindCaseTagsCommandHandler;
+import com.dwl.service.test_management.application.handler.testcase.command.tag.BatchBindCaseTagsCommandHandler;
+import com.dwl.service.test_management.application.handler.testcase.command.tag.BindCaseTagsCommandHandler;
+import com.dwl.service.test_management.application.handler.testcase.command.tag.UnbindCaseTagsCommandHandler;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -29,8 +29,11 @@ import org.springframework.stereotype.Service;
         """)
 public class TestCaseTagService implements ApplicationService {
 
+    /** 协作依赖：{@link BindCaseTagsCommandHandler} */
     private final BindCaseTagsCommandHandler bindCaseTagsCommandHandler;
+    /** 协作依赖：{@link BatchBindCaseTagsCommandHandler} */
     private final BatchBindCaseTagsCommandHandler batchBindCaseTagsCommandHandler;
+    /** 协作依赖：{@link UnbindCaseTagsCommandHandler} */
     private final UnbindCaseTagsCommandHandler unbindCaseTagsCommandHandler;
 
     /**

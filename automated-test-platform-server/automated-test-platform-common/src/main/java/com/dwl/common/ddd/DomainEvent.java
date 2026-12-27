@@ -51,6 +51,9 @@ public abstract class DomainEvent implements Serializable {
                 ? this.getClass().getSimpleName() : eventType;
     }
 
+    /**
+     * 创建领域事件，使用随机事件 ID 与当前时间
+     */
     protected DomainEvent() {
         this.eventId = UUID.randomUUID().toString();
         this.eventType = this.getClass().getSimpleName();

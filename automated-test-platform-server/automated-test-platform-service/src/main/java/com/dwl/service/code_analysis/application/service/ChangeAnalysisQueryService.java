@@ -2,11 +2,22 @@ package com.dwl.service.code_analysis.application.service;
 
 import com.dwl.common.ddd.ApplicationService;
 import com.dwl.common.result.PageResult;
-import com.dwl.service.code_analysis.application.handler.changeanalysis.*;
-import com.dwl.service.code_analysis.application.handler.changeanalysis.impactgraph.ImpactGraphQueryHandler;
-import com.dwl.service.code_analysis.application.query.*;
+import com.dwl.service.code_analysis.application.handler.changeanalysis.query.analysis.ChangeAnalysisDetailQueryHandler;
+import com.dwl.service.code_analysis.application.handler.changeanalysis.query.analysis.ChangeAnalysisPageQueryHandler;
+import com.dwl.service.code_analysis.application.handler.changeanalysis.query.analysis.ChangeAnalysisStatisticsQueryHandler;
+import com.dwl.service.code_analysis.application.handler.changeanalysis.query.scope.RepositoryBranchQueryHandler;
+import com.dwl.service.code_analysis.application.query.AffectedCasePageQuery;
+import com.dwl.service.code_analysis.application.query.ChangeAnalysisDetailQuery;
+import com.dwl.service.code_analysis.application.query.ChangeAnalysisPageQuery;
+import com.dwl.service.code_analysis.application.query.ChangeAnalysisStatisticsQuery;
+import com.dwl.service.code_analysis.application.query.RiskAssessmentPageQuery;
 import com.dwl.service.code_analysis.application.query.impactgraph.ImpactGraphQuery;
-import com.dwl.service.code_analysis.application.vo.*;
+import com.dwl.service.code_analysis.application.vo.scope.AffectedCaseVO;
+import com.dwl.service.code_analysis.application.vo.analysis.ChangeAnalysisDetailVO;
+import com.dwl.service.code_analysis.application.vo.analysis.ChangeAnalysisDiffVO;
+import com.dwl.service.code_analysis.application.vo.analysis.ChangeAnalysisStatisticsVO;
+import com.dwl.service.code_analysis.application.vo.analysis.ChangeAnalysisVO;
+import com.dwl.service.code_analysis.application.vo.scope.RiskAssessmentVO;
 import com.dwl.service.code_analysis.application.vo.impactgraph.ImpactGraphVO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
@@ -20,8 +31,9 @@ import static com.dwl.common.constant.code_analysis.CodeAnalysisConstant.QUERY_R
 /**
  * 变更分析查询应用服务
  * <p>
- * 代码分析域变更分析的读操作入口，负责编排分页、详情、差异、风险、受影响用例、统计与分支查询处理器，
- * 不包含业务规则；写操作由 {@link ChangeAnalysisCommandService} 承担，CQRS 隔离
+ * 代码分析域变更分析的读操作入口，负责编排分页、详情、统计与分支查询处理器，
+ * 不包含业务规则；差异、影响图、风险与受影响用例查询委托 {@link ChangeAnalysisImpactQueryService}，
+ * 写操作由 {@link ChangeAnalysisCommandService} 承担，CQRS 隔离
  *
  * @Author ByDWL
  */
@@ -31,19 +43,20 @@ import static com.dwl.common.constant.code_analysis.CodeAnalysisConstant.QUERY_R
 @Schema(description = """
         变更分析查询应用服务
         
-        代码分析域变更分析的读操作入口，负责编排分页、详情、差异、风险、受影响用例、统计与分支查询处理器，
-        不包含业务规则；写操作由 ChangeAnalysisCommandService 承担，CQRS 隔离
+        代码分析域变更分析的读操作入口，负责编排分页、详情、统计与分支查询处理器，不包含业务规则；差异、影响图、风险与受影响用例查询委托 ChangeAnalysisImpactQueryService，写操作由 ChangeAnalysisCommandService 承担，CQRS 隔离
         """)
 public class ChangeAnalysisQueryService implements ApplicationService {
 
+    /** 协作依赖：{@link ChangeAnalysisPageQueryHandler} */
     private final ChangeAnalysisPageQueryHandler changeAnalysisPageQueryHandler;
+    /** 协作依赖：{@link ChangeAnalysisDetailQueryHandler} */
     private final ChangeAnalysisDetailQueryHandler changeAnalysisDetailQueryHandler;
-    private final ChangeAnalysisDiffQueryHandler changeAnalysisDiffQueryHandler;
-    private final RiskAssessmentPageQueryHandler riskAssessmentPageQueryHandler;
-    private final AffectedCasePageQueryHandler affectedCasePageQueryHandler;
+    /** 协作依赖：{@link ChangeAnalysisStatisticsQueryHandler} */
     private final ChangeAnalysisStatisticsQueryHandler changeAnalysisStatisticsQueryHandler;
+    /** 协作依赖：{@link RepositoryBranchQueryHandler} */
     private final RepositoryBranchQueryHandler repositoryBranchQueryHandler;
-    private final ImpactGraphQueryHandler impactGraphQueryHandler;
+    /** 协作依赖：{@link ChangeAnalysisImpactQueryService} */
+    private final ChangeAnalysisImpactQueryService changeAnalysisImpactQueryService;
 
     /**
      * 分页查询变更分析
@@ -75,8 +88,7 @@ public class ChangeAnalysisQueryService implements ApplicationService {
      * @return 脱敏补丁与截断标记
      */
     public ChangeAnalysisDiffVO getDiff(Long analysisId) {
-        log.info("查询变更分析差异：analysisId={}", analysisId);
-        return changeAnalysisDiffQueryHandler.handle(analysisId);
+        return changeAnalysisImpactQueryService.getDiff(analysisId);
     }
 
     /**
@@ -86,8 +98,7 @@ public class ChangeAnalysisQueryService implements ApplicationService {
      * @return 影响关系图
      */
     public ImpactGraphVO getImpactGraph(ImpactGraphQuery query) {
-        log.info("查询影响关系图：analysisId={}", query.getAnalysisId());
-        return impactGraphQueryHandler.handle(query);
+        return changeAnalysisImpactQueryService.getImpactGraph(query);
     }
 
     /**
@@ -97,9 +108,7 @@ public class ChangeAnalysisQueryService implements ApplicationService {
      * @return 分页结果
      */
     public PageResult<RiskAssessmentVO> pageRiskAssessment(RiskAssessmentPageQuery query) {
-        log.info("分页查询风险评估：repoId={}，riskLevel={}，pageNum={}，pageSize={}",
-                query.getRepoId(), query.getRiskLevel(), query.getPageNum(), query.getPageSize());
-        return riskAssessmentPageQueryHandler.handle(query);
+        return changeAnalysisImpactQueryService.pageRiskAssessment(query);
     }
 
     /**
@@ -109,9 +118,7 @@ public class ChangeAnalysisQueryService implements ApplicationService {
      * @return 分页结果
      */
     public PageResult<AffectedCaseVO> pageAffectedCases(AffectedCasePageQuery query) {
-        log.info("分页查询受影响用例：analysisId={}，affectedType={}，handlingStatus={}",
-                query.getAnalysisId(), query.getAffectedType(), query.getHandlingStatus());
-        return affectedCasePageQueryHandler.handle(query);
+        return changeAnalysisImpactQueryService.pageAffectedCases(query);
     }
 
     /**

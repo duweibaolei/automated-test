@@ -44,8 +44,11 @@ import static com.dwl.common.constant.common.PageConstant.DEFAULT_PAGE_SIZE_VALU
         """)
 public class TestReportQueryActionProvider implements ApiActionProvider {
 
+    /** 协作依赖：{@link ReportQueryService} */
     private final ReportQueryService reportQueryService;
+    /** 协作依赖：{@link ReportAnalysisQueryService} */
     private final ReportAnalysisQueryService reportAnalysisQueryService;
+    /** 协作依赖：{@link RootCauseService} */
     private final RootCauseService rootCauseService;
 
     /**

@@ -1,20 +1,14 @@
 package com.dwl.dao.execution.infrastructure.acl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.dwl.common.enums.EnableStatus;
 import com.dwl.common.enums.execution.warning.ExecutionWarningType;
 import com.dwl.common.util.StringUtils;
-import com.dwl.dao.common.crypto.EnvVariableCipher;
-import com.dwl.dao.system.mapper.environment.EnvironmentMapper;
-import com.dwl.dao.system.mapper.envvariable.EnvVariableMapper;
 import com.dwl.dao.test_management.mapper.dataset.CaseDataSetRelationMapper;
 import com.dwl.dao.test_management.mapper.dataset.TestDataSetMapper;
 import com.dwl.dao.test_management.mapper.testcase.TestCaseMapper;
 import com.dwl.model.domain.execution.port.context.CaseExecutionContext;
 import com.dwl.model.domain.execution.port.context.EnvironmentContext;
 import com.dwl.model.domain.execution.port.environment.ExecutionEnvironmentPort;
-import com.dwl.model.domain.system.aggregate.EnvVariable;
-import com.dwl.model.domain.system.aggregate.Environment;
 import com.dwl.model.domain.test_management.aggregate.TestCase;
 import com.dwl.model.domain.test_management.aggregate.TestDataSet;
 import com.dwl.model.domain.test_management.entity.CaseDataSetRelation;
@@ -26,8 +20,6 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.util.*;
 import java.util.stream.Collectors;
-
-import static com.dwl.common.constant.execution.ExecutionConstant.BASE_URL_KEY;
 
 /**
  * 执行环境上下文 ACL
@@ -42,13 +34,16 @@ import static com.dwl.common.constant.execution.ExecutionConstant.BASE_URL_KEY;
 @RequiredArgsConstructor
 public class ExecutionEnvironmentAcl implements ExecutionEnvironmentPort {
 
-    private final EnvironmentMapper environmentMapper;
-    private final EnvVariableMapper envVariableMapper;
+    /** 协作依赖：{@link TestCaseMapper} */
     private final TestCaseMapper testCaseMapper;
+    /** 协作依赖：{@link CaseDataSetRelationMapper} */
     private final CaseDataSetRelationMapper caseDataSetRelationMapper;
+    /** 协作依赖：{@link TestDataSetMapper} */
     private final TestDataSetMapper testDataSetMapper;
+    /** 协作依赖：{@link ObjectMapper} */
     private final ObjectMapper objectMapper;
-    private final EnvVariableCipher envVariableCipher;
+    /** 协作依赖：{@link EnvironmentContextLoader} */
+    private final EnvironmentContextLoader environmentContextLoader;
 
     /**
      * 查询环境上下文
@@ -58,39 +53,7 @@ public class ExecutionEnvironmentAcl implements ExecutionEnvironmentPort {
      */
     @Override
     public Optional<EnvironmentContext> findEnvironment(Long envId) {
-        if (Objects.isNull(envId)) {
-            return Optional.empty();
-        }
-        Environment environment = environmentMapper.selectById(envId);
-        if (Objects.isNull(environment)) {
-            return Optional.empty();
-        }
-
-        // 全局变量先合并，环境级变量后覆盖
-        List<EnvVariable> rows = envVariableMapper.selectList(new LambdaQueryWrapper<EnvVariable>()
-                .and(wrapper -> wrapper.eq(EnvVariable::getEnvId, envId)
-                        .or().isNull(EnvVariable::getEnvId))
-                .orderByAsc(EnvVariable::getId));
-        Map<String, String> variables = new HashMap<>();
-        if (StringUtils.isNotNull(environment.getBaseUrl())) {
-            variables.put(BASE_URL_KEY, environment.getBaseUrl());
-        }
-        rows.stream()
-                .filter(row -> Objects.isNull(row.getEnvId()))
-                .forEach(row -> variables.put(row.getVarKey(), envVariableCipher.decrypt(row.getVarValue())));
-        rows.stream()
-                .filter(row -> Objects.nonNull(row.getEnvId()))
-                .forEach(row -> variables.put(row.getVarKey(), envVariableCipher.decrypt(row.getVarValue())));
-
-        List<String> secretKeys = rows.stream()
-                .filter(row -> Boolean.TRUE.equals(row.getIsSecret()))
-                .map(EnvVariable::getVarKey)
-                .distinct()
-                .toList();
-
-        return Optional.of(new EnvironmentContext(
-                environment.getId(), environment.getEnvCode(), environment.getEnvName(),
-                environment.getBaseUrl(), environment.getStatus(), variables, secretKeys));
+        return environmentContextLoader.loadEnvironment(envId);
     }
 
     /**
@@ -100,14 +63,7 @@ public class ExecutionEnvironmentAcl implements ExecutionEnvironmentPort {
      */
     @Override
     public Optional<Long> findDefaultEnabledEnvironmentId() {
-        List<Environment> environments = environmentMapper.selectList(new LambdaQueryWrapper<Environment>()
-                .eq(Environment::getStatus, EnableStatus.ENABLED.getValue())
-                .orderByAsc(Environment::getId)
-                .last("LIMIT 1"));
-        if (Objects.isNull(environments) || environments.isEmpty()) {
-            return Optional.empty();
-        }
-        return Optional.ofNullable(environments.getFirst().getId());
+        return environmentContextLoader.loadDefaultEnabledEnvironmentId();
     }
 
     /**

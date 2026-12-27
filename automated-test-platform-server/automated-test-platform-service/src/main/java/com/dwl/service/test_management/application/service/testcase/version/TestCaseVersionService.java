@@ -2,8 +2,8 @@ package com.dwl.service.test_management.application.service.testcase.version;
 
 import com.dwl.common.ddd.ApplicationService;
 import com.dwl.service.test_management.application.command.testcase.version.RollbackCaseVersionCommand;
-import com.dwl.service.test_management.application.handler.testcase.CaseVersionListQueryHandler;
-import com.dwl.service.test_management.application.handler.testcase.RollbackCaseVersionCommandHandler;
+import com.dwl.service.test_management.application.handler.testcase.query.CaseVersionListQueryHandler;
+import com.dwl.service.test_management.application.handler.testcase.command.version.RollbackCaseVersionCommandHandler;
 import com.dwl.service.test_management.application.query.CaseVersionListQuery;
 import com.dwl.service.test_management.application.vo.testcase.version.CaseVersionVO;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -30,7 +30,9 @@ import java.util.List;
         """)
 public class TestCaseVersionService implements ApplicationService {
 
+    /** 协作依赖：{@link CaseVersionListQueryHandler} */
     private final CaseVersionListQueryHandler caseVersionListQueryHandler;
+    /** 协作依赖：{@link RollbackCaseVersionCommandHandler} */
     private final RollbackCaseVersionCommandHandler rollbackCaseVersionCommandHandler;
 
     /**

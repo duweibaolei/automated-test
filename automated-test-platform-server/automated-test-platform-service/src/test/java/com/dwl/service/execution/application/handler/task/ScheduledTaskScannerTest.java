@@ -4,7 +4,7 @@ import com.dwl.model.domain.execution.aggregate.TestTask;
 import com.dwl.model.domain.execution.entity.TaskCaseRelation;
 import com.dwl.model.domain.execution.repository.TestTaskRepository;
 import com.dwl.service.execution.application.command.lifecycle.TriggerTestTaskCommand;
-import com.dwl.service.execution.application.handler.execution.TriggerTestTaskCommandHandler;
+import com.dwl.service.execution.application.handler.execution.command.TriggerTestTaskCommandHandler;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -18,6 +18,8 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
+import com.dwl.service.execution.application.handler.task.command.task.CreateTestTaskCommandHandler;
+import com.dwl.service.execution.application.handler.task.scanner.ScheduledTaskScanner;
 
 /**
  * 定时任务触发失败补偿测试

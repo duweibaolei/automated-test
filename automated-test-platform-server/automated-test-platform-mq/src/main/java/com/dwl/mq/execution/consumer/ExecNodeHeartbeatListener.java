@@ -28,6 +28,7 @@ import static com.dwl.common.constant.mq.MqConstant.LISTENER_CONTAINER_FACTORY;
 @Component
 public class ExecNodeHeartbeatListener {
 
+    /** 协作依赖：{@link ExecNodeHeartbeatPort} */
     private final ExecNodeHeartbeatPort execNodeHeartbeatPort;
 
     /**

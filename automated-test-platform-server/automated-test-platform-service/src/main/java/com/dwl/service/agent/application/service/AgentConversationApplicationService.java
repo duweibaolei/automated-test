@@ -31,6 +31,7 @@ import java.util.List;
         """)
 public class AgentConversationApplicationService implements ApplicationService {
 
+    /** 协作依赖：{@link AgentConversationQueryHandler} */
     private final AgentConversationQueryHandler agentConversationQueryHandler;
 
     /**

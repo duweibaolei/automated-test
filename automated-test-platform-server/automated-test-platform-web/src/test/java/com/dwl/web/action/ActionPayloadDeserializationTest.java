@@ -1,7 +1,7 @@
 package com.dwl.web.action;
 
-import com.dwl.service.code_analysis.application.command.AdjustRiskLevelCommand;
-import com.dwl.service.code_analysis.application.command.CreateRegressionTaskCommand;
+import com.dwl.service.code_analysis.application.command.analysis.AdjustRiskLevelCommand;
+import com.dwl.service.code_analysis.application.command.analysis.CreateRegressionTaskCommand;
 import com.dwl.service.execution.application.command.node.RegisterExecNodeCommand;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.ObjectMapper;

@@ -24,6 +24,7 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class GrpcRepositoryBranchAdapter implements RepositoryBranchRemotePort {
 
+    /** 协作依赖：{@link EngineGrpcClient} */
     private final EngineGrpcClient engineGrpcClient;
 
     /**

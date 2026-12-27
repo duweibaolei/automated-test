@@ -30,8 +30,11 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ExecutableCaseAcl implements ExecutableCasePort {
 
+    /** 协作依赖：{@link TestCaseMapper} */
     private final TestCaseMapper testCaseMapper;
+    /** 协作依赖：{@link CaseStepMapper} */
     private final CaseStepMapper caseStepMapper;
+    /** 协作依赖：{@link PageElementMapper} */
     private final PageElementMapper pageElementMapper;
 
     /**

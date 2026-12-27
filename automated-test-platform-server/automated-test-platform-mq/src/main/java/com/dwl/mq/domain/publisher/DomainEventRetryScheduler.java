@@ -20,7 +20,9 @@ import java.util.List;
 @RequiredArgsConstructor
 public class DomainEventRetryScheduler {
 
+    /** 协作依赖：{@link DomainEventRetryBuffer} */
     private final DomainEventRetryBuffer retryBuffer;
+    /** 协作依赖：{@link RabbitDomainEventPublisher} */
     private final RabbitDomainEventPublisher domainEventPublisher;
 
     /**

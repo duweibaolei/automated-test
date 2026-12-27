@@ -39,9 +39,13 @@ import static com.dwl.common.constant.execution.ExecutionConstant.*;
 @RequiredArgsConstructor
 public class ExecutionDispatchPlanner {
 
+    /** 协作依赖：{@link TaskExecutionRepository} */
     private final TaskExecutionRepository taskExecutionRepository;
+    /** 协作依赖：{@link ExecutableCasePort} */
     private final ExecutableCasePort executableCasePort;
+    /** 协作依赖：{@link ExecutionEnvironmentPort} */
     private final ExecutionEnvironmentPort executionEnvironmentPort;
+    /** 协作依赖：{@link ExecNodeSelector} */
     private final ExecNodeSelector execNodeSelector;
 
     /**

@@ -4,9 +4,9 @@ import com.dwl.common.util.BeanCopyUtils;
 import com.dwl.model.domain.code_analysis.aggregate.ChangeAnalysis;
 import com.dwl.model.domain.code_analysis.aggregate.GitCommit;
 import com.dwl.model.domain.code_analysis.entity.AffectedScope;
-import com.dwl.service.code_analysis.application.vo.AffectedScopeVO;
-import com.dwl.service.code_analysis.application.vo.ChangeAnalysisVO;
-import com.dwl.service.code_analysis.application.vo.GitCommitVO;
+import com.dwl.service.code_analysis.application.vo.scope.AffectedScopeVO;
+import com.dwl.service.code_analysis.application.vo.analysis.ChangeAnalysisVO;
+import com.dwl.service.code_analysis.application.vo.git.GitCommitVO;
 
 import java.util.Objects;
 

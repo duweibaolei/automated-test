@@ -34,9 +34,13 @@ import static com.dwl.common.constant.execution.ExecutionConstant.TIMEOUT_RECOVE
 @Component
 public class ExecutionTimeoutRecoveryScanner {
 
+    /** 协作依赖：{@link TaskExecutionRepository} */
     private final TaskExecutionRepository taskExecutionRepository;
+    /** 协作依赖：{@link TestTaskProgressAggregator} */
     private final TestTaskProgressAggregator testTaskProgressAggregator;
+    /** 协作依赖：{@link TaskExecutionDispatcher} */
     private final TaskExecutionDispatcher taskExecutionDispatcher;
+    /** 协作依赖：{@link ExecutionLivenessEvaluator} */
     private final ExecutionLivenessEvaluator executionLivenessEvaluator;
 
     /**

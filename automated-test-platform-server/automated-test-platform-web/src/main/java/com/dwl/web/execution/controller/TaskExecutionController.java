@@ -5,8 +5,8 @@ import com.dwl.common.enums.ErrorCode;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.common.result.R;
 import com.dwl.service.execution.application.command.lifecycle.TriggerTestTaskCommand;
-import com.dwl.service.execution.application.query.ExecutionStepListQuery;
-import com.dwl.service.execution.application.query.TaskExecutionListQuery;
+import com.dwl.service.execution.application.query.debug.ExecutionStepListQuery;
+import com.dwl.service.execution.application.query.task.TaskExecutionListQuery;
 import com.dwl.service.execution.application.service.task.TaskExecutionApplicationService;
 import com.dwl.web.action.ApiAction;
 import com.dwl.web.action.ApiActionProvider;
@@ -37,6 +37,7 @@ import org.springframework.web.bind.annotation.RequestParam;
         """)
 public class TaskExecutionController implements ApiActionProvider {
 
+    /** 协作依赖：{@link TaskExecutionApplicationService} */
     private final TaskExecutionApplicationService taskExecutionApplicationService;
 
     /**

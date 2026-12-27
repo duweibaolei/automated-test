@@ -26,6 +26,7 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class EnvVariablePageQueryHandler {
 
+    /** 协作依赖：{@link EnvVariableMapper} */
     private final EnvVariableMapper envVariableMapper;
 
     /**

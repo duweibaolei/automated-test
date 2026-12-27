@@ -23,6 +23,7 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class DeleteBusinessLinkCommandHandler {
 
+    /** 协作依赖：{@link BusinessLinkRepository} */
     private final BusinessLinkRepository businessLinkRepository;
 
     /**

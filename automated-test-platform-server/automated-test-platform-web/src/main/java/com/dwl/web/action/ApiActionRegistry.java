@@ -36,7 +36,13 @@ public class ApiActionRegistry {
             "knowledge", ActionConstant.MODULE_KNOWLEDGE,
             "crud", ActionConstant.MODULE_COMMON);
 
+    /**
+     * 按模块分组的动作定义表
+     */
     private final Map<String, Map<String, ActionDefinition>> modules = new LinkedHashMap<>();
+    /**
+     * 按动作名索引的动作定义表
+     */
     private final Map<String, ActionDefinition> actions = new LinkedHashMap<>();
 
     /**

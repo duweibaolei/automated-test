@@ -30,8 +30,10 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class RebuildBusinessLinkCommandHandler {
 
+    /** 协作依赖：{@link BusinessLinkRepository} */
     private final BusinessLinkRepository businessLinkRepository;
 
+    /** 协作依赖：{@link AffectedScopeQueryPort} */
     private final AffectedScopeQueryPort affectedScopeQueryPort;
 
     /**

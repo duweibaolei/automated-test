@@ -32,10 +32,15 @@ import java.util.List;
         """)
 public class BusinessLinkApplicationService implements ApplicationService {
 
+    /** 协作依赖：{@link CreateBusinessLinkCommandHandler} */
     private final CreateBusinessLinkCommandHandler createBusinessLinkCommandHandler;
+    /** 协作依赖：{@link UpdateBusinessLinkCommandHandler} */
     private final UpdateBusinessLinkCommandHandler updateBusinessLinkCommandHandler;
+    /** 协作依赖：{@link DeleteBusinessLinkCommandHandler} */
     private final DeleteBusinessLinkCommandHandler deleteBusinessLinkCommandHandler;
+    /** 协作依赖：{@link RebuildBusinessLinkCommandHandler} */
     private final RebuildBusinessLinkCommandHandler rebuildBusinessLinkCommandHandler;
+    /** 协作依赖：{@link BusinessLinkListQueryHandler} */
     private final BusinessLinkListQueryHandler businessLinkListQueryHandler;
 
     /**

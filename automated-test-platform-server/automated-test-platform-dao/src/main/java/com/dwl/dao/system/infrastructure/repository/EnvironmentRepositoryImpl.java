@@ -22,6 +22,7 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class EnvironmentRepositoryImpl implements EnvironmentRepository {
 
+    /** 协作依赖：{@link EnvironmentMapper} */
     private final EnvironmentMapper environmentMapper;
 
     /**

@@ -4,7 +4,7 @@ import com.dwl.model.domain.execution.port.environment.ExecutionEnvironmentPort;
 import com.dwl.model.domain.execution.repository.TestTaskRepository;
 import com.dwl.service.execution.application.command.lifecycle.TriggerTestTaskCommand;
 import com.dwl.service.execution.application.command.task.CreateTestTaskCommand;
-import com.dwl.service.execution.application.handler.execution.TriggerTestTaskCommandHandler;
+import com.dwl.service.execution.application.handler.execution.command.TriggerTestTaskCommandHandler;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -16,6 +16,8 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+import com.dwl.service.execution.application.handler.task.command.task.CreateTestTaskCommandHandler;
+import com.dwl.service.execution.application.handler.task.support.AutoTaskCreationPortImpl;
 
 /**
  * 自动任务创建端口实现测试

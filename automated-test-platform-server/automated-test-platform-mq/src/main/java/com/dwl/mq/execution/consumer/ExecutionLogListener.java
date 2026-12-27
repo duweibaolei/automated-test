@@ -27,6 +27,7 @@ import static com.dwl.common.constant.mq.MqConstant.LISTENER_CONTAINER_FACTORY;
 @Component
 public class ExecutionLogListener {
 
+    /** 协作依赖：{@link ExecutionLogStore} */
     private final ExecutionLogStore executionLogStore;
 
     /**

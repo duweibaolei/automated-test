@@ -26,6 +26,7 @@ import java.util.*;
 @RequiredArgsConstructor
 public class CaseStepVersionRecorder {
 
+    /** 协作依赖：{@link TestCaseRepository} */
     private final TestCaseRepository testCaseRepository;
 
     private static @NonNull List<Map<String, Object>> getMaps(List<CaseStep> steps) {

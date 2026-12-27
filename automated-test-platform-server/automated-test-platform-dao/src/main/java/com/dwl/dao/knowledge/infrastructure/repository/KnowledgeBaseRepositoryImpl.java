@@ -24,6 +24,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class KnowledgeBaseRepositoryImpl implements KnowledgeBaseRepository {
 
+    /** 协作依赖：{@link KnowledgeBaseMapper} */
     private final KnowledgeBaseMapper knowledgeBaseMapper;
 
     /**

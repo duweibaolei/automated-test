@@ -25,6 +25,7 @@ import static com.dwl.common.constant.common.DaoConstant.LIMIT_ONE;
 @RequiredArgsConstructor
 public class QualityDailyStatsRepositoryImpl implements QualityDailyStatsRepository {
 
+    /** 协作依赖：{@link QualityDailyStatsMapper} */
     private final QualityDailyStatsMapper qualityDailyStatsMapper;
 
     /**
