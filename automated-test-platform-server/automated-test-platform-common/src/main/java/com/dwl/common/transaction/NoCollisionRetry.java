@@ -7,9 +7,11 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Component;
 
 import java.util.Objects;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Supplier;
 
-import static com.dwl.common.constant.testmanagement.TestManagementConstant.CASE_NO_MAX_ATTEMPTS;
+import static com.dwl.common.constant.testmanagement.TestManagementConstant.NUMBER_CONFLICT_MAX_ATTEMPTS;
+import static com.dwl.common.constant.testmanagement.TestManagementConstant.NUMBER_CONFLICT_RETRY_BACKOFF_MAX_MS;
 
 /**
  * 编号冲突重试器
@@ -49,7 +51,7 @@ public class NoCollisionRetry {
             try {
                 return action.get();
             } catch (DuplicateKeyException exception) {
-                if (attempt >= CASE_NO_MAX_ATTEMPTS) {
+                if (attempt >= NUMBER_CONFLICT_MAX_ATTEMPTS) {
                     log.error("编号冲突，重试次数已耗尽：attempts={}，errorCode={}",
                             attempt, exhaustedCode.getCode(), exception);
                     throw Objects.isNull(exhaustedMessage)
@@ -57,7 +59,20 @@ public class NoCollisionRetry {
                             : new BusinessException(exhaustedCode, exhaustedMessage);
                 }
                 log.warn("编号冲突，准备重试：attempt={}", attempt);
+                pauseBeforeRetry();
             }
+        }
+    }
+
+    /**
+     * 重试前随机退避，打散并发冲突方的重试节奏
+     */
+    private void pauseBeforeRetry() {
+        long delayMs = ThreadLocalRandom.current().nextLong(1, NUMBER_CONFLICT_RETRY_BACKOFF_MAX_MS + 1L);
+        try {
+            Thread.sleep(delayMs);
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
         }
     }
 }

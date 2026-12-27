@@ -39,6 +39,22 @@ class NoCollisionRetryTest {
     }
 
     @Test
+    @DisplayName("连续多次编号冲突后仍可重试成功")
+    void shouldRetryBeyondPreviousThreeAttemptBudget() {
+        AtomicInteger attempts = new AtomicInteger();
+
+        String result = retry.execute(() -> {
+            if (attempts.incrementAndGet() <= 6) {
+                throw new DuplicateKeyException("uk_case_no");
+            }
+            return "case-007";
+        });
+
+        assertThat(result).isEqualTo("case-007");
+        assertThat(attempts).hasValue(7);
+    }
+
+    @Test
     @DisplayName("重试次数耗尽后返回编号冲突错误")
     void shouldFailAfterMaxAttempts() {
         assertThatThrownBy(() -> retry.execute(() -> {

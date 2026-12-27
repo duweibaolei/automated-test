@@ -113,8 +113,10 @@ public final class TestManagementConstant {
               }
             ]
             """;
-    /** 用例编号冲突最大尝试次数（含首次） */
-    public static final int CASE_NO_MAX_ATTEMPTS = 3;
+    /** 编号冲突最大尝试次数（含首次，用例与任务共用） */
+    public static final int NUMBER_CONFLICT_MAX_ATTEMPTS = 20;
+    /** 编号冲突重试前随机退避上限（毫秒） */
+    public static final int NUMBER_CONFLICT_RETRY_BACKOFF_MAX_MS = 20;
     /** 自动生成用例失败原因最大保存长度 */
     public static final int CHANGE_CASE_GENERATION_ERROR_MAX_LENGTH = 512;
     /** 自动生成用例需求：触发场景标题 */
