@@ -5,7 +5,7 @@
 """
 
 from app.agents.contracts.enums.agent_type import AgentType
-from app.agents.contracts.required_inputs import REQUIRED_INPUTS
+from app.agents.contracts.input.required_inputs import REQUIRED_INPUTS
 from app.agents.contracts.tasks.risk import RiskTaskInput
 from app.agents.subagents.base import CapabilitySubAgent
 from app.agents.subagents.risk.ports import RiskCapabilityPort

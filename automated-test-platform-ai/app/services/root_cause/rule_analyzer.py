@@ -46,40 +46,45 @@ class RootCauseRuleAnalyzer:
             RootCauseResult: 根因分析结果
         """
         text = f"{error_message} {execution_log}".lower()
-
-        if any(keyword in text for keyword in TIMEOUT_KEYWORDS):
-            root_cause = "页面或接口响应超时"
-            suggestions = [
-                "检查网络状态与接口响应耗时",
-                "增加显式等待并确认页面加载完成",
-            ]
-            confidence = _CONFIDENCE_TIMEOUT
-        elif any(keyword in text for keyword in LOCATOR_KEYWORDS):
-            root_cause = "元素定位失败"
-            suggestions = [
-                "校验选择器与页面 DOM 是否一致",
-                "确认元素是否位于 iframe 或异步渲染区域",
-            ]
-            confidence = _CONFIDENCE_LOCATOR
-        elif any(keyword in text for keyword in ASSERTION_KEYWORDS):
-            root_cause = "断言结果与期望不一致"
-            suggestions = [
-                "核对期望值与实际值",
-                "确认测试数据是否被其他用例污染",
-            ]
-            confidence = _CONFIDENCE_ASSERTION
-        else:
-            root_cause = "需要结合完整执行日志进一步定位"
-            suggestions = [
-                "补充执行截图与网络请求日志",
-                "在稳定环境重跑以排除偶发因素",
-            ]
-            confidence = _CONFIDENCE_UNKNOWN
-
+        root_cause, suggestions, confidence = self._match_keywords(text)
         return RootCauseResult(
             case_name=case_name,
             root_cause=root_cause,
             confidence=confidence,
             suggestions=suggestions,
             error_message=error_message,
+        )
+
+    def _match_keywords(self, text: str) -> tuple[str, list[str], float]:
+        """
+        按关键字匹配根因分类、建议与置信度
+
+        参数：
+            text: 错误信息与执行日志合并后的文本
+
+        返回：
+            tuple[str, list[str], float]: 根因描述、建议列表与置信度
+        """
+        if any(keyword in text for keyword in TIMEOUT_KEYWORDS):
+            return (
+                "页面或接口响应超时",
+                ["检查网络状态与接口响应耗时", "增加显式等待并确认页面加载完成"],
+                _CONFIDENCE_TIMEOUT,
+            )
+        if any(keyword in text for keyword in LOCATOR_KEYWORDS):
+            return (
+                "元素定位失败",
+                ["校验选择器与页面 DOM 是否一致", "确认元素是否位于 iframe 或异步渲染区域"],
+                _CONFIDENCE_LOCATOR,
+            )
+        if any(keyword in text for keyword in ASSERTION_KEYWORDS):
+            return (
+                "断言结果与期望不一致",
+                ["核对期望值与实际值", "确认测试数据是否被其他用例污染"],
+                _CONFIDENCE_ASSERTION,
+            )
+        return (
+            "需要结合完整执行日志进一步定位",
+            ["补充执行截图与网络请求日志", "在稳定环境重跑以排除偶发因素"],
+            _CONFIDENCE_UNKNOWN,
         )

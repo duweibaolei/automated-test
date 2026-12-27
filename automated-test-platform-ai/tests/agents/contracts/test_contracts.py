@@ -9,11 +9,11 @@ Agent 契约测试
 
 from app.agents.contracts.enums.agent_type import AgentType
 from app.agents.contracts.enums.task_status import TaskStatus
-from app.agents.contracts.outcome import SubTaskOutcome
-from app.agents.contracts.plan import SubTask
-from app.agents.contracts.request import AgentRunRequest
+from app.agents.contracts.input.request import AgentRunRequest
+from app.agents.contracts.output.outcome import SubTaskOutcome
+from app.agents.contracts.output.plan import SubTask
 from app.agents.contracts.tasks.risk import RiskTaskInput
-from app.models.enums.risk_level import RiskLevel
+from app.models.enums.analysis.risk_level import RiskLevel
 from app.models.risk.result import RiskAssessmentResult
 
 

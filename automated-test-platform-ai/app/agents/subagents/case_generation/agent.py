@@ -5,7 +5,7 @@
 """
 
 from app.agents.contracts.enums.agent_type import AgentType
-from app.agents.contracts.required_inputs import REQUIRED_INPUTS
+from app.agents.contracts.input.required_inputs import REQUIRED_INPUTS
 from app.agents.contracts.tasks.case_generation import CaseGenerationTaskInput
 from app.agents.subagents.base import CapabilitySubAgent
 from app.agents.subagents.case_generation.ports import CaseGenerationCapabilityPort

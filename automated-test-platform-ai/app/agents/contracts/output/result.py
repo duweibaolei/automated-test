@@ -9,8 +9,8 @@ from pydantic import Field
 from app.agents.contracts.enums.agent_type import AgentType
 from app.agents.contracts.enums.run_status import RunStatus
 from app.agents.contracts.memory import MemoryCandidate, ToolCallRecord
-from app.agents.contracts.outcome import SubTaskError, SubTaskOutcome
-from app.models.base import CamelModel
+from app.agents.contracts.output.outcome import SubTaskError, SubTaskOutcome
+from app.models.common.base import CamelModel
 
 
 class AgentRunResult(CamelModel):

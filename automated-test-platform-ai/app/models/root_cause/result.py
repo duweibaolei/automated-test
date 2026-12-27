@@ -6,7 +6,7 @@
 
 from pydantic import Field
 
-from app.models.sourced_result import SourcedResult
+from app.models.common.sourced_result import SourcedResult
 
 
 class RootCauseResult(SourcedResult):

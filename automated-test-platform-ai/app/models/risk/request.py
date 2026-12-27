@@ -8,13 +8,13 @@ from typing import Annotated
 
 from pydantic import Field
 
-from app.core.constants.request_limits import (
+from app.core.constants.api.limits import (
     MAX_CHANGE_DESCRIPTION_CHARS,
     MAX_CHANGED_FILES,
     MAX_CONTEXT_ITEMS,
     MAX_PATH_CHARS,
 )
-from app.models.base import CamelModel
+from app.models.common.base import CamelModel
 from app.models.knowledge.context import KnowledgeContextItem
 from app.models.memory.context import MemoryContextItem
 

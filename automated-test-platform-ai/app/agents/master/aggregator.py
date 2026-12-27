@@ -11,8 +11,8 @@ from app.agents.contracts.enums.agent_type import AgentType
 from app.agents.contracts.enums.run_status import RunStatus
 from app.agents.contracts.enums.task_status import TaskStatus
 from app.agents.contracts.memory import ToolCallRecord
-from app.agents.contracts.outcome import SubTaskError, SubTaskOutcome
-from app.agents.contracts.result import AgentRunResult
+from app.agents.contracts.output.outcome import SubTaskError, SubTaskOutcome
+from app.agents.contracts.output.result import AgentRunResult
 from app.agents.master.memory_candidates import build_memory_candidates
 
 """

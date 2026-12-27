@@ -17,8 +17,8 @@ from app.api.infrastructure.exception_handlers import handle_llm_call_error
 from app.clients.exceptions import LLMCallError
 from app.clients.llm import LLMClient, LLMRequestBuilder, LLMResponseParser, LLMRetryPolicy
 from app.core.config import get_settings
-from app.models.enums.error_code import ErrorCode
-from app.models.enums.llm_status import LLMStatus
+from app.models.enums.llm.llm_status import LLMStatus
+from app.models.enums.system.error_code import ErrorCode
 from app.services.risk.llm_analyzer import RiskLLMAnalyzer
 
 LLM_URL = "https://llm.test/v1/chat/completions"

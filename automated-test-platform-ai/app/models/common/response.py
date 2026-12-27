@@ -10,7 +10,7 @@ from typing import Generic, TypeVar
 
 from pydantic import BaseModel, Field
 
-from app.core.constants.api import DEFAULT_ERROR_MESSAGE, DEFAULT_SUCCESS_MESSAGE, ResponseCode
+from app.core.constants.api.response import DEFAULT_ERROR_MESSAGE, DEFAULT_SUCCESS_MESSAGE, ResponseCode
 
 T = TypeVar("T")
 

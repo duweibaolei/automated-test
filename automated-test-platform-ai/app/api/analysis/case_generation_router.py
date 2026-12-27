@@ -12,7 +12,7 @@ from app.composition import get_action_dispatcher
 from app.dispatch import ActionName
 from app.models.case_generation.request import CaseGenerationRequest
 from app.models.case_generation.result import CaseGenerationResult
-from app.models.response import R
+from app.models.common.response import R
 
 router = APIRouter(tags=["用例生成"])
 

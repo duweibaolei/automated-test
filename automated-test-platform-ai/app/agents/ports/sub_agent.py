@@ -8,8 +8,8 @@ from typing import Protocol
 
 from app.agents.contracts.context import AgentExecutionContext
 from app.agents.contracts.enums.agent_type import AgentType
-from app.agents.contracts.outcome import SubTaskOutcome
-from app.agents.contracts.plan import SubTask
+from app.agents.contracts.output.outcome import SubTaskOutcome
+from app.agents.contracts.output.plan import SubTask
 
 
 class SubAgentPort(Protocol):

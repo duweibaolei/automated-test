@@ -9,7 +9,7 @@ Java 侧一次编排的入参：会话、文本、显式意图与四个能力的
 from pydantic import Field
 
 from app.agents.contracts.enums.agent_type import AgentType
-from app.models.base import CamelModel
+from app.models.common.base import CamelModel
 
 
 class AgentRunRequest(CamelModel):

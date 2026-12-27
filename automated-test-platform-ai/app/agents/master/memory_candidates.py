@@ -10,7 +10,7 @@ from pathlib import PurePosixPath
 
 from app.agents.contracts.enums.task_status import TaskStatus
 from app.agents.contracts.memory import MemoryCandidate
-from app.agents.contracts.outcome import SubTaskOutcome
+from app.agents.contracts.output.outcome import SubTaskOutcome
 from app.core.constants.prompts import (
     MEMORY_PATTERN_KEY_MAX_CHARS,
     MEMORY_PATTERN_VALUE_MAX_CHARS,

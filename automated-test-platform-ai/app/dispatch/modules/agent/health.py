@@ -8,7 +8,7 @@
 from pydantic import BaseModel
 
 from app.dispatch.contracts import ActionDescriptor, ActionName
-from app.models.health import HealthCheckRequest, HealthResult
+from app.models.system.health import HealthCheckRequest, HealthResult
 from app.services.health.service import HealthService
 
 

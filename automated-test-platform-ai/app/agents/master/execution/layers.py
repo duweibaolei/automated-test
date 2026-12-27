@@ -5,7 +5,7 @@
 @Author ByDWL
 """
 
-from app.agents.contracts.plan import SubTask
+from app.agents.contracts.output.plan import SubTask
 
 
 def layer_tasks(tasks: list[SubTask]) -> list[list[SubTask]]:

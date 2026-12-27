@@ -6,7 +6,7 @@
 
 from pydantic import Field
 
-from app.models.base import CamelModel
+from app.models.common.base import CamelModel
 
 
 class KnowledgeChunk(CamelModel):

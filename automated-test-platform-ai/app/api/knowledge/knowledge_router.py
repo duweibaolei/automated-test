@@ -10,9 +10,9 @@ from fastapi import APIRouter
 
 from app.composition import get_action_dispatcher
 from app.dispatch import ActionName
+from app.models.common.response import R
 from app.models.knowledge.request import KnowledgePrepareRequest, KnowledgeSearchRequest
 from app.models.knowledge.result import KnowledgePrepareResult, KnowledgeSearchResult
-from app.models.response import R
 
 router = APIRouter(tags=["知识库"])
 

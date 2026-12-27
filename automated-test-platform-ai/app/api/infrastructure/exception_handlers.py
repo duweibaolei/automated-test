@@ -13,11 +13,11 @@ from fastapi.responses import JSONResponse
 from loguru import logger
 
 from app.clients.exceptions import LLMCallError
-from app.core.constants.api import INTERNAL_ERROR_MESSAGE, ResponseCode
+from app.core.constants.api.response import INTERNAL_ERROR_MESSAGE, ResponseCode
 from app.dispatch import ActionPayloadError, DispatchError, format_validation_message
-from app.models.enums.error_code import ErrorCode
-from app.models.enums.llm_status import LLMStatus
-from app.models.response import R
+from app.models.common.response import R
+from app.models.enums.llm.llm_status import LLMStatus
+from app.models.enums.system.error_code import ErrorCode
 from app.vector.errors import VectorError, VectorRequestError
 
 

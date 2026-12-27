@@ -10,8 +10,8 @@ from typing import Any
 from pydantic import Field
 
 from app.agents.contracts.enums.agent_type import AgentType
-from app.agents.contracts.outcome import SubTaskOutcome
-from app.models.base import CamelModel
+from app.agents.contracts.output.outcome import SubTaskOutcome
+from app.models.common.base import CamelModel
 
 
 class ContextTurn(CamelModel):

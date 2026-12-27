@@ -10,9 +10,9 @@ from collections.abc import Sequence
 
 from app.agents.contracts.context import AgentContext
 from app.agents.contracts.enums.agent_type import AgentType
-from app.agents.contracts.plan import SubTask, TaskInput, TaskPlan
-from app.agents.contracts.request import AgentRunRequest
-from app.agents.contracts.required_inputs import REQUIRED_INPUTS
+from app.agents.contracts.input.request import AgentRunRequest
+from app.agents.contracts.input.required_inputs import REQUIRED_INPUTS
+from app.agents.contracts.output.plan import SubTask, TaskInput, TaskPlan
 from app.agents.contracts.tasks.case_generation import CaseGenerationTaskInput
 from app.agents.contracts.tasks.risk import RiskTaskInput
 from app.agents.contracts.tasks.root_cause import RootCauseTaskInput

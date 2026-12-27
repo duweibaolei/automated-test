@@ -14,7 +14,7 @@ from app.dispatch.modules.analysis import (
     build_root_cause_action,
     build_summary_action,
 )
-from app.models.base import CamelModel
+from app.models.common.base import CamelModel
 
 
 class _StubResult(CamelModel):

@@ -9,8 +9,8 @@ import httpx
 from pydantic import ValidationError
 
 from app.core.config import get_settings
-from app.core.constants.api import ResponseCode
-from app.models.change_analysis_diff import ChangeAnalysisDiff
+from app.core.constants.api.response import ResponseCode
+from app.models.code_analysis.change_analysis_diff import ChangeAnalysisDiff
 
 """
 单次只读请求的 HTTP 超时（秒）

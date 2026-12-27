@@ -14,7 +14,7 @@ from app.agents.contracts.tasks.case_generation import CaseGenerationTaskInput
 from app.agents.contracts.tasks.risk import RiskTaskInput
 from app.agents.contracts.tasks.root_cause import RootCauseTaskInput
 from app.agents.contracts.tasks.summary import SummaryTaskInput
-from app.models.base import CamelModel
+from app.models.common.base import CamelModel
 
 """
 子任务入参联合

@@ -12,8 +12,8 @@ from loguru import logger
 
 from app.agents.contracts.context import AgentContext
 from app.agents.contracts.enums.agent_type import AgentType
-from app.agents.contracts.plan import SubTask, TaskPlan
-from app.agents.contracts.request import AgentRunRequest
+from app.agents.contracts.input.request import AgentRunRequest
+from app.agents.contracts.output.plan import SubTask, TaskPlan
 from app.agents.master.planning.planner import build_plan
 from app.agents.master.planning.rule_planner import RuleTaskPlanner
 from app.clients.llm import LLMClient

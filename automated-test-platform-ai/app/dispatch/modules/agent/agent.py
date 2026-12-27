@@ -9,8 +9,8 @@ from typing import cast
 
 from pydantic import BaseModel
 
-from app.agents.contracts.request import AgentRunQuery, AgentRunRequest
-from app.agents.contracts.result import AgentRunAccepted, AgentRunResult
+from app.agents.contracts.input.request import AgentRunQuery, AgentRunRequest
+from app.agents.contracts.output.result import AgentRunAccepted, AgentRunResult
 from app.agents.master.agent import MasterAgent
 from app.dispatch.contracts import ActionDescriptor, ActionName
 from app.dispatch.errors import ActionResourceNotFoundError

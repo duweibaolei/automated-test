@@ -11,8 +11,8 @@ from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from app.core.config import get_settings
-from app.core.constants.api import ResponseCode
-from app.models.response import R
+from app.core.constants.api.response import ResponseCode
+from app.models.common.response import R
 
 
 class RequestBodyLimitMiddleware:

@@ -12,7 +12,7 @@ from pydantic import BaseModel
 
 from app.composition import get_action_dispatcher
 from app.dispatch import ActionCatalog, ActionRequest
-from app.models.response import R
+from app.models.common.response import R
 
 router = APIRouter(tags=["统一动作"])
 

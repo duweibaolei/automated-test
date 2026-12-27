@@ -7,7 +7,7 @@
 from pydantic import Field
 
 from app.agents.contracts.enums.agent_type import AgentType
-from app.models.base import CamelModel
+from app.models.common.base import CamelModel
 
 
 class IntentDetectionResult(CamelModel):

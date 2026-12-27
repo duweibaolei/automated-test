@@ -10,7 +10,7 @@ from pydantic import Field
 
 from app.agents.contracts.enums.agent_type import AgentType
 from app.agents.contracts.enums.tool_call_status import ToolCallStatus
-from app.models.base import CamelModel
+from app.models.common.base import CamelModel
 
 
 class MemoryCandidate(CamelModel):

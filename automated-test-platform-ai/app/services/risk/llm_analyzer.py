@@ -6,7 +6,7 @@ LLM 风险评估分析器
 """
 
 from app.clients.llm import LLMClient
-from app.models.enums.result_source import ResultSource
+from app.models.enums.analysis.result_source import ResultSource
 from app.models.knowledge.context import KnowledgeContextItem
 from app.models.memory.context import MemoryContextItem
 from app.models.risk.result import RiskAssessmentResult

@@ -15,7 +15,7 @@ from app.dispatch.modules.agent import (
     build_agent_submit_action,
     build_health_check_action,
 )
-from app.models.base import CamelModel
+from app.models.common.base import CamelModel
 
 
 class _StubResult(CamelModel):

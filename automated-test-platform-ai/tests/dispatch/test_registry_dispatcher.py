@@ -15,7 +15,7 @@ from app.dispatch import (
     ActionRegistry,
     UnknownActionError,
 )
-from app.models.base import CamelModel
+from app.models.common.base import CamelModel
 
 
 class _EchoRequest(CamelModel):

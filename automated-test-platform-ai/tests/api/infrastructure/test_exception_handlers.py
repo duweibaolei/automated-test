@@ -13,7 +13,7 @@ from httpx import AsyncClient
 
 from app.api.analysis import case_generation_router
 from app.api.infrastructure.exception_handlers import handle_unexpected_error
-from app.core.constants.api import INTERNAL_ERROR_MESSAGE, INVALID_REQUEST_MESSAGE, ResponseCode
+from app.core.constants.api.response import INTERNAL_ERROR_MESSAGE, INVALID_REQUEST_MESSAGE, ResponseCode
 
 
 class TestValidationError:

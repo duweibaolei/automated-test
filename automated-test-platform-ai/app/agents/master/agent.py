@@ -13,10 +13,10 @@ from collections.abc import Callable, Mapping
 from app.agents.contracts.context import AgentContext, AgentExecutionContext
 from app.agents.contracts.enums.agent_type import AgentType
 from app.agents.contracts.enums.run_status import RunStatus
-from app.agents.contracts.intent import IntentDetectionResult
-from app.agents.contracts.plan import TaskPlan
-from app.agents.contracts.request import AgentRunRequest
-from app.agents.contracts.result import AgentRunAccepted, AgentRunResult
+from app.agents.contracts.input.intent import IntentDetectionResult
+from app.agents.contracts.input.request import AgentRunRequest
+from app.agents.contracts.output.plan import TaskPlan
+from app.agents.contracts.output.result import AgentRunAccepted, AgentRunResult
 from app.agents.master.aggregator import build_result
 from app.agents.master.execution.dispatcher import Dispatcher
 from app.agents.master.execution_support import (
@@ -27,9 +27,9 @@ from app.agents.master.execution_support import (
 )
 from app.agents.master.planning.planner import build_plan
 from app.agents.master.planning.ports import TaskPlannerPort
-from app.agents.ports.context_store import ShortTermContextStorePort
 from app.agents.ports.intent_resolver import IntentResolverPort
-from app.agents.ports.run_store import RunStorePort
+from app.agents.ports.storage.context_store import ShortTermContextStorePort
+from app.agents.ports.storage.run_store import RunStorePort
 from app.agents.ports.sub_agent import SubAgentPort
 from app.core.constants.agent import (
     DEFAULT_AGENT_RETRY_INTERVAL_SECONDS,

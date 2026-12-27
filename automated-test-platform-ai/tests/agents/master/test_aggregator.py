@@ -7,7 +7,7 @@
 from app.agents.contracts.enums.agent_type import AgentType
 from app.agents.contracts.enums.run_status import RunStatus
 from app.agents.contracts.enums.task_status import TaskStatus
-from app.agents.contracts.outcome import SubTaskError, SubTaskOutcome
+from app.agents.contracts.output.outcome import SubTaskError, SubTaskOutcome
 from app.agents.master.aggregator import (
     build_memory_candidates,
     build_result,
@@ -15,7 +15,7 @@ from app.agents.master.aggregator import (
     collect_errors,
     determine_status,
 )
-from app.models.enums.risk_level import RiskLevel
+from app.models.enums.analysis.risk_level import RiskLevel
 from app.models.risk.result import RiskAssessmentResult
 from app.models.root_cause.result import RootCauseResult
 

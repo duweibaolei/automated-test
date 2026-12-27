@@ -8,8 +8,8 @@ import pytest
 from httpx import AsyncClient
 
 from app.agents.contracts.enums.run_status import RunStatus
-from app.agents.contracts.request import AgentRunRequest
-from app.agents.contracts.result import AgentRunAccepted, AgentRunResult
+from app.agents.contracts.input.request import AgentRunRequest
+from app.agents.contracts.output.result import AgentRunAccepted, AgentRunResult
 from app.api.agent import agent_router
 from app.dispatch import ActionDispatcher, ActionRegistry
 from app.dispatch.modules.agent import (

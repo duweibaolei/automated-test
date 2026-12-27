@@ -15,9 +15,9 @@ from loguru import logger
 
 from app.clients.exceptions import LLMCallError
 from app.core.config import Settings
-from app.models.enums.llm_status import LLMStatus
-from app.models.enums.result_source import ResultSource
-from app.models.sourced_result import SourcedResult
+from app.models.common.sourced_result import SourcedResult
+from app.models.enums.analysis.result_source import ResultSource
+from app.models.enums.llm.llm_status import LLMStatus
 
 T = TypeVar("T", bound=SourcedResult)
 
@@ -63,32 +63,49 @@ class LLMFallbackExecutor:
         try:
             result = await llm_call()
         except LLMCallError as exc:
-            if self._settings.LLM_STRICT_ENABLED:
-                logger.error(
-                    "LLM 调用失败，严格模式直接报错 | operation={} status={} http_status={} provider_code={}",
-                    operation,
-                    exc.status.value,
-                    exc.http_status,
-                    exc.provider_code,
-                )
-                raise
-            logger.warning(
-                "LLM 调用失败，回落规则 | operation={} status={} http_status={} provider_code={}",
+            return self._handle_llm_error(operation, exc, rule_call)
+        if result is None:
+            logger.warning("LLM 输出不可用，回落规则 | operation={}", operation)
+            return self._mark(rule_call(), LLMStatus.INVALID_OUTPUT)
+        return result
+
+    def _handle_llm_error(
+        self,
+        operation: str,
+        exc: LLMCallError,
+        rule_call: Callable[[], T],
+    ) -> T:
+        """
+        处理 LLM 调用失败：严格模式抛出异常，否则回落规则并记录失败原因
+
+        参数：
+            operation: 操作标识
+            exc: LLM 调用异常
+            rule_call: 规则路径调用
+
+        返回：
+            T: 回落后的业务结果
+
+        异常：
+            LLMCallError: 严格模式下重新抛出
+        """
+        if self._settings.LLM_STRICT_ENABLED:
+            logger.error(
+                "LLM 调用失败，严格模式直接报错 | operation={} status={} http_status={} provider_code={}",
                 operation,
                 exc.status.value,
                 exc.http_status,
                 exc.provider_code,
             )
-            return self._mark(rule_call(), exc.status)
-
-        if result is None:
-            logger.warning(
-                "LLM 输出不可用，回落规则 | operation={}",
-                operation,
-            )
-            return self._mark(rule_call(), LLMStatus.INVALID_OUTPUT)
-
-        return result
+            raise exc
+        logger.warning(
+            "LLM 调用失败，回落规则 | operation={} status={} http_status={} provider_code={}",
+            operation,
+            exc.status.value,
+            exc.http_status,
+            exc.provider_code,
+        )
+        return self._mark(rule_call(), exc.status)
 
     @staticmethod
     def _mark(result: T, status: LLMStatus) -> T:

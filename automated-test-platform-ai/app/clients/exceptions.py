@@ -6,7 +6,7 @@ Embedding 部分统一抛出向量化异常，供业务域翻译为领域异常�
 @Author ByDWL
 """
 
-from app.models.enums.llm_status import LLMStatus
+from app.models.enums.llm.llm_status import LLMStatus
 from app.vector.errors import VectorEmbeddingError
 
 

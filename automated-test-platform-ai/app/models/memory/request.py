@@ -8,13 +8,13 @@ from typing import Annotated
 
 from pydantic import Field
 
-from app.core.constants.request_limits import (
+from app.core.constants.api.limits import (
     MAX_MEMORY_CANDIDATES,
     MAX_MEMORY_TEXT_CHARS,
     MAX_MEMORY_TEXTS,
     MAX_QUERY_CHARS,
 )
-from app.models.base import CamelModel
+from app.models.common.base import CamelModel
 
 
 class MemoryEmbedRequest(CamelModel):

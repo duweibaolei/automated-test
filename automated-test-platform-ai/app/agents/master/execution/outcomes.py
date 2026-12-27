@@ -6,8 +6,8 @@
 """
 
 from app.agents.contracts.enums.task_status import TaskStatus
-from app.agents.contracts.outcome import SubTaskError, SubTaskOutcome
-from app.agents.contracts.plan import SubTask
+from app.agents.contracts.output.outcome import SubTaskError, SubTaskOutcome
+from app.agents.contracts.output.plan import SubTask
 
 
 def skipped_outcome(task: SubTask) -> SubTaskOutcome:

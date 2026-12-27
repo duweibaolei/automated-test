@@ -90,28 +90,12 @@ class ToolExecutor:
                 raise ToolNotAllowedError(tool_name, agent_type)
             value = await asyncio.wait_for(descriptor.handler(payload), timeout=descriptor.timeout_seconds)
         except TimeoutError:
-            return ToolCallResult(
-                record=self._record(
-                    agent_type,
-                    tool_name,
-                    input_hash,
-                    "",
-                    started,
-                    ToolCallStatus.TIMEOUT,
-                    "工具调用超时",
-                )
+            return self._failure_result(
+                agent_type, tool_name, input_hash, started, ToolCallStatus.TIMEOUT, "工具调用超时"
             )
         except Exception as exc:
-            return ToolCallResult(
-                record=self._record(
-                    agent_type,
-                    tool_name,
-                    input_hash,
-                    "",
-                    started,
-                    ToolCallStatus.FAILED,
-                    str(exc),
-                )
+            return self._failure_result(
+                agent_type, tool_name, input_hash, started, ToolCallStatus.FAILED, str(exc)
             )
         return ToolCallResult(
             record=self._record(
@@ -124,6 +108,41 @@ class ToolExecutor:
                 None,
             ),
             value=value,
+        )
+
+    def _failure_result(
+        self,
+        agent_type: AgentType,
+        tool_name: str,
+        input_hash: str,
+        started: float,
+        status: ToolCallStatus,
+        error_message: str,
+    ) -> ToolCallResult:
+        """
+        构造工具调用失败结果
+
+        参数：
+            agent_type: Agent 类型
+            tool_name: 工具名称
+            input_hash: 输入哈希
+            started: 起始时间
+            status: 失败状态
+            error_message: 错误信息
+
+        返回：
+            ToolCallResult: 失败结果与留痕
+        """
+        return ToolCallResult(
+            record=self._record(
+                agent_type,
+                tool_name,
+                input_hash,
+                "",
+                started,
+                status,
+                error_message,
+            )
         )
 
     def _record(

@@ -6,8 +6,8 @@
 
 from pydantic import Field
 
-from app.models.base import CamelModel
 from app.models.case_generation.test_step import TestStep
+from app.models.common.base import CamelModel
 
 
 class GeneratedTestCase(CamelModel):

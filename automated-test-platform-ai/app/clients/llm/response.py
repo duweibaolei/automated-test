@@ -10,7 +10,7 @@ import json
 from typing import Any
 
 from app.clients.exceptions import LLMCallError
-from app.models.enums.llm_status import LLMStatus
+from app.models.enums.llm.llm_status import LLMStatus
 
 """
 业务成功码

@@ -11,8 +11,8 @@ import respx
 from app.clients.exceptions import LLMCallError
 from app.clients.llm import LLMClient, LLMRequestBuilder, LLMResponseParser, LLMRetryPolicy
 from app.core.config import get_settings
-from app.models.enums.llm_status import LLMStatus
-from app.models.enums.result_source import ResultSource
+from app.models.enums.analysis.result_source import ResultSource
+from app.models.enums.llm.llm_status import LLMStatus
 from app.services.case_generation.llm_analyzer import CaseGenerationLLMAnalyzer
 from app.services.case_generation.rule_analyzer import CaseGenerationRuleAnalyzer
 from app.services.case_generation.service import CaseGenerationService

@@ -6,7 +6,7 @@
 
 from pydantic import Field, field_validator
 
-from app.models.base import CamelModel
+from app.models.common.base import CamelModel
 
 
 class TestStep(CamelModel):

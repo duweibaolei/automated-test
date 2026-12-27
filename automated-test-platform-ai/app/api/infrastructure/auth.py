@@ -10,7 +10,7 @@ import secrets
 from fastapi import Header
 
 from app.core.config import get_settings
-from app.core.constants.api import INVALID_SERVICE_TOKEN_MESSAGE, TOKEN_HEADER
+from app.core.constants.api.response import INVALID_SERVICE_TOKEN_MESSAGE, TOKEN_HEADER
 
 
 class ServiceAuthError(Exception):

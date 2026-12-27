@@ -6,9 +6,9 @@
 
 from pydantic import Field
 
-from app.models.base import CamelModel
-from app.models.enums.llm_mode import LLMMode
-from app.models.enums.service_status import ServiceStatus
+from app.models.common.base import CamelModel
+from app.models.enums.llm.llm_mode import LLMMode
+from app.models.enums.system.service_status import ServiceStatus
 
 
 class HealthCheckRequest(CamelModel):

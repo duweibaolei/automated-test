@@ -6,12 +6,12 @@
 
 from pydantic import Field
 
-from app.core.constants.request_limits import (
+from app.core.constants.api.limits import (
     MAX_CASE_NAME_CHARS,
     MAX_ERROR_MESSAGE_CHARS,
     MAX_EXECUTION_LOG_CHARS,
 )
-from app.models.base import CamelModel
+from app.models.common.base import CamelModel
 
 
 class RootCauseRequest(CamelModel):

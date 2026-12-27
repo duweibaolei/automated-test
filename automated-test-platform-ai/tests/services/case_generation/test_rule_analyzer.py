@@ -4,7 +4,7 @@
 @Author ByDWL
 """
 
-from app.models.enums.result_source import ResultSource
+from app.models.enums.analysis.result_source import ResultSource
 from app.services.case_generation.rule_analyzer import CaseGenerationRuleAnalyzer
 
 

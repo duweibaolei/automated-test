@@ -18,7 +18,7 @@ from app.clients.llm.response import LLMResponseParser
 from app.clients.llm.retry import LLMRetryPolicy
 from app.core.config import Settings
 from app.core.dependency_state import LLM_DEPENDENCY, DependencyState
-from app.models.enums.llm_status import LLMStatus
+from app.models.enums.llm.llm_status import LLMStatus
 
 
 class LLMClient:

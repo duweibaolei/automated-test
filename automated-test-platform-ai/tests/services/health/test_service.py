@@ -11,7 +11,7 @@ from app.core.dependency_state import (
     LLM_DEPENDENCY,
     DependencyState,
 )
-from app.models.enums.service_status import ServiceStatus
+from app.models.enums.system.service_status import ServiceStatus
 from app.services.health.service import HealthService
 
 

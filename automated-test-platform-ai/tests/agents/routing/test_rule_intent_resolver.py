@@ -6,7 +6,7 @@
 
 from app.agents.contracts.context import AgentContext, ContextTurn
 from app.agents.contracts.enums.agent_type import AgentType
-from app.agents.contracts.request import AgentRunRequest
+from app.agents.contracts.input.request import AgentRunRequest
 from app.agents.routing.rule_intent_resolver import RuleIntentResolver
 
 

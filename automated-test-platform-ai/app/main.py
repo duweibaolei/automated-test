@@ -21,10 +21,10 @@ from app.api.infrastructure.exception_handlers import (
 from app.api.infrastructure.request_limits import RequestBodyLimitMiddleware
 from app.api.router import api_router
 from app.clients.exceptions import LLMCallError
-from app.core.constants.api import INVALID_SERVICE_TOKEN_MESSAGE, ResponseCode
+from app.core.constants.api.response import INVALID_SERVICE_TOKEN_MESSAGE, ResponseCode
 from app.dispatch import DispatchError
 from app.lifecycle import lifespan
-from app.models.response import R
+from app.models.common.response import R
 from app.vector.errors import VectorError
 
 app = FastAPI(

@@ -6,12 +6,12 @@
 
 from pydantic import Field
 
-from app.core.constants.request_limits import (
+from app.core.constants.api.limits import (
     MAX_KNOWLEDGE_CANDIDATES,
     MAX_KNOWLEDGE_CONTENT_CHARS,
     MAX_QUERY_CHARS,
 )
-from app.models.base import CamelModel
+from app.models.common.base import CamelModel
 
 
 class KnowledgePrepareRequest(CamelModel):

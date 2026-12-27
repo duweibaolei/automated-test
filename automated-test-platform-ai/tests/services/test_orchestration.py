@@ -12,9 +12,9 @@ import pytest
 from app.clients.exceptions import LLMCallError
 from app.core.config import get_settings
 from app.models.case_generation.result import CaseGenerationResult
-from app.models.enums.llm_status import LLMStatus
-from app.models.enums.result_source import ResultSource
-from app.models.enums.risk_level import RiskLevel
+from app.models.enums.analysis.result_source import ResultSource
+from app.models.enums.analysis.risk_level import RiskLevel
+from app.models.enums.llm.llm_status import LLMStatus
 from app.models.knowledge.context import KnowledgeContextItem
 from app.models.memory.context import MemoryContextItem
 from app.models.risk.result import RiskAssessmentResult

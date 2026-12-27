@@ -8,9 +8,9 @@
 
 from pydantic import Field
 
-from app.models.base import CamelModel
-from app.models.enums.llm_status import LLMStatus
-from app.models.enums.result_source import ResultSource
+from app.models.common.base import CamelModel
+from app.models.enums.analysis.result_source import ResultSource
+from app.models.enums.llm.llm_status import LLMStatus
 
 
 class SourcedResult(CamelModel):

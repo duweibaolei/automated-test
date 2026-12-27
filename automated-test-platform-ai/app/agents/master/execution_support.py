@@ -11,12 +11,12 @@ from typing import Any
 from app.agents.contracts.context import ContextUpdate
 from app.agents.contracts.enums.agent_type import AgentType
 from app.agents.contracts.enums.run_status import RunStatus
-from app.agents.contracts.outcome import SubTaskError
-from app.agents.contracts.plan import TaskPlan
-from app.agents.contracts.request import AgentRunRequest
-from app.agents.contracts.result import AgentRunResult
-from app.agents.ports.context_store import ShortTermContextStorePort
-from app.agents.ports.run_store import RunStorePort
+from app.agents.contracts.input.request import AgentRunRequest
+from app.agents.contracts.output.outcome import SubTaskError
+from app.agents.contracts.output.plan import TaskPlan
+from app.agents.contracts.output.result import AgentRunResult
+from app.agents.ports.storage.context_store import ShortTermContextStorePort
+from app.agents.ports.storage.run_store import RunStorePort
 from app.core.constants.prompts import RUN_ID_PREFIX
 from app.utils.timing import elapsed_ms
 

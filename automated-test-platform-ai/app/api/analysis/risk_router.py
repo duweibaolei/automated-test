@@ -10,7 +10,7 @@ from fastapi import APIRouter
 
 from app.composition import get_action_dispatcher
 from app.dispatch import ActionName
-from app.models.response import R
+from app.models.common.response import R
 from app.models.risk.request import RiskAssessmentRequest
 from app.models.risk.result import RiskAssessmentResult
 

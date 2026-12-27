@@ -4,8 +4,8 @@
 @Author ByDWL
 """
 
-from app.models.enums.result_source import ResultSource
-from app.models.enums.risk_level import RiskLevel
+from app.models.enums.analysis.result_source import ResultSource
+from app.models.enums.analysis.risk_level import RiskLevel
 from app.services.risk.rule_analyzer import RiskRuleAnalyzer
 
 

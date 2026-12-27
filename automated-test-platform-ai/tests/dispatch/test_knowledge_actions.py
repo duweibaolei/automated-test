@@ -15,7 +15,7 @@ from app.dispatch.modules.knowledge import (
     build_memory_embed_action,
     build_memory_search_action,
 )
-from app.models.base import CamelModel
+from app.models.common.base import CamelModel
 from app.vector import VectorCandidate, VectorRequestError, encode_embedding
 
 

@@ -13,16 +13,16 @@ from app.agents.contracts.context import AgentContext, AgentExecutionContext, Co
 from app.agents.contracts.enums.agent_type import AgentType
 from app.agents.contracts.enums.run_status import RunStatus
 from app.agents.contracts.enums.task_status import TaskStatus
-from app.agents.contracts.intent import IntentDetectionResult
-from app.agents.contracts.outcome import SubTaskOutcome
-from app.agents.contracts.plan import SubTask
-from app.agents.contracts.request import AgentRunRequest
-from app.agents.contracts.result import AgentRunResult
+from app.agents.contracts.input.intent import IntentDetectionResult
+from app.agents.contracts.input.request import AgentRunRequest
+from app.agents.contracts.output.outcome import SubTaskOutcome
+from app.agents.contracts.output.plan import SubTask
+from app.agents.contracts.output.result import AgentRunResult
 from app.agents.contracts.tasks.risk import RiskTaskInput
 from app.agents.master.agent import MasterAgent
 from app.agents.memory.in_memory_context_store import InMemoryContextStore
 from app.agents.routing.rule_intent_resolver import RuleIntentResolver
-from app.models.enums.risk_level import RiskLevel
+from app.models.enums.analysis.risk_level import RiskLevel
 from app.models.risk.result import RiskAssessmentResult
 
 

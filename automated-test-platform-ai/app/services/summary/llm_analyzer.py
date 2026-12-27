@@ -7,7 +7,7 @@ LLM 变更摘要分析器
 
 from app.clients.llm import LLMClient
 from app.core.constants.prompts import LLM_INPUT_PREVIEW_MAX_CHARS
-from app.models.enums.result_source import ResultSource
+from app.models.enums.analysis.result_source import ResultSource
 from app.models.knowledge.context import KnowledgeContextItem
 from app.models.memory.context import MemoryContextItem
 from app.models.summary.result import ChangeSummaryResult

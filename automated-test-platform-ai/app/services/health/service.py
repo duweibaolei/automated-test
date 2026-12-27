@@ -13,9 +13,9 @@ from app.core.dependency_state import (
     LLM_DEPENDENCY,
     DependencyState,
 )
-from app.models.enums.llm_mode import LLMMode
-from app.models.enums.service_status import ServiceStatus
-from app.models.health import HealthResult
+from app.models.enums.llm.llm_mode import LLMMode
+from app.models.enums.system.service_status import ServiceStatus
+from app.models.system.health import HealthResult
 
 """
 状态严重程度，用于在多条降级原因中取最严重级别

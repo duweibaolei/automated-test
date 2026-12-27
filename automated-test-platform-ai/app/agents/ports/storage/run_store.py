@@ -6,7 +6,7 @@
 
 from typing import Protocol
 
-from app.agents.contracts.result import AgentRunResult
+from app.agents.contracts.output.result import AgentRunResult
 
 
 class RunStorePort(Protocol):

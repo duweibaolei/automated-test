@@ -12,7 +12,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-from app.models.base import CamelModel
+from app.models.common.base import CamelModel
 
 
 class ActionName(str, Enum):

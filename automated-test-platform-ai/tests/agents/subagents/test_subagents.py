@@ -12,7 +12,7 @@ import pytest
 from app.agents.contracts.context import AgentExecutionContext
 from app.agents.contracts.enums.agent_type import AgentType
 from app.agents.contracts.enums.task_status import TaskStatus
-from app.agents.contracts.plan import SubTask
+from app.agents.contracts.output.plan import SubTask
 from app.agents.contracts.tasks.case_generation import CaseGenerationTaskInput
 from app.agents.contracts.tasks.risk import RiskTaskInput
 from app.agents.contracts.tasks.root_cause import RootCauseTaskInput
@@ -22,7 +22,7 @@ from app.agents.subagents.risk.agent import RiskAgent
 from app.agents.subagents.root_cause.agent import RootCauseAgent
 from app.agents.subagents.summary.agent import SummaryAgent
 from app.models.case_generation.result import CaseGenerationResult
-from app.models.enums.risk_level import RiskLevel
+from app.models.enums.analysis.risk_level import RiskLevel
 from app.models.risk.result import RiskAssessmentResult
 from app.models.root_cause.result import RootCauseResult
 from app.models.summary.result import ChangeSummaryResult

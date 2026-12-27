@@ -10,8 +10,8 @@ from fastapi import APIRouter
 
 from app.composition import get_action_dispatcher
 from app.dispatch import ActionName
-from app.models.health import HealthCheckRequest, HealthResult
-from app.models.response import R
+from app.models.common.response import R
+from app.models.system.health import HealthCheckRequest, HealthResult
 
 router = APIRouter(tags=["健康检查"])
 

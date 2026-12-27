@@ -7,12 +7,12 @@ Embedding 与知识检索配置分区
 
 from pydantic import BaseModel
 
+from app.core.constants.api.limits import MAX_REQUEST_BYTES as DEFAULT_MAX_REQUEST_BYTES
 from app.core.constants.knowledge import (
     DEFAULT_KNOWLEDGE_CHUNK_MAX_CHARS,
     DEFAULT_KNOWLEDGE_CHUNK_OVERLAP,
     DEFAULT_KNOWLEDGE_MAX_CHUNKS,
 )
-from app.core.constants.request_limits import MAX_REQUEST_BYTES as DEFAULT_MAX_REQUEST_BYTES
 
 
 class KnowledgeSettings(BaseModel):

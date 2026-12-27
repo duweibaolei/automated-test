@@ -7,7 +7,7 @@ LLM 重试策略
 
 from app.clients.exceptions import LLMCallError
 from app.clients.http_retry import RETRYABLE_HTTP_STATUS, backoff_seconds
-from app.models.enums.llm_status import LLMStatus
+from app.models.enums.llm.llm_status import LLMStatus
 
 
 class LLMRetryPolicy:

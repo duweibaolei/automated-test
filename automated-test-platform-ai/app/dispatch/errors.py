@@ -8,7 +8,7 @@
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from app.core.constants.api import INVALID_REQUEST_MESSAGE
+from app.core.constants.api.response import INVALID_REQUEST_MESSAGE
 
 
 class DispatchError(Exception):

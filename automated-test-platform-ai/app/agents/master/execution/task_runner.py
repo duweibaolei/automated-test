@@ -9,8 +9,8 @@ import asyncio
 from typing import Protocol
 
 from app.agents.contracts.context import AgentExecutionContext
-from app.agents.contracts.outcome import SubTaskOutcome
-from app.agents.contracts.plan import SubTask
+from app.agents.contracts.output.outcome import SubTaskOutcome
+from app.agents.contracts.output.plan import SubTask
 from app.agents.ports.sub_agent import SubAgentPort
 
 

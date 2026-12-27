@@ -6,8 +6,8 @@
 """
 
 from app.agents.contracts.context import AgentContext
-from app.agents.contracts.intent import IntentDetectionResult
-from app.agents.contracts.request import AgentRunRequest
+from app.agents.contracts.input.intent import IntentDetectionResult
+from app.agents.contracts.input.request import AgentRunRequest
 from app.agents.ports.intent_resolver import IntentResolverPort
 
 

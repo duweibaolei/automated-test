@@ -5,7 +5,7 @@
 @Author ByDWL
 """
 
-from app.models.base import CamelModel
+from app.models.common.base import CamelModel
 
 
 class ChangeAnalysisDiff(CamelModel):

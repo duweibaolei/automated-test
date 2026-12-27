@@ -6,9 +6,9 @@
 
 from pydantic import Field
 
-from app.models.enums.risk_level import RiskLevel
+from app.models.common.sourced_result import SourcedResult
+from app.models.enums.analysis.risk_level import RiskLevel
 from app.models.risk.risk_factor import RiskFactor
-from app.models.sourced_result import SourcedResult
 
 
 class RiskAssessmentResult(SourcedResult):

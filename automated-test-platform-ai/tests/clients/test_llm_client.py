@@ -14,7 +14,7 @@ from app.clients.exceptions import LLMCallError
 from app.clients.llm import LLMClient, LLMRequestBuilder, LLMResponseParser, LLMRetryPolicy
 from app.core.config import Settings, get_settings
 from app.core.dependency_state import LLM_DEPENDENCY, DependencyState
-from app.models.enums.llm_status import LLMStatus
+from app.models.enums.llm.llm_status import LLMStatus
 
 LLM_URL = "https://llm.test/v1/chat/completions"
 

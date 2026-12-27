@@ -7,7 +7,7 @@
 from pydantic import Field
 
 from app.models.case_generation.test_case import GeneratedTestCase
-from app.models.sourced_result import SourcedResult
+from app.models.common.sourced_result import SourcedResult
 
 
 class CaseGenerationResult(SourcedResult):

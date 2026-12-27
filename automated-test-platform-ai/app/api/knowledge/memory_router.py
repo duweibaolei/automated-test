@@ -11,9 +11,9 @@ from fastapi import APIRouter
 
 from app.composition import get_action_dispatcher
 from app.dispatch import ActionName
+from app.models.common.response import R
 from app.models.memory.request import MemoryEmbedRequest, MemorySearchRequest
 from app.models.memory.result import MemoryEmbedResult, MemorySearchResult
-from app.models.response import R
 
 router = APIRouter(tags=["记忆"])
 

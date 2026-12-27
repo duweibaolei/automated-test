@@ -8,7 +8,7 @@
 """
 
 from app.agents.contracts.enums.run_status import RunStatus
-from app.agents.contracts.result import AgentRunResult
+from app.agents.contracts.output.result import AgentRunResult
 from app.agents.runstore.in_memory_run_store import InMemoryRunStore
 
 

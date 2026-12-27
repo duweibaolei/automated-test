@@ -6,13 +6,13 @@
 
 from pydantic import Field
 
-from app.core.constants.request_limits import (
+from app.core.constants.api.limits import (
     MAX_CONTEXT_ITEMS,
     MAX_PAGE_DESCRIPTION_CHARS,
     MAX_PAGE_URL_CHARS,
     MAX_REQUIREMENT_CHARS,
 )
-from app.models.base import CamelModel
+from app.models.common.base import CamelModel
 from app.models.knowledge.context import KnowledgeContextItem
 from app.models.memory.context import MemoryContextItem
 

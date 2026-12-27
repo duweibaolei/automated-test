@@ -9,7 +9,7 @@
 
 from app.agents.contracts.context import AgentContext
 from app.agents.contracts.enums.agent_type import AgentType
-from app.agents.contracts.request import AgentRunRequest
+from app.agents.contracts.input.request import AgentRunRequest
 from app.agents.routing.composite_intent_resolver import CompositeIntentResolver
 from app.agents.routing.llm_intent_resolver import LlmIntentResolver
 from app.agents.routing.rule_intent_resolver import RuleIntentResolver

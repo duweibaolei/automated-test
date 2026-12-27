@@ -14,7 +14,7 @@ import pytest
 from app.agents.contracts.enums.agent_type import AgentType
 from app.agents.tools.builtin import BUILTIN_TOOLS
 from app.agents.tools.builtin.git_diff import git_diff
-from app.models.change_analysis_diff import ChangeAnalysisDiff
+from app.models.code_analysis.change_analysis_diff import ChangeAnalysisDiff
 
 """
 git_diff 工具模块本身；包级同名函数会遮蔽子模块属性，这里显式取模块用于打桩

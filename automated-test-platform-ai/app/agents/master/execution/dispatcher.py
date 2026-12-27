@@ -15,8 +15,8 @@ from collections.abc import Callable, Mapping
 from app.agents.contracts.context import AgentExecutionContext
 from app.agents.contracts.enums.agent_type import AgentType
 from app.agents.contracts.enums.task_status import TaskStatus
-from app.agents.contracts.outcome import SubTaskOutcome
-from app.agents.contracts.plan import SubTask, TaskPlan
+from app.agents.contracts.output.outcome import SubTaskOutcome
+from app.agents.contracts.output.plan import SubTask, TaskPlan
 from app.agents.master.execution.layers import layer_tasks
 from app.agents.master.execution.outcomes import (
     error_code,

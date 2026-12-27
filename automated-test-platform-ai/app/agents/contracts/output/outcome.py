@@ -9,8 +9,8 @@ from pydantic import Field
 
 from app.agents.contracts.enums.agent_type import AgentType
 from app.agents.contracts.enums.task_status import TaskStatus
-from app.models.base import CamelModel
 from app.models.case_generation.result import CaseGenerationResult
+from app.models.common.base import CamelModel
 from app.models.risk.result import RiskAssessmentResult
 from app.models.root_cause.result import RootCauseResult
 from app.models.summary.result import ChangeSummaryResult

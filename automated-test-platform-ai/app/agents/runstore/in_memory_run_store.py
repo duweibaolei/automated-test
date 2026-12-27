@@ -11,7 +11,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from app.agents.contracts.enums.run_status import RunStatus
-from app.agents.contracts.result import AgentRunResult
+from app.agents.contracts.output.result import AgentRunResult
 
 
 @dataclass

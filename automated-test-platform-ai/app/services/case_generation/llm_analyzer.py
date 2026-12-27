@@ -9,7 +9,7 @@ from typing import Any
 
 from app.clients.llm import LLMClient
 from app.models.case_generation.result import CaseGenerationResult
-from app.models.enums.result_source import ResultSource
+from app.models.enums.analysis.result_source import ResultSource
 from app.models.knowledge.context import KnowledgeContextItem
 from app.models.memory.context import MemoryContextItem
 from app.prompts.analysis.case_generation import (

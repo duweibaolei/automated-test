@@ -8,11 +8,11 @@ from typing import cast
 
 from fastapi import APIRouter
 
-from app.agents.contracts.request import AgentRunQuery, AgentRunRequest
-from app.agents.contracts.result import AgentRunAccepted, AgentRunResult
+from app.agents.contracts.input.request import AgentRunQuery, AgentRunRequest
+from app.agents.contracts.output.result import AgentRunAccepted, AgentRunResult
 from app.composition import get_action_dispatcher
 from app.dispatch import ActionName
-from app.models.response import R
+from app.models.common.response import R
 
 router = APIRouter(tags=["Agent 编排"])
 
