@@ -6,6 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.annotation.AnnotationAwareOrderComparator;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
@@ -74,7 +75,11 @@ public class DomainEventDispatcher {
     @Autowired
     public DomainEventDispatcher(List<DomainEventHandler<?>> handlers, StringRedisTemplate redisTemplate) {
         this.redisTemplate = redisTemplate;
-        for (DomainEventHandler<?> handler : handlers) {
+        // 按 @Order 排序，保证同一事件的多处理器编排顺序（圈选→生成→链路→标签→任务→摘要）
+        List<DomainEventHandler<?>> orderedHandlers = new ArrayList<>(
+                Objects.isNull(handlers) ? List.of() : handlers);
+        AnnotationAwareOrderComparator.sort(orderedHandlers);
+        for (DomainEventHandler<?> handler : orderedHandlers) {
             handlerMap.computeIfAbsent(handler.eventType().getSimpleName(), key -> new ArrayList<>())
                     .add(handler);
         }
