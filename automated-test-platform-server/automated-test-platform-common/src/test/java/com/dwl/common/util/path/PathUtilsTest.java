@@ -15,6 +15,6 @@ class PathUtilsTest {
     void shouldNormalizeOnlyPathSeparators() {
         assertThat(PathUtils.normalizeSeparators("src\\main\\java")).isEqualTo("src/main/java");
         assertThat(PathUtils.normalizeSeparators("src/main/java")).isEqualTo("src/main/java");
-        assertThat(PathUtils.normalizeSeparators(null)).isNull();
+        assertThat(PathUtils.normalizeSeparators(null)).isEmpty();
     }
 }

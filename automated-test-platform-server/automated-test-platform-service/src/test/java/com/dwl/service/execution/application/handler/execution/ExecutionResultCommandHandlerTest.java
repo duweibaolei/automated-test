@@ -6,6 +6,7 @@ import com.dwl.model.domain.execution.port.result.ExecutionResultData;
 import com.dwl.model.domain.execution.port.task.TaskExecutionDispatchPort;
 import com.dwl.model.domain.execution.repository.TaskExecutionRepository;
 import com.dwl.model.domain.execution.repository.TestTaskRepository;
+import com.dwl.service.execution.application.handler.execution.retry.ExecutionRetryScheduler;
 import com.dwl.service.execution.application.service.dispatch.TaskExecutionDispatcher;
 import com.dwl.service.execution.application.service.task.TestTaskProgressAggregator;
 import com.dwl.service.execution.config.ExecutionProperties;
@@ -45,6 +46,9 @@ class ExecutionResultCommandHandlerTest {
 
     @Mock
     private TaskExecutionDispatcher taskExecutionDispatcher;
+
+    @Mock
+    private ExecutionRetryScheduler executionRetryScheduler;
 
     @Mock
     private TaskExecutionDispatchPort taskExecutionDispatchPort;
