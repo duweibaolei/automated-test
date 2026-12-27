@@ -96,10 +96,14 @@ test('发布确认失败的消息进入待发队列, 重连后可补发', async 
     const failing = fakeChannel(new Set(['execution.result.task-execute']))
     publisher.attach(failing.channel)
 
-    await assert.rejects(
-        () => publisher.publish('execution.result.task-execute', {executionId: 9}),
-        /发布确认失败/,
-    )
+    let publishError = null
+    try {
+        await publisher.publish('execution.result.task-execute', {executionId: 9})
+    } catch (error) {
+        publishError = error
+    }
+    assert.match(publishError.message, /发布确认失败/)
+    assert.equal(publishError.resultQueued, true)
     assert.equal(publisher.pending, 1)
 
     publisher.detach()
@@ -122,4 +126,21 @@ test('瞬时消息断线时直接失败且不进入待发队列', async () => {
         /未连接/,
     )
     assert.equal(publisher.pending, 0)
+})
+
+test('离线发布结果: 进入待发队列并标记 resultQueued', async () => {
+    const publisher = createPublisher({
+        config: buildConfig(),
+        log: silentLogger(),
+    })
+
+    let publishError = null
+    try {
+        await publisher.publish('execution.result.task-execute', {executionId: 12})
+    } catch (error) {
+        publishError = error
+    }
+
+    assert.equal(publishError?.resultQueued, true)
+    assert.equal(publisher.pending, 1)
 })

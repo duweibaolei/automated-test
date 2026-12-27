@@ -63,7 +63,7 @@ export function createTaskFailureReporter({log, resultPublisher}) {
      * @param {Date} context.startedAt 开始时间
      * @param {boolean} context.isDebug 是否为调试执行
      * @param {unknown} context.error 执行异常
-     * @returns {Promise<boolean>} 投递成功返回 true
+     * @returns {Promise<{delivered: boolean, queued: boolean}>} 投递结果与是否已进入待发队列
      */
     async function report({message, startedAt, isDebug, error}) {
         log.error('执行处理异常，回传 error 结果', {
@@ -79,13 +79,16 @@ export function createTaskFailureReporter({log, resultPublisher}) {
         })
         try {
             await resultPublisher.publish(fallback)
-            return true
+            return {delivered: true, queued: false}
         } catch (publishError) {
             log.error('兜底结果回传失败', {
                 executionId: message.executionId,
                 reason: toErrorText(publishError),
             })
-            return false
+            return {
+                delivered: false,
+                queued: publishError?.resultQueued === true,
+            }
         }
     }
 

@@ -1,7 +1,7 @@
 /**
  * 执行指令幂等登记表
- * 按 executionId 维护受理状态：processing 表示已受理且未完成，done 表示结果已投递完成；
- * done 的重复投递直接跳过，本进程 processing 的重复投递也跳过避免并发双跑
+ * 按 executionId 维护受理状态：processing 表示已受理且未完成，result-queued 表示结果已进入待发队列等待补发，
+ * done 表示结果已投递完成；done 与 result-queued 的重复投递直接跳过，本进程 processing 的重复投递也跳过避免并发双跑
  *
  * @Author ByDWL
  */
@@ -12,15 +12,17 @@ import {
     EXECUTION_DEDUPE_TTL_MS,
 } from '../../../constants/index.js'
 
-// 登记状态：已受理未完成、已完成
+// 登记状态：已受理未完成、结果待补发、已完成
 const DEDUPE_STATE = Object.freeze({
     PROCESSING: 'processing',
+    RESULT_QUEUED: 'result-queued',
     DONE: 'done',
 })
 
 // 跳过执行的原因，供日志区分重复投递与不可重跑
 export const DEDUPE_SKIP_REASON = Object.freeze({
     DONE: 'done',
+    RESULT_QUEUED: 'result-queued',
     IN_FLIGHT: 'in-flight',
     NON_RETRYABLE: 'non-retryable',
     RETRY_EXHAUSTED: 'retry-exhausted',
@@ -91,6 +93,9 @@ export function createExecutionDedupeRegistry({
             if (entry.state === DEDUPE_STATE.DONE) {
                 return {run: false, reason: DEDUPE_SKIP_REASON.DONE, retryReason: null}
             }
+            if (entry.state === DEDUPE_STATE.RESULT_QUEUED) {
+                return {run: false, reason: DEDUPE_SKIP_REASON.RESULT_QUEUED, retryReason: null}
+            }
             if (entry.active) {
                 return {run: false, reason: DEDUPE_SKIP_REASON.IN_FLIGHT, retryReason: null}
             }
@@ -145,6 +150,27 @@ export function createExecutionDedupeRegistry({
     }
 
     /**
+     * 标记结果已进入待发队列等待补发
+     * <p>
+     * 执行本身已经完成，禁止因 broker 重投再次执行；重连时 broker 先补发待发结果再恢复消费，
+     * 因此后续重投命中该状态即可直接确认原指令
+     *
+     * @param {number|string} executionId 执行记录 ID
+     */
+    function markResultQueued(executionId) {
+        const key = String(executionId)
+        const entry = seen.get(key)
+        if (!entry) {
+            return
+        }
+        entry.state = DEDUPE_STATE.RESULT_QUEUED
+        entry.active = false
+        entry.retryable = false
+        entry.failureReason = null
+        entry.seenAt = now()
+    }
+
+    /**
      * 标记本次执行失败
      * <p>
      * 可重试失败保留 processing 并在重跑次数内允许再次执行；不可重试失败不再重跑，
@@ -170,6 +196,7 @@ export function createExecutionDedupeRegistry({
     return {
         begin,
         markDone,
+        markResultQueued,
         markFailed,
         get size() {
             return seen.size

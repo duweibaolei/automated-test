@@ -36,6 +36,18 @@ test('已完成: 重复投递跳过执行', () => {
     assert.equal(decision.reason, DEDUPE_SKIP_REASON.DONE)
 })
 
+test('结果进入待发队列: 重复投递跳过执行且不进入重跑', () => {
+    const dedupe = createExecutionDedupeRegistry()
+    dedupe.begin(1)
+    dedupe.markResultQueued(1)
+
+    const decision = dedupe.begin(1, {redelivered: true})
+
+    assert.equal(decision.run, false)
+    assert.equal(decision.reason, DEDUPE_SKIP_REASON.RESULT_QUEUED)
+    assert.equal(decision.retryReason, null)
+})
+
 test('本进程执行中: 并发重复投递跳过执行', () => {
     const dedupe = createExecutionDedupeRegistry()
     dedupe.begin(1)

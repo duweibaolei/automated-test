@@ -15,6 +15,19 @@ import {
 import {createOutbox} from './outbox.js'
 
 /**
+ * 标记发布失败错误：消息已进入待发队列，调用方不得回传兜底结果或重跑执行
+ *
+ * @param {unknown} error 原始发布错误
+ * @returns {Error} 带 resultQueued 标记的错误
+ */
+function markResultQueued(error) {
+    const queuedError =
+        error instanceof Error ? error : new Error(String(error))
+    queuedError.resultQueued = true
+    return queuedError
+}
+
+/**
  * 创建消息发布器
  *
  * @param {object} params 依赖
@@ -90,7 +103,8 @@ export function createPublisher({config, log}) {
 
     /**
      * 发布结果消息，断线或发布确认失败时先落盘待发再抛出
-     * 调用方只有在落盘成功后才 ACK 指令，进程被强杀也能在重启后重放
+     * 调用方只有在落盘成功后才 ACK 指令，进程被强杀也能在重启后重放；
+     * 抛出的错误带 resultQueued=true 标记，表示结果已交由待发队列，不得再生成兜底结果或重跑执行
      *
      * @param {string} routingKey 路由键
      * @param {object} payload 消息负载
@@ -99,13 +113,13 @@ export function createPublisher({config, log}) {
     async function publish(routingKey, payload) {
         if (!publishChannel) {
             outbox.enqueue(routingKey, payload)
-            throw new Error('RabbitMQ 未连接')
+            throw markResultQueued(new Error('RabbitMQ 未连接'))
         }
         try {
             await doPublish(routingKey, payload)
         } catch (error) {
             outbox.enqueue(routingKey, payload)
-            throw error
+            throw markResultQueued(error)
         }
     }
 

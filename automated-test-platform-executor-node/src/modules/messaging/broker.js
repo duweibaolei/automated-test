@@ -104,8 +104,9 @@ export function createBroker({config, log, amqpClient = amqp}) {
                 prefetch,
             })
 
-            await consumers.attach(consumeChannel)
+            // 先补发待发结果再恢复消费：重投指令到达时结果已确认发布，任务消费者可安全跳过重复执行
             await publisher.flush()
+            await consumers.attach(consumeChannel)
             // 连接与补发均成功后才重置退避计数
             reconnectAttempt = 0
         } catch (error) {

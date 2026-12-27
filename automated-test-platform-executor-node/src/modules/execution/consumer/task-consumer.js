@@ -95,15 +95,35 @@ export function createTaskExecutionConsumer({
                 failure = error
             }
 
-            // 执行异常与结果投递失败都先回传 error 兜底结果，兜底也失败才拒绝进死信
+            // 结果发布失败但已进入待发队列：不得回传兜底结果或重跑执行，等待重连补发结果
+            if (failure?.resultQueued === true) {
+                dedupe.markResultQueued(message.executionId)
+                log.warn('执行结果已进入待发队列，等待重连补发，原指令暂不确认', {
+                    executionId: message.executionId,
+                    debugSessionId: message.debugSessionId ?? null,
+                })
+                envelope.nack(false)
+                return
+            }
+
+            // 执行异常与未入队的结果投递失败先回传 error 兜底结果，兜底也失败才拒绝进死信
             if (failure) {
-                const delivered = await failureReporter.report({
+                const outcome = await failureReporter.report({
                     message,
                     startedAt,
                     isDebug,
                     error: failure,
                 })
-                if (!delivered) {
+                if (!outcome.delivered) {
+                    if (outcome.queued) {
+                        dedupe.markResultQueued(message.executionId)
+                        log.warn('兜底结果已进入待发队列，等待重连补发，原指令暂不确认', {
+                            executionId: message.executionId,
+                            debugSessionId: message.debugSessionId ?? null,
+                        })
+                        envelope.nack(false)
+                        return
+                    }
                     dedupe.markFailed(message.executionId, {
                         retryable: true,
                         reason: RESULT_PUBLISH_FAILED,

@@ -396,3 +396,94 @@ test('不同 executionId: 各自执行一次', async () => {
     assert.equal(calls.run, 2)
     assert.equal(calls.published.length, 2)
 })
+
+test('结果发布失败已入待发队列: 不回传兜底结果，重投命中幂等只 ACK 不重跑', async () => {
+    let publishAttempts = 0
+    const {deps, calls} = buildDeps({
+        resultPublisher: {
+            publish: async () => {
+                publishAttempts += 1
+                const error = new Error('RabbitMQ 未连接')
+                error.resultQueued = true
+                throw error
+            },
+        },
+    })
+    const consumer = createTaskExecutionConsumer(deps)
+    const first = envelope({executionId: 131, browserType: 'chromium'})
+
+    await consumer.handle(first)
+
+    assert.equal(calls.run, 1)
+    assert.equal(publishAttempts, 1)
+    assert.equal(first.state.acked, 0)
+    assert.deepEqual(first.state.nacked, [false])
+    assert.ok(
+        calls.logs.some(
+            (log) =>
+                log.level === 'warn' &&
+                log.message.includes('待发队列') &&
+                log.meta.executionId === 131,
+        ),
+    )
+
+    const redelivered = envelope(
+        {executionId: 131, browserType: 'chromium'},
+        {redelivered: true},
+    )
+    await consumer.handle(redelivered)
+
+    assert.equal(calls.run, 1)
+    assert.equal(publishAttempts, 1)
+    assert.equal(redelivered.state.acked, 1)
+    assert.deepEqual(redelivered.state.nacked, [])
+    assert.ok(
+        calls.logs.some(
+            (log) =>
+                log.level === 'warn' &&
+                log.message === '执行指令已受理，跳过执行' &&
+                log.meta.skipReason === 'result-queued',
+        ),
+    )
+})
+
+test('兜底结果已入待发队列: 不再重跑执行，重投命中幂等只 ACK', async () => {
+    let runs = 0
+    let publishAttempts = 0
+    const {deps} = buildDeps({
+        runner: {
+            run: async () => {
+                runs += 1
+                throw new Error('步骤执行失败')
+            },
+        },
+        resultPublisher: {
+            publish: async () => {
+                publishAttempts += 1
+                const error = new Error('RabbitMQ 未连接')
+                error.resultQueued = true
+                throw error
+            },
+        },
+    })
+    const consumer = createTaskExecutionConsumer(deps)
+    const first = envelope({executionId: 132, browserType: 'chromium'})
+
+    await consumer.handle(first)
+
+    assert.equal(runs, 1)
+    assert.equal(publishAttempts, 1)
+    assert.equal(first.state.acked, 0)
+    assert.deepEqual(first.state.nacked, [false])
+
+    const redelivered = envelope(
+        {executionId: 132, browserType: 'chromium'},
+        {redelivered: true},
+    )
+    await consumer.handle(redelivered)
+
+    assert.equal(runs, 1)
+    assert.equal(publishAttempts, 1)
+    assert.equal(redelivered.state.acked, 1)
+    assert.deepEqual(redelivered.state.nacked, [])
+})
