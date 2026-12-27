@@ -73,7 +73,16 @@ const page = computed<number>({
 const pageCount = computed(() => Math.max(1, Math.ceil(props.total / props.pageSize)))
 
 function rowClassName(record: TestCase): string {
-  return record.id === props.selectedId ? 'row-active' : ''
+  return record.id === props.selectedId ? 'row-active' : 'case-row'
+}
+
+// 点击整行即可选中；编号/名称链接与操作按钮自身处理点击，避免重复触发或误选中
+function handleRowClick(record: unknown, event: MouseEvent): void {
+  const target = event.target as HTMLElement | null
+  if (target?.closest('a, button, input, .ant-select, .ant-pagination')) {
+    return
+  }
+  emit('select', (record as TestCase).id)
 }
 
 function badgeStatus(record: TestCase): 'success' | 'warning' | 'default' {
@@ -106,6 +115,7 @@ function badgeStatus(record: TestCase): 'success' | 'warning' | 'default' {
     <DataTable
         :cell-renderers="cellRenderers"
         :columns="TEST_CASE_COLUMNS"
+        :custom-row="(record: TestCase) => ({onClick: (event: MouseEvent) => handleRowClick(record, event)})"
         :data-source="cases"
         :loading="loading"
         :row-class-name="rowClassName"
@@ -231,6 +241,9 @@ function badgeStatus(record: TestCase): 'success' | 'warning' | 'default' {
   margin-inline-end: 0;
 }
 
+:deep(.case-row) {
+  cursor: pointer;
+}
 :deep(.row-active) {
   background: #f0f6ff;
 }

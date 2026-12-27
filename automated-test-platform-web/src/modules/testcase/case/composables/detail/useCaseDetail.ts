@@ -46,9 +46,11 @@ export function useCaseDetail(deps: CaseDetailDeps) {
     // 选中用例
     async function selectCase(id: Id): Promise<void> {
         selectedCaseId.value = id
-        // 绑定选择器需要完整的标签与链路候选，按需触发懒加载
+        // 详情内的标签、链路、数据集、步骤元素候选均需完整数据，按需触发懒加载
         void deps.ensureTabLoaded('tags')
         void deps.ensureTabLoaded('links')
+        void deps.ensureTabLoaded('datasets')
+        void deps.ensureTabLoaded('elements')
         await loadCaseDetail(id)
     }
 
