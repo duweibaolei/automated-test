@@ -212,6 +212,30 @@ public final class ExecutionConstant {
      */
     public static final int EXECUTION_ERROR_SUMMARY_MAX_LENGTH = 1000;
     /**
+     * 执行结果截图/录像 URL 最大长度，与任务执行记录列长度一致
+     */
+    public static final int EXECUTION_RESULT_URL_MAX_LENGTH = 512;
+    /**
+     * 执行步骤动作类型最大长度，与步骤结果列长度一致
+     */
+    public static final int EXECUTION_STEP_ACTION_TYPE_MAX_LENGTH = 32;
+    /**
+     * 执行步骤断言类型最大长度，与步骤结果列长度一致
+     */
+    public static final int EXECUTION_STEP_ASSERT_TYPE_MAX_LENGTH = 32;
+    /**
+     * 执行步骤实际值最大长度，与步骤结果列长度一致
+     */
+    public static final int EXECUTION_STEP_ACTUAL_VALUE_MAX_LENGTH = 512;
+    /**
+     * 执行步骤错误信息最大长度，与步骤结果列长度一致
+     */
+    public static final int EXECUTION_STEP_ERROR_MESSAGE_MAX_LENGTH = 512;
+    /**
+     * 执行步骤定位描述最大长度，与步骤结果列长度一致
+     */
+    public static final int EXECUTION_STEP_LOCATOR_USED_MAX_LENGTH = 600;
+    /**
      * 产物存储键白名单：UUID + 允许的扩展名
      */
     public static final String ARTIFACT_STORAGE_KEY_REGEX = "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}"

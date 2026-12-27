@@ -3,6 +3,7 @@ package com.dwl.service.execution.application.handler.execution;
 import com.dwl.common.enums.execution.ExecutionTaskStatus;
 import com.dwl.model.domain.execution.aggregate.TaskExecution;
 import com.dwl.model.domain.execution.port.result.ExecutionResultData;
+import com.dwl.model.domain.execution.port.result.ExecutionStepData;
 import com.dwl.model.domain.execution.port.task.TaskExecutionDispatchPort;
 import com.dwl.model.domain.execution.repository.TaskExecutionRepository;
 import com.dwl.model.domain.execution.repository.TestTaskRepository;
@@ -15,6 +16,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.List;
 
 import static com.dwl.common.constant.execution.ExecutionConstant.TIMEOUT_RECOVERY_ERROR_MESSAGE;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -225,6 +228,40 @@ class ExecutionResultCommandHandlerTest {
         verify(taskExecutionRepository, never()).acceptLateResult(any());
         verify(testTaskProgressAggregator, never()).aggregate(anyLong());
         verify(taskExecutionDispatcher, never()).dispatchPending(anyLong(), anyInt());
+    }
+
+    /**
+     * 超长回传字段应按列宽截断后再落库，避免数据超长导致整条结果进入死信
+     */
+    @Test
+    void shouldTruncateOversizedResultFieldsBeforePersisting() {
+        TaskExecution running = executionWithStatus(ExecutionTaskStatus.RUNNING.getCode());
+        when(taskExecutionRepository.findById(EXECUTION_ID)).thenReturn(running);
+        when(taskExecutionRepository.existsStepResult(EXECUTION_ID)).thenReturn(false);
+        when(taskExecutionRepository.acceptResult(running)).thenReturn(true);
+        when(testTaskProgressAggregator.aggregate(TASK_ID)).thenReturn(0);
+        String longAction = "a".repeat(40);
+        String longAssert = "b".repeat(40);
+        String longActual = "c".repeat(700);
+        String longError = "d".repeat(700);
+        String longLocator = "e".repeat(700);
+        ExecutionStepData step = new ExecutionStepData(1, longAction, longAssert, 0,
+                longActual, 100L, longError, longLocator);
+        ExecutionResultData result = new ExecutionResultData(
+                EXECUTION_ID, ExecutionTaskStatus.FAILED.getCode(), null, null, 1000L,
+                1, "执行失败", "s".repeat(700), "v".repeat(700), List.of(step));
+
+        handler.accept(result);
+
+        assertThat(running.getScreenshotUrl()).hasSize(512);
+        assertThat(running.getVideoUrl()).hasSize(512);
+        assertThat(running.getStepResults()).hasSize(1);
+        var savedStep = running.getStepResults().getFirst();
+        assertThat(savedStep.getActionType()).hasSize(32);
+        assertThat(savedStep.getAssertType()).hasSize(32);
+        assertThat(savedStep.getActualValue()).hasSize(512);
+        assertThat(savedStep.getErrorMessage()).hasSize(512);
+        assertThat(savedStep.getLocatorUsed()).hasSize(600);
     }
 
     /**

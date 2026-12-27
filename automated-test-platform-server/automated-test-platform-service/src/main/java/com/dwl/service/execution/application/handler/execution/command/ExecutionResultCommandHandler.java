@@ -17,7 +17,14 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Objects;
 
 import static com.dwl.common.constant.execution.ExecutionConstant.ACCEPTABLE_STATUSES;
+import static com.dwl.common.constant.execution.ExecutionConstant.EXECUTION_RESULT_URL_MAX_LENGTH;
+import static com.dwl.common.constant.execution.ExecutionConstant.EXECUTION_STEP_ACTION_TYPE_MAX_LENGTH;
+import static com.dwl.common.constant.execution.ExecutionConstant.EXECUTION_STEP_ACTUAL_VALUE_MAX_LENGTH;
+import static com.dwl.common.constant.execution.ExecutionConstant.EXECUTION_STEP_ASSERT_TYPE_MAX_LENGTH;
+import static com.dwl.common.constant.execution.ExecutionConstant.EXECUTION_STEP_ERROR_MESSAGE_MAX_LENGTH;
+import static com.dwl.common.constant.execution.ExecutionConstant.EXECUTION_STEP_LOCATOR_USED_MAX_LENGTH;
 import static com.dwl.common.constant.execution.ExecutionConstant.TIMEOUT_RECOVERY_ERROR_MESSAGE;
+import static com.dwl.common.util.text.TextUtils.trimAndTruncate;
 
 /**
  * 执行结果受理命令处理器
@@ -134,10 +141,10 @@ public class ExecutionResultCommandHandler implements ExecutionResultPort {
         if (Objects.nonNull(result.durationMs())) {
             execution.setDurationMs(result.durationMs());
         }
-        execution.setVideoUrl(result.videoUrl());
+        execution.setVideoUrl(trimAndTruncate(result.videoUrl(), EXECUTION_RESULT_URL_MAX_LENGTH));
         // 失败路径已由 fail 写入截图，其余终态在此补写，保证通过/错误/跳过也保留截图
         if (Objects.nonNull(result.screenshotUrl()) && Objects.isNull(execution.getScreenshotUrl())) {
-            execution.setScreenshotUrl(result.screenshotUrl());
+            execution.setScreenshotUrl(trimAndTruncate(result.screenshotUrl(), EXECUTION_RESULT_URL_MAX_LENGTH));
         }
         return true;
     }
@@ -158,9 +165,14 @@ public class ExecutionResultCommandHandler implements ExecutionResultPort {
             if (Objects.isNull(step)) {
                 continue;
             }
-            execution.addStepResult(step.stepOrder(), step.actionType(), step.assertType(),
-                    step.assertPassed(), step.actualValue(), step.durationMs(),
-                    step.errorMessage(), step.locatorUsed());
+            execution.addStepResult(step.stepOrder(),
+                    trimAndTruncate(step.actionType(), EXECUTION_STEP_ACTION_TYPE_MAX_LENGTH),
+                    trimAndTruncate(step.assertType(), EXECUTION_STEP_ASSERT_TYPE_MAX_LENGTH),
+                    step.assertPassed(),
+                    trimAndTruncate(step.actualValue(), EXECUTION_STEP_ACTUAL_VALUE_MAX_LENGTH),
+                    step.durationMs(),
+                    trimAndTruncate(step.errorMessage(), EXECUTION_STEP_ERROR_MESSAGE_MAX_LENGTH),
+                    trimAndTruncate(step.locatorUsed(), EXECUTION_STEP_LOCATOR_USED_MAX_LENGTH));
         }
     }
 
@@ -226,7 +238,8 @@ public class ExecutionResultCommandHandler implements ExecutionResultPort {
             return true;
         }
         if (ExecutionTaskStatus.FAILED.getCode().equals(status)) {
-            execution.fail(result.failedStep(), result.errorMessage(), result.screenshotUrl());
+            execution.fail(result.failedStep(), result.errorMessage(),
+                    trimAndTruncate(result.screenshotUrl(), EXECUTION_RESULT_URL_MAX_LENGTH));
             return true;
         }
         if (ExecutionTaskStatus.SKIPPED.getCode().equals(status)) {
