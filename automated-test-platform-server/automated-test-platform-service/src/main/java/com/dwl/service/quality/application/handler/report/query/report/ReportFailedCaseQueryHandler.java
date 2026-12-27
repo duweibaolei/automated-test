@@ -8,22 +8,28 @@ import com.dwl.dao.quality.mapper.ManualFailureMarkMapper;
 import com.dwl.dao.quality.mapper.ReportExecutionRelationMapper;
 import com.dwl.dao.quality.mapper.TestReportMapper;
 import com.dwl.model.domain.execution.support.ExecutionAttemptSupport;
+import com.dwl.model.domain.quality.aggregate.TestReport;
 import com.dwl.model.domain.quality.entity.AiRootCause;
 import com.dwl.model.domain.quality.entity.ManualFailureMark;
 import com.dwl.model.domain.quality.entity.ReportExecutionRelation;
 import com.dwl.model.domain.quality.port.FailedCaseSnapshot;
 import com.dwl.model.domain.quality.port.ReportSourcePort;
+import com.dwl.model.domain.quality.port.TaskExecutionSnapshot;
 import com.dwl.service.quality.application.assembler.ReportVoAssembler;
 import com.dwl.service.quality.application.vo.FailedCaseVO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+
+import static com.dwl.common.constant.execution.ExecutionConstant.FAILED_EXECUTION_STATUSES;
 
 /**
  * 报告失败用例查询处理器
@@ -55,7 +61,8 @@ public class ReportFailedCaseQueryHandler {
      * @return 失败用例列表
      */
     public List<FailedCaseVO> handle(Long reportId) {
-        if (Objects.isNull(testReportMapper.selectById(reportId))) {
+        TestReport report = testReportMapper.selectById(reportId);
+        if (Objects.isNull(report)) {
             throw new BusinessException(ErrorCode.REPORT_NOT_FOUND);
         }
         List<Long> executionIds = reportExecutionRelationMapper.selectList(
@@ -65,16 +72,28 @@ public class ReportFailedCaseQueryHandler {
                 .stream()
                 .map(ReportExecutionRelation::getExecutionId)
                 .toList();
-        /* 执行关联保留全部尝试明细用于审计；失败列表只展示每用例最终尝试，
-         * 已重试通过的历史失败不再重复出现 */
-        List<FailedCaseSnapshot> snapshots = ExecutionAttemptSupport.latestPerCase(
-                reportSourcePort.findFailedCases(executionIds),
-                snapshot -> Objects.isNull(snapshot.caseId()) ? snapshot.executionId() : snapshot.caseId(),
-                snapshot -> ExecutionAttemptSupport.retryIndexOf(snapshot.retryIndex()));
-        if (snapshots.isEmpty()) {
+        if (executionIds.isEmpty()) {
             return List.of();
         }
-        List<Long> failedExecutionIds = snapshots.stream().map(FailedCaseSnapshot::executionId).toList();
+        Set<Long> reportExecutionIds = new HashSet<>(executionIds);
+        /* 执行关联保留全部尝试明细用于审计；必须先在全部尝试中选出每用例最终执行，再过滤失败状态，
+         * 否则「先失败、重试通过」的历史失败会因最终通过记录未进入失败集合而被误展示 */
+        List<Long> failedExecutionIds = ExecutionAttemptSupport.latestPerCase(
+                        reportSourcePort.findTaskExecutions(report.getTaskId(), report.getAttemptNo())
+                                .stream()
+                                .filter(execution -> reportExecutionIds.contains(execution.executionId()))
+                                .toList(),
+                        execution -> Objects.isNull(execution.caseId())
+                                ? execution.executionId() : execution.caseId(),
+                        execution -> ExecutionAttemptSupport.retryIndexOf(execution.retryIndex()))
+                .stream()
+                .filter(execution -> FAILED_EXECUTION_STATUSES.contains(execution.status()))
+                .map(TaskExecutionSnapshot::executionId)
+                .toList();
+        if (failedExecutionIds.isEmpty()) {
+            return List.of();
+        }
+        List<FailedCaseSnapshot> snapshots = reportSourcePort.findFailedCases(failedExecutionIds);
         Map<Long, ManualFailureMark> markMap = manualFailureMarkMapper.selectList(
                         new LambdaQueryWrapper<ManualFailureMark>()
                                 .in(ManualFailureMark::getExecutionId, failedExecutionIds))
