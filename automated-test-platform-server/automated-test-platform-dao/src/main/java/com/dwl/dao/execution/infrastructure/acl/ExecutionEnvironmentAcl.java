@@ -1,6 +1,7 @@
 package com.dwl.dao.execution.infrastructure.acl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.dwl.common.enums.EnableStatus;
 import com.dwl.common.enums.execution.warning.ExecutionWarningType;
 import com.dwl.common.util.StringUtils;
 import com.dwl.dao.common.crypto.EnvVariableCipher;
@@ -90,6 +91,23 @@ public class ExecutionEnvironmentAcl implements ExecutionEnvironmentPort {
         return Optional.of(new EnvironmentContext(
                 environment.getId(), environment.getEnvCode(), environment.getEnvName(),
                 environment.getBaseUrl(), environment.getStatus(), variables, secretKeys));
+    }
+
+    /**
+     * 查询默认启用环境 ID
+     *
+     * @return 默认启用环境 ID，没有启用环境时返回空
+     */
+    @Override
+    public Optional<Long> findDefaultEnabledEnvironmentId() {
+        List<Environment> environments = environmentMapper.selectList(new LambdaQueryWrapper<Environment>()
+                .eq(Environment::getStatus, EnableStatus.ENABLED.getValue())
+                .orderByAsc(Environment::getId)
+                .last("LIMIT 1"));
+        if (Objects.isNull(environments) || environments.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(environments.getFirst().getId());
     }
 
     /**

@@ -39,4 +39,13 @@ public interface ExecutionEnvironmentPort {
      * @return 用例 ID 到上下文的映射，不存在的用例不会出现在结果中
      */
     Map<Long, CaseExecutionContext> findCaseContexts(Collection<Long> caseIds);
+
+    /**
+     * 查询默认启用环境 ID
+     * <p>
+     * 按启用状态过滤并按 ID 升序取第一条，供自动任务在未指定环境时使用
+     *
+     * @return 默认启用环境 ID，没有启用环境时返回空
+     */
+    Optional<Long> findDefaultEnabledEnvironmentId();
 }
