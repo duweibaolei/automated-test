@@ -34,4 +34,12 @@ public interface CaseTagRepository extends Repository<CaseTag, Long> {
      * @return 存在返回 true
      */
     boolean existsByTagName(String tagName);
+
+    /**
+     * 按标签名称查询用例标签
+     *
+     * @param tagName 标签名称
+     * @return 用例标签，未找到返回 null
+     */
+    CaseTag findByTagName(String tagName);
 }

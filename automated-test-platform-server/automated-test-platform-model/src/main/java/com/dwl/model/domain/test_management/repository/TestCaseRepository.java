@@ -8,6 +8,7 @@ import com.dwl.model.domain.test_management.entity.CaseVersion;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.util.List;
+import java.util.Collection;
 
 /**
  * 测试用例仓储接口
@@ -50,6 +51,16 @@ public interface TestCaseRepository extends Repository<TestCase, Long> {
      * @return 已存在的用例名称
      */
     List<String> findExistingCaseNames(String moduleName, List<String> caseNames);
+
+    /**
+     * 按 ID 批量查询用例摘要
+     * <p>
+     * 只填充自动打标需要的字段：ID、所属模块、AI 生成来源、用例来源与优先级。
+     *
+     * @param caseIds 用例 ID 集合
+     * @return 命中的用例列表，入参为空时返回空列表
+     */
+    List<TestCase> findByIds(Collection<Long> caseIds);
 
     /**
      * 查询模块下已存在的用例（含来源）

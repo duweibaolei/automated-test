@@ -75,6 +75,7 @@ class AutoCaseGenerationTriggerTest {
     private final GenerateTestCasesCommandHandler generateTestCasesCommandHandler =
             mock(GenerateTestCasesCommandHandler.class);
     private final CaseGenerationAlertPort alertPort = mock(CaseGenerationAlertPort.class);
+    private final AffectedCaseSelectionPort affectedCaseSelectionPort = mock(AffectedCaseSelectionPort.class);
 
     private final AtomicLong idGenerator = new AtomicLong(1001L);
     private final Map<Long, ChangeAnalysis> analysesById = new java.util.HashMap<>();
@@ -156,7 +157,8 @@ class AutoCaseGenerationTriggerTest {
             }
         };
         generationHandler = new ChangeCaseGenerationHandler(
-                targetQueryPort, statePort, generateTestCasesCommandHandler, alertPort);
+                targetQueryPort, statePort, generateTestCasesCommandHandler, alertPort,
+                affectedCaseSelectionPort);
     }
 
     /**

@@ -2,6 +2,7 @@ package com.dwl.dao.test_management.infrastructure.acl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
+import com.dwl.common.enums.testmanagement.AffectedType;
 import com.dwl.common.enums.testmanagement.HandlingStatus;
 import com.dwl.dao.code_analysis.mapper.AffectedScopeMapper;
 import com.dwl.dao.test_management.mapper.testcase.TestCaseMapper;
@@ -17,6 +18,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -255,5 +257,40 @@ public class AffectedCaseSelectionAcl implements AffectedCaseSelectionPort {
                 .filter(Objects::nonNull)
                 .distinct()
                 .toList();
+    }
+
+    /**
+     * 把本次分析自动生成的用例补写为受影响关联
+     * <p>
+     * 以新增影响、待处理状态幂等写入，已有任何关联的用例由唯一键跳过
+     *
+     * @param analysisId 分析 ID
+     * @param caseIds    自动生成的用例 ID 列表
+     * @return 本次新增的关联数量
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public int linkGeneratedCases(Long analysisId, List<Long> caseIds) {
+        if (Objects.isNull(analysisId) || Objects.isNull(caseIds) || caseIds.isEmpty()) {
+            return 0;
+        }
+        Set<Long> distinctCaseIds = caseIds.stream()
+                .filter(Objects::nonNull)
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+        if (distinctCaseIds.isEmpty()) {
+            return 0;
+        }
+        int inserted = 0;
+        for (Long caseId : distinctCaseIds) {
+            CaseAnalysisRelation relation = CaseAnalysisRelation.create(caseId, analysisId,
+                    AffectedType.ADDED.getCode(), HandlingStatus.PENDING.getCode());
+            relation.setId(IdWorker.getId());
+            if (caseAnalysisRelationMapper.insertIgnore(relation) > 0) {
+                inserted++;
+            }
+        }
+        log.info("自动生成用例已关联分析：analysisId={}，cases={}，inserted={}",
+                analysisId, distinctCaseIds.size(), inserted);
+        return inserted;
     }
 }

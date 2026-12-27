@@ -8,6 +8,7 @@ import com.dwl.model.domain.test_management.port.login.TestUserAccount;
 import com.dwl.model.domain.test_management.repository.TestCaseRepository;
 import com.dwl.service.test_management.application.dto.GeneratedCaseWriteResult;
 import com.dwl.service.test_management.application.port.dto.AiGeneratedCaseDraft;
+import com.dwl.service.test_management.application.service.testcase.generation.GeneratedCaseElementBinder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -40,8 +41,12 @@ class GeneratedTestCaseWriterTest {
 
     private final TestLoginConfigPort testLoginConfigPort = mock(TestLoginConfigPort.class);
 
+    private final GeneratedCaseElementBinder generatedCaseElementBinder =
+            mock(GeneratedCaseElementBinder.class);
+
     private final GeneratedTestCaseWriter writer = new GeneratedTestCaseWriter(
-            testCaseRepository, independentTransactionExecutor, testLoginConfigPort);
+            testCaseRepository, independentTransactionExecutor, testLoginConfigPort,
+            generatedCaseElementBinder);
 
     private final AtomicInteger caseNoSequence = new AtomicInteger();
 
@@ -53,6 +58,7 @@ class GeneratedTestCaseWriterTest {
         when(testCaseRepository.findMaxCaseNoNumber())
                 .thenAnswer(invocation -> (long) caseNoSequence.incrementAndGet());
         when(testLoginConfigPort.load()).thenReturn(Optional.empty());
+        when(generatedCaseElementBinder.bindElements(any(), any())).thenReturn(Map.of());
     }
 
     @Test

@@ -122,4 +122,25 @@ public class PageElementRepositoryImpl implements PageElementRepository {
         }
         return pageElementMapper.exists(wrapper);
     }
+
+    /**
+     * 按页面与主定位符查询页面元素
+     *
+     * @param pageName     页面名称，可为空
+     * @param locatorType  主定位类型
+     * @param locatorValue 主定位值
+     * @return 页面元素，未找到返回 null
+     */
+    @Override
+    public PageElement findByLocator(String pageName, String locatorType, String locatorValue) {
+        LambdaQueryWrapper<PageElement> wrapper = new LambdaQueryWrapper<PageElement>()
+                .eq(PageElement::getLocatorType, locatorType)
+                .eq(PageElement::getLocatorValue, locatorValue);
+        if (Objects.isNull(pageName) || pageName.isBlank()) {
+            wrapper.isNull(PageElement::getPageName);
+        } else {
+            wrapper.eq(PageElement::getPageName, pageName);
+        }
+        return pageElementMapper.selectOne(wrapper.last("LIMIT 1"));
+    }
 }

@@ -99,4 +99,20 @@ public class CaseTagRepositoryImpl implements CaseTagRepository {
                 new LambdaQueryWrapper<CaseTag>().eq(CaseTag::getTagName, tagName));
         return Objects.nonNull(count) && count > 0;
     }
+
+    /**
+     * 按标签名称查询用例标签
+     *
+     * @param tagName 标签名称
+     * @return 用例标签，未找到返回 null
+     */
+    @Override
+    public CaseTag findByTagName(String tagName) {
+        if (Objects.isNull(tagName) || tagName.isBlank()) {
+            return null;
+        }
+        return caseTagMapper.selectOne(new LambdaQueryWrapper<CaseTag>()
+                .eq(CaseTag::getTagName, tagName)
+                .last("LIMIT 1"));
+    }
 }

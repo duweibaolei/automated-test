@@ -47,4 +47,14 @@ public interface PageElementRepository extends Repository<PageElement, Long> {
      * @return 存在返回 true
      */
     boolean existsByLocator(String pageName, String locatorType, String locatorValue, Long excludeId);
+
+    /**
+     * 按页面与主定位符查询页面元素
+     *
+     * @param pageName     页面名称，可为空
+     * @param locatorType  主定位类型
+     * @param locatorValue 主定位值
+     * @return 页面元素，未找到返回 null
+     */
+    PageElement findByLocator(String pageName, String locatorType, String locatorValue);
 }

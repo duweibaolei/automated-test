@@ -71,6 +71,12 @@ public class BusinessLink extends StatusAggregateRoot<Long> {
     private String source;
 
     /**
+     * 来源变更分析 ID，自动生成链路时写入
+     */
+    @Schema(description = "来源变更分析 ID")
+    private Long analysisId;
+
+    /**
      * 版本号（乐观锁）
      */
     @Version
@@ -118,6 +124,24 @@ public class BusinessLink extends StatusAggregateRoot<Long> {
                 .source(source).createdBy(createdBy).lastModifiedBy(createdBy)
                 .status(EnableStatus.ENABLED.getValue()).nodes(new ArrayList<>())
                 .build();
+    }
+
+    /**
+     * 工厂方法：按变更分析自动创建业务链路
+     *
+     * @param linkNo      链路编号
+     * @param linkName    链路名称
+     * @param description 链路描述
+     * @param source      来源
+     * @param analysisId  来源变更分析 ID
+     * @param createdBy   创建人 ID
+     * @return 新业务链路
+     */
+    public static BusinessLink createFromAnalysis(String linkNo, String linkName, String description,
+                                                  String source, Long analysisId, Long createdBy) {
+        BusinessLink businessLink = create(linkNo, linkName, description, source, createdBy);
+        businessLink.analysisId = analysisId;
+        return businessLink;
     }
 
     /**

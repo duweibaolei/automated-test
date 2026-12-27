@@ -2,6 +2,7 @@ package com.dwl.service.test_management.application.handler.testcase.casegen;
 
 import com.dwl.common.enums.ErrorCode;
 import com.dwl.common.exception.BusinessException;
+import com.dwl.model.domain.code_analysis.port.AffectedCaseSelectionPort;
 import com.dwl.model.domain.code_analysis.port.ChangeCaseGenerationStatePort;
 import com.dwl.model.domain.code_analysis.port.ChangeCaseTarget;
 import com.dwl.model.domain.code_analysis.port.ChangeCaseTargetQueryPort;
@@ -37,9 +38,10 @@ class ChangeCaseGenerationHandlerTest {
     private final ChangeCaseGenerationStatePort statePort = mock(ChangeCaseGenerationStatePort.class);
     private final GenerateTestCasesCommandHandler generateHandler = mock(GenerateTestCasesCommandHandler.class);
     private final CaseGenerationAlertPort alertPort = mock(CaseGenerationAlertPort.class);
+    private final AffectedCaseSelectionPort affectedCaseSelectionPort = mock(AffectedCaseSelectionPort.class);
 
     private final ChangeCaseGenerationHandler handler = new ChangeCaseGenerationHandler(
-            targetQueryPort, statePort, generateHandler, alertPort);
+            targetQueryPort, statePort, generateHandler, alertPort, affectedCaseSelectionPort);
 
     @BeforeEach
     void setUp() {
@@ -55,7 +57,7 @@ class ChangeCaseGenerationHandlerTest {
         int created = handler.generateForAnalysis(null);
 
         assertThat(created).isZero();
-        verifyNoInteractions(targetQueryPort, statePort, generateHandler, alertPort);
+        verifyNoInteractions(targetQueryPort, statePort, generateHandler, alertPort, affectedCaseSelectionPort);
     }
 
     /**
@@ -70,7 +72,7 @@ class ChangeCaseGenerationHandlerTest {
 
         assertThat(created).isZero();
         verify(statePort).claim(7L);
-        verifyNoInteractions(targetQueryPort, generateHandler, alertPort);
+        verifyNoInteractions(targetQueryPort, generateHandler, alertPort, affectedCaseSelectionPort);
         verify(statePort, never()).markGenerated(any(), any());
     }
 
@@ -125,6 +127,28 @@ class ChangeCaseGenerationHandlerTest {
         });
         verify(statePort).markGenerated(7L, null);
         verifyNoInteractions(alertPort);
+    }
+
+    /**
+     * 生成成功后把新增用例补写为分析关联
+     */
+    @Test
+    @DisplayName("生成成功后回写新增用例分析关联")
+    void shouldLinkGeneratedCasesToAnalysis() {
+        when(targetQueryPort.resolveTargets(7L)).thenReturn(List.of(target("/home/report", "报工管理")));
+        TestCaseGenerationVO result = mock(TestCaseGenerationVO.class);
+        GeneratedTestCaseVO first = mock(GeneratedTestCaseVO.class);
+        GeneratedTestCaseVO second = mock(GeneratedTestCaseVO.class);
+        when(first.getId()).thenReturn("101");
+        when(second.getId()).thenReturn("102");
+        when(result.getTestCases()).thenReturn(List.of(first, second));
+        when(generateHandler.generateAndPersist(any())).thenReturn(result);
+
+        int created = handler.generateForAnalysis(7L);
+
+        assertThat(created).isEqualTo(2);
+        verify(affectedCaseSelectionPort).linkGeneratedCases(7L, List.of(101L, 102L));
+        verify(statePort).markGenerated(7L, null);
     }
 
     /**

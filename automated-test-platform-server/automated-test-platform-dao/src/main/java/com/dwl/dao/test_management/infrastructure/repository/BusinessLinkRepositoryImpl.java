@@ -127,6 +127,22 @@ public class BusinessLinkRepositoryImpl implements BusinessLinkRepository {
     }
 
     /**
+     * 按来源变更分析 ID 查询业务链路
+     *
+     * @param analysisId 变更分析 ID
+     * @return 业务链路，未找到返回 null
+     */
+    @Override
+    public BusinessLink findByAnalysisId(Long analysisId) {
+        if (Objects.isNull(analysisId)) {
+            return null;
+        }
+        return businessLinkMapper.selectOne(new LambdaQueryWrapper<BusinessLink>()
+                .eq(BusinessLink::getAnalysisId, analysisId)
+                .last("LIMIT 1"));
+    }
+
+    /**
      * 生成下一个链路编号
      *
      * @return 形如 BL-0001 的链路编号

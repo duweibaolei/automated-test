@@ -12,6 +12,7 @@ import com.dwl.model.domain.test_management.entity.CaseVersion;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -139,6 +140,22 @@ public class TestCaseAggregateStore {
                         TestCase::getPriority)
                 .eq(TestCase::getModuleName, moduleName)
                 .in(TestCase::getCaseName, caseNames));
+    }
+
+    /**
+     * 按 ID 批量查询用例摘要
+     *
+     * @param ids 用例 ID 集合
+     * @return 命中的用例摘要列表
+     */
+    public List<TestCase> findByIds(Collection<Long> ids) {
+        if (Objects.isNull(ids) || ids.isEmpty()) {
+            return List.of();
+        }
+        return testCaseMapper.selectList(new LambdaQueryWrapper<TestCase>()
+                .select(TestCase::getId, TestCase::getModuleName, TestCase::getGenerationSource,
+                        TestCase::getSource, TestCase::getPriority)
+                .in(TestCase::getId, ids));
     }
 
     /**

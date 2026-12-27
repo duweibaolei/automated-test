@@ -51,4 +51,15 @@ public interface AffectedCaseSelectionPort {
      * @return 去重后的用例 ID 列表
      */
     List<Long> findSelectedCaseIds(Long analysisId);
+
+    /**
+     * 把本次分析自动生成的用例补写为受影响关联
+     * <p>
+     * 以新增影响、待处理状态幂等写入；已存在关联的用例保持不变，由测试管理域 ACL 实现
+     *
+     * @param analysisId 分析 ID
+     * @param caseIds    自动生成的用例 ID 列表
+     * @return 本次新增的关联数量
+     */
+    int linkGeneratedCases(Long analysisId, List<Long> caseIds);
 }

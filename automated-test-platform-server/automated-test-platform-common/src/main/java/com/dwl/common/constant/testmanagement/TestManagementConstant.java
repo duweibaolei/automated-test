@@ -204,11 +204,106 @@ public final class TestManagementConstant {
     /**
      * 自动生成用例需求：分支、边界与异常覆盖要求
      */
-    public static final String CHANGE_CASE_COVERAGE_GUIDANCE = "\n\n用例覆盖要求：\n"
-            + "- 覆盖主流程与当前触发场景对应的业务逻辑分支（成功、失败、权限或状态切换等）\n"
-            + "- 覆盖参数边界条件（空值、超长、特殊字符、非法格式、临界值）\n"
-            + "- 覆盖异常处理路径（接口失败、校验失败、无权限、重复操作等）\n"
-            + "- 每条用例包含必要的测试数据准备步骤、操作步骤和可验证的断言";
+    public static final String CHANGE_CASE_COVERAGE_GUIDANCE = """
+            
+            
+            用例覆盖要求：
+            - 覆盖主流程与当前触发场景对应的业务逻辑分支（成功、失败、权限或状态切换等）
+            - 覆盖参数边界条件（空值、超长、特殊字符、非法格式、临界值）
+            - 覆盖异常处理路径（接口失败、校验失败、无权限、重复操作等）
+            - 每条用例包含必要的测试数据准备步骤、操作步骤和可验证的断言""";
+    /**
+     * 标签名称最大长度
+     */
+    public static final int TAG_NAME_MAX_LENGTH = 64;
+    /**
+     * 自动标签：AI 生成
+     */
+    public static final String TAG_AI_GENERATED_NAME = "AI生成";
+    /**
+     * 自动标签：AI 生成颜色
+     */
+    public static final String TAG_AI_GENERATED_COLOR = "紫";
+    /**
+     * 自动标签：变更回归
+     */
+    public static final String TAG_CHANGE_REGRESSION_NAME = "变更回归";
+    /**
+     * 自动标签：变更回归颜色
+     */
+    public static final String TAG_CHANGE_REGRESSION_COLOR = "蓝";
+    /**
+     * 自动标签：低风险
+     */
+    public static final String TAG_RISK_LOW_NAME = "低风险";
+    /**
+     * 自动标签：低风险颜色
+     */
+    public static final String TAG_RISK_LOW_COLOR = "绿";
+    /**
+     * 自动标签：中风险
+     */
+    public static final String TAG_RISK_MEDIUM_NAME = "中风险";
+    /**
+     * 自动标签：中风险颜色
+     */
+    public static final String TAG_RISK_MEDIUM_COLOR = "橙";
+    /**
+     * 自动标签：高风险
+     */
+    public static final String TAG_RISK_HIGH_NAME = "高风险";
+    /**
+     * 自动标签：高风险颜色
+     */
+    public static final String TAG_RISK_HIGH_COLOR = "红";
+    /**
+     * 自动标签：模块标签前缀
+     */
+    public static final String TAG_MODULE_PREFIX = "模块-";
+    /**
+     * 自动标签：模块标签颜色
+     */
+    public static final String TAG_MODULE_COLOR = "蓝";
+    /**
+     * 自动生成业务链路名称前缀
+     */
+    public static final String AUTO_LINK_NAME_PREFIX = "变更分析自动链路-";
+    /**
+     * 自动生成业务链路描述前缀
+     */
+    public static final String AUTO_LINK_DESCRIPTION_PREFIX = "由变更分析自动生成，分析ID：";
+    /**
+     * 自动沉淀页面元素编码前缀
+     */
+    public static final String AUTO_ELEMENT_CODE_PREFIX = "auto_";
+    /**
+     * 自动沉淀页面元素编码哈希长度
+     */
+    public static final int AUTO_ELEMENT_HASH_LENGTH = 16;
+    /**
+     * 自动沉淀页面元素兜底 data-testid 前缀
+     */
+    public static final String AUTO_ELEMENT_FALLBACK_TEST_ID_PREFIX = "auto-";
+    /**
+     * 自动沉淀页面元素兜底 data-testid 哈希长度
+     */
+    public static final int AUTO_ELEMENT_FALLBACK_HASH_LENGTH = 12;
+    /**
+     * 自动沉淀页面元素描述前缀
+     */
+    public static final String AUTO_ELEMENT_DESCRIPTION_PREFIX = "由 AI 生成用例自动沉淀，原始目标：";
+    /**
+     * 自动沉淀页面元素所属页面名称最大长度
+     */
+    public static final int AUTO_ELEMENT_PAGE_NAME_MAX_LENGTH = 128;
+    /**
+     * 自动沉淀页面元素名称最大长度
+     */
+    public static final int AUTO_ELEMENT_NAME_MAX_LENGTH = 128;
+    /**
+     * 自动沉淀页面元素描述最大长度
+     */
+    public static final int AUTO_ELEMENT_DESCRIPTION_MAX_LENGTH = 256;
 
     private TestManagementConstant() {
         throw new UnsupportedOperationException(CONSTANT_CLASS_INSTANTIATION_MESSAGE);

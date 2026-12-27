@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -120,6 +121,17 @@ public class TestCaseRepositoryImpl implements TestCaseRepository {
     @Override
     public List<TestCase> findByModuleAndNames(String moduleName, List<String> caseNames) {
         return aggregateStore.findByModuleAndNames(moduleName, caseNames);
+    }
+
+    /**
+     * 按 ID 批量查询用例摘要
+     *
+     * @param caseIds 用例 ID 集合
+     * @return 命中的用例列表
+     */
+    @Override
+    public List<TestCase> findByIds(Collection<Long> caseIds) {
+        return aggregateStore.findByIds(caseIds);
     }
 
     /**

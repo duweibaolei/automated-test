@@ -37,6 +37,14 @@ public interface BusinessLinkRepository extends Repository<BusinessLink, Long> {
     boolean existsByLinkNo(String linkNo);
 
     /**
+     * 按来源变更分析 ID 查询业务链路
+     *
+     * @param analysisId 变更分析 ID
+     * @return 业务链路，未找到返回 null
+     */
+    BusinessLink findByAnalysisId(Long analysisId);
+
+    /**
      * 生成下一个链路编号
      * <p>
      * 取库内已有最大流水号加一，逻辑删除的记录同样参与计算，避免编号被复用后撞唯一键。

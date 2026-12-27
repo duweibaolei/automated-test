@@ -6,6 +6,7 @@ import com.dwl.model.domain.test_management.aggregate.TestCase;
 import com.dwl.service.test_management.application.port.dto.AiGeneratedStep;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 import static com.dwl.common.constant.CommonConstant.UTILITY_CLASS_INSTANTIATION_MESSAGE;
@@ -54,6 +55,23 @@ public final class CaseStepDraftAssembler {
      */
     public static void append(TestCase testCase, List<AiGeneratedStep> steps, List<String> assertions,
                               boolean includeLogin) {
+        append(testCase, steps, assertions, includeLogin, Map.of());
+    }
+
+    /**
+     * 追加草稿步骤与断言，并回填自动沉淀的页面元素 ID
+     * <p>
+     * stepElementIds 的键为草稿步骤下标（含空步骤时按原列表下标计），仅元素交互动作使用对应元素 ID；
+     * 导航、登录、断言与未识别的动作不关联元素
+     *
+     * @param testCase       用例聚合根
+     * @param steps          草稿步骤
+     * @param assertions     断言文本列表
+     * @param includeLogin   是否前置登录步骤
+     * @param stepElementIds 草稿步骤下标到页面元素 ID 的映射
+     */
+    public static void append(TestCase testCase, List<AiGeneratedStep> steps, List<String> assertions,
+                              boolean includeLogin, Map<Integer, Long> stepElementIds) {
         int order = 1;
         boolean hasContent = false;
         List<AiGeneratedStep> effectiveSteps = Objects.isNull(steps) ? List.of() : steps;
@@ -63,8 +81,13 @@ public final class CaseStepDraftAssembler {
         if (includeLogin && !hasLoginStep) {
             testCase.addStep(order++, null, ActionType.LOGIN.getCode(), null, null, null, null);
         }
-        for (AiGeneratedStep step : effectiveSteps) {
-            order = appendStep(testCase, step, order);
+        for (int index = 0; index < effectiveSteps.size(); index++) {
+            AiGeneratedStep step = effectiveSteps.get(index);
+            if (Objects.isNull(step)) {
+                continue;
+            }
+            Long elementId = Objects.isNull(stepElementIds) ? null : stepElementIds.get(index);
+            order = appendStep(testCase, step, order, elementId);
             hasContent = true;
         }
         if (Objects.nonNull(assertions)) {
@@ -86,12 +109,13 @@ public final class CaseStepDraftAssembler {
     /**
      * 追加单步并按规则映射
      *
-     * @param testCase 用例聚合根
-     * @param step     草稿步骤
-     * @param order    当前顺序
+     * @param testCase  用例聚合根
+     * @param step      草稿步骤
+     * @param order     当前顺序
+     * @param elementId 关联页面元素 ID，可为空
      * @return 下一个顺序
      */
-    private static int appendStep(TestCase testCase, AiGeneratedStep step, int order) {
+    private static int appendStep(TestCase testCase, AiGeneratedStep step, int order, Long elementId) {
         String action = Objects.isNull(step.getAction()) ? "" : step.getAction().trim();
         if (ActionType.NAVIGATE.getCode().equalsIgnoreCase(action)) {
             testCase.addStep(order++, null, ActionType.NAVIGATE.getCode(),
@@ -100,7 +124,7 @@ public final class CaseStepDraftAssembler {
         }
         ActionType mapped = ActionType.fromCode(action);
         if (Objects.nonNull(mapped) && mapped != ActionType.NAVIGATE) {
-            testCase.addStep(order++, null, mapped.getCode(),
+            testCase.addStep(order++, elementId, mapped.getCode(),
                     firstNonBlankOrEmpty(step.getValue(), step.getTarget()), null, null, null);
             return order;
         }

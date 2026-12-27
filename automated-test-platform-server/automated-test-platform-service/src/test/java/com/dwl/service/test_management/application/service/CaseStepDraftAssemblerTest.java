@@ -8,6 +8,7 @@ import com.dwl.service.test_management.application.port.dto.AiGeneratedStep;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -80,6 +81,21 @@ class CaseStepDraftAssemblerTest {
         CaseStepDraftAssembler.append(emptyCase, List.of(), List.of(" "));
         assertThat(emptyCase.getSteps()).singleElement()
                 .extracting(CaseStep::getAssertValue).isEqualTo("登录用例");
+    }
+
+    @Test
+    void shouldBindElementIdOnlyToMatchedElementAction() {
+        TestCase testCase = testCase();
+        List<AiGeneratedStep> steps = List.of(
+                AiGeneratedStep.builder().action("click").target("#login").build(),
+                AiGeneratedStep.builder().action("navigate").target("/home").build(),
+                AiGeneratedStep.builder().action("verify").target("标题").value("成功").build());
+
+        CaseStepDraftAssembler.append(testCase, steps, List.of(), false, Map.of(0, 501L, 1, 502L));
+
+        assertThat(testCase.getSteps().get(0).getElementId()).isEqualTo(501L);
+        assertThat(testCase.getSteps().get(1).getElementId()).isNull();
+        assertThat(testCase.getSteps().get(2).getElementId()).isNull();
     }
 
     private TestCase testCase() {

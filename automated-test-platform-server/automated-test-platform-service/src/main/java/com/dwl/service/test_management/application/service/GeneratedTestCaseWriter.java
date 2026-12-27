@@ -11,6 +11,7 @@ import com.dwl.service.test_management.application.assembler.TestCaseVoAssembler
 import com.dwl.service.test_management.application.dto.CaseScopeDTO;
 import com.dwl.service.test_management.application.dto.GeneratedCaseWriteResult;
 import com.dwl.service.test_management.application.port.dto.AiGeneratedCaseDraft;
+import com.dwl.service.test_management.application.service.testcase.generation.GeneratedCaseElementBinder;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DuplicateKeyException;
@@ -36,6 +37,7 @@ public class GeneratedTestCaseWriter {
     private final TestCaseRepository testCaseRepository;
     private final IndependentTransactionExecutor independentTransactionExecutor;
     private final TestLoginConfigPort testLoginConfigPort;
+    private final GeneratedCaseElementBinder generatedCaseElementBinder;
 
     /**
      * 落库生成用例
@@ -72,10 +74,13 @@ public class GeneratedTestCaseWriter {
                 }
                 continue;
             }
+            Map<Integer, Long> elementIds = generatedCaseElementBinder.bindElements(
+                    moduleName, draft.getSteps());
             TestCase testCase;
             try {
                 testCase = independentTransactionExecutor.execute(() -> persistOne(
-                        moduleName, scopes, description, createdBy, normalizedSource, draft, loginEnabled));
+                        moduleName, scopes, description, createdBy, normalizedSource, draft,
+                        loginEnabled, elementIds));
             } catch (DuplicateKeyException exception) {
                 // 并发确认时唯一键兜底：另一个事务已写入同名活动用例，只回滚本条并按跳过处理
                 log.info("生成的用例因唯一键冲突已跳过：module={}，name={}", moduleName, draft.getName());
@@ -100,11 +105,12 @@ public class GeneratedTestCaseWriter {
      * @param generationSource 归一化后的 AI 生成来源
      * @param draft            用例草稿
      * @param loginEnabled     是否前置登录步骤
+     * @param elementIds       草稿步骤下标到自动沉淀页面元素 ID 的映射
      * @return 落库后的用例
      */
     private TestCase persistOne(String moduleName, List<CaseScopeDTO> scopes, String description,
                                 Long createdBy, String generationSource, AiGeneratedCaseDraft draft,
-                                boolean loginEnabled) {
+                                boolean loginEnabled, Map<Integer, Long> elementIds) {
         TestCase testCase = TestCase.create(
                 CaseNoDomainService.nextCaseNo(testCaseRepository.findMaxCaseNoNumber()), draft.getName(),
                 moduleName, SourceType.AUTO.getCode(), CasePriority.P2.getCode(),
@@ -112,7 +118,8 @@ public class GeneratedTestCaseWriter {
         testCase.setGenerationSource(generationSource);
         testCase.replaceScopeRelations(TestCaseVoAssembler.toScopeRelations(testCase.getId(), scopes));
         // 字典配置了目标系统登录信息时，前置登录步骤由执行节点按字典配置获取令牌
-        CaseStepDraftAssembler.append(testCase, draft.getSteps(), draft.getAssertions(), loginEnabled);
+        CaseStepDraftAssembler.append(testCase, draft.getSteps(), draft.getAssertions(),
+                loginEnabled, elementIds);
         testCaseRepository.save(testCase);
         return testCase;
     }

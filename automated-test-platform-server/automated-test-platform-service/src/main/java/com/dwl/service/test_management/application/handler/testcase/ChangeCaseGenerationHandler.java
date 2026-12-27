@@ -2,6 +2,7 @@ package com.dwl.service.test_management.application.handler.testcase;
 
 import com.dwl.common.enums.testmanagement.ScopeType;
 import com.dwl.common.util.BeanCopyUtils;
+import com.dwl.model.domain.code_analysis.port.AffectedCaseSelectionPort;
 import com.dwl.model.domain.code_analysis.port.ChangeCaseGenerationPort;
 import com.dwl.model.domain.code_analysis.port.ChangeCaseGenerationStatePort;
 import com.dwl.model.domain.code_analysis.port.ChangeCaseTarget;
@@ -9,14 +10,17 @@ import com.dwl.model.domain.code_analysis.port.ChangeCaseTargetQueryPort;
 import com.dwl.service.test_management.application.command.testcase.generate.GenerateTestCasesCommand;
 import com.dwl.service.test_management.application.dto.CaseScopeDTO;
 import com.dwl.service.test_management.application.port.CaseGenerationAlertPort;
+import com.dwl.service.test_management.application.vo.testcase.generation.GeneratedTestCaseVO;
 import com.dwl.service.test_management.application.vo.testcase.generation.TestCaseGenerationVO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 import static com.dwl.common.constant.testmanagement.TestManagementConstant.CHANGE_CASE_MAX_CASES_PER_TARGET;
 import static com.dwl.common.constant.testmanagement.TestManagementConstant.CHANGE_CASE_MAX_TARGETS_PER_ANALYSIS;
@@ -40,6 +44,7 @@ public class ChangeCaseGenerationHandler implements ChangeCaseGenerationPort {
     private final ChangeCaseGenerationStatePort changeCaseGenerationStatePort;
     private final GenerateTestCasesCommandHandler generateTestCasesCommandHandler;
     private final CaseGenerationAlertPort caseGenerationAlertPort;
+    private final AffectedCaseSelectionPort affectedCaseSelectionPort;
 
     /**
      * 按分析结果自动生成用例并落库
@@ -88,6 +93,7 @@ public class ChangeCaseGenerationHandler implements ChangeCaseGenerationPort {
 
         int created = 0;
         int processed = 0;
+        Set<Long> createdCaseIds = new LinkedHashSet<>();
         List<String> failures = new ArrayList<>();
         for (ChangeCaseTarget target : targets) {
             if (processed >= CHANGE_CASE_MAX_TARGETS_PER_ANALYSIS) {
@@ -97,7 +103,9 @@ public class ChangeCaseGenerationHandler implements ChangeCaseGenerationPort {
             try {
                 TestCaseGenerationVO result =
                         generateTestCasesCommandHandler.generateAndPersist(toCommand(target));
-                created += Objects.isNull(result.getTestCases()) ? 0 : result.getTestCases().size();
+                List<GeneratedTestCaseVO> testCases = result.getTestCases();
+                created += Objects.isNull(testCases) ? 0 : testCases.size();
+                collectCreatedCaseIds(testCases, createdCaseIds);
             } catch (Exception e) {
                 // 单个页面失败记录原因并继续，全部失败时由终态回写统一告警
                 String failure = target.pageUrl() + "：" + resolveMessage(e);
@@ -106,6 +114,7 @@ public class ChangeCaseGenerationHandler implements ChangeCaseGenerationPort {
                         analysisId, target.pageUrl(), resolveMessage(e), e);
             }
         }
+        linkGeneratedCases(analysisId, createdCaseIds);
         if (failures.size() == processed) {
             String reason = "全部页面生成失败（" + failures.size() + "/" + processed + "）："
                     + String.join("；", failures);
@@ -126,6 +135,65 @@ public class ChangeCaseGenerationHandler implements ChangeCaseGenerationPort {
         log.info("自动生成用例完成：analysisId={}，targets={}，processed={}，created={}",
                 analysisId, targets.size(), processed, created);
         return created;
+    }
+
+    /**
+     * 收集本次新增用例的 ID
+     *
+     * @param testCases      生成结果中的用例视图
+     * @param createdCaseIds 已收集的用例 ID 集合
+     */
+    private void collectCreatedCaseIds(List<GeneratedTestCaseVO> testCases, Set<Long> createdCaseIds) {
+        if (Objects.isNull(testCases)) {
+            return;
+        }
+        for (GeneratedTestCaseVO testCase : testCases) {
+            Long caseId = parseCaseId(Objects.isNull(testCase) ? null : testCase.getId());
+            if (Objects.nonNull(caseId)) {
+                createdCaseIds.add(caseId);
+            }
+        }
+    }
+
+    /**
+     * 把新增用例补写为分析关联，供后续自动任务与打标使用
+     * <p>
+     * 关联失败只记录日志，不影响用例生成结果与状态回写
+     *
+     * @param analysisId     分析 ID
+     * @param createdCaseIds 新增用例 ID 集合
+     */
+    private void linkGeneratedCases(Long analysisId, Set<Long> createdCaseIds) {
+        if (createdCaseIds.isEmpty()) {
+            return;
+        }
+        try {
+            int linked = affectedCaseSelectionPort.linkGeneratedCases(
+                    analysisId, new ArrayList<>(createdCaseIds));
+            log.info("自动生成用例已关联分析：analysisId={}，created={}，linked={}",
+                    analysisId, createdCaseIds.size(), linked);
+        } catch (RuntimeException exception) {
+            log.error("自动生成用例关联分析失败：analysisId={}，created={}",
+                    analysisId, createdCaseIds.size(), exception);
+        }
+    }
+
+    /**
+     * 解析用例 ID 字符串
+     *
+     * @param id 用例 ID 字符串
+     * @return 用例 ID，空白或非法时返回 null
+     */
+    private Long parseCaseId(String id) {
+        if (Objects.isNull(id) || id.isBlank()) {
+            return null;
+        }
+        try {
+            return Long.valueOf(id.trim());
+        } catch (NumberFormatException exception) {
+            log.warn("忽略非法的自动生成用例 ID：id={}", id);
+            return null;
+        }
     }
 
     /**
