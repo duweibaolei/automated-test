@@ -24,7 +24,7 @@ public interface TestTaskMapper extends BaseMapper<TestTask> {
      * @return 最大流水号，无记录返回 null
      */
     @Select("""
-        SELECT MAX(CAST (SUBSTRING(task_no, LENGTH(#{prefix}) + 1) AS UNSIGNED))
+        SELECT MAX(CAST(SUBSTRING(task_no, LENGTH(#{prefix}) + 1) AS UNSIGNED))
         FROM test_task
         WHERE task_no LIKE CONCAT(#{prefix}, '%')
         """)

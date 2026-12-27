@@ -23,7 +23,7 @@ public interface TestCaseMapper extends BaseMapper<TestCase> {
      * @return 最大流水号，无记录返回 null
      */
     @Select("""
-        SELECT MAX(CAST (SUBSTRING(case_no, LENGTH(#{prefix}) + 1) AS UNSIGNED))
+        SELECT MAX(CAST(SUBSTRING(case_no, LENGTH(#{prefix}) + 1) AS UNSIGNED))
         FROM test_case
         WHERE case_no LIKE CONCAT(#{prefix}, '%')
         """)

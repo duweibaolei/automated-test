@@ -23,7 +23,7 @@ public interface BusinessLinkMapper extends BaseMapper<BusinessLink> {
      * @return 最大流水号，无记录返回 null
      */
     @Select("""
-        SELECT MAX(CAST (SUBSTRING(link_no, 4) AS UNSIGNED))
+        SELECT MAX(CAST(SUBSTRING(link_no, 4) AS UNSIGNED))
         FROM business_link
         WHERE link_no LIKE CONCAT(#{prefix}, '%')
         """)

@@ -21,7 +21,7 @@ public interface DefectRecordMapper extends BaseMapper<DefectRecord> {
      * @return 最大流水号，无记录返回 null
      */
     @Select("""
-        SELECT MAX(CAST (SUBSTRING(defect_no, LENGTH(#{prefix}) + 1) AS UNSIGNED))
+        SELECT MAX(CAST(SUBSTRING(defect_no, LENGTH(#{prefix}) + 1) AS UNSIGNED))
         FROM defect_record
         WHERE defect_no LIKE CONCAT(#{prefix}, '%')
         """)
