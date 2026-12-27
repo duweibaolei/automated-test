@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict'
 import {describe, it} from 'node:test'
 
-import {loadArtifactConfig} from '../../src/config/sections/artifact-config.js'
+import {loadArtifactConfig} from '../../src/config/sections/execution/artifact-config.js'
 
 describe('执行产物配置', () => {
     it('缺少节点上传令牌时启动失败', () => {

@@ -8,7 +8,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 
-import {loadLogConfig} from '../../src/config/sections/log-config.js'
+import {loadLogConfig} from '../../src/config/sections/execution/log-config.js'
 
 test('日志配置默认输出到 stdout', () => {
     const config = loadLogConfig({})

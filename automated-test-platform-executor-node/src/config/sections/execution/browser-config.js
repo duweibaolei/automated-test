@@ -14,8 +14,8 @@ import {
     DEFAULT_STEP_TIMEOUT_MS,
     DEFAULT_VIDEO_PATH_TIMEOUT_MS,
     ENV_KEYS,
-} from '../../constants/index.js'
-import {readBool, readInt, readString} from '../env-reader.js'
+} from '../../../constants/index.js'
+import {readBool, readInt, readString} from '../../env-reader.js'
 
 /**
  * 加载浏览器配置

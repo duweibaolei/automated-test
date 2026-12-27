@@ -14,8 +14,8 @@ import {
     DEFAULT_LOG_TARGET,
     ENV_KEYS,
     LOG_TARGET,
-} from '../../constants/index.js'
-import {readBool, readInt, readString} from '../env-reader.js'
+} from '../../../constants/index.js'
+import {readBool, readInt, readString} from '../../env-reader.js'
 
 const LOG_TARGETS = new Set(Object.values(LOG_TARGET))
 

@@ -5,11 +5,11 @@
  * @Author ByDWL
  */
 
-import {loadArtifactConfig} from './sections/artifact-config.js'
-import {loadBrowserConfig} from './sections/browser-config.js'
-import {loadLogConfig} from './sections/log-config.js'
-import {loadMessagingConfig} from './sections/messaging-config.js'
-import {loadNodeConfig} from './sections/node-config.js'
+import {loadArtifactConfig} from './sections/execution/artifact-config.js'
+import {loadBrowserConfig} from './sections/execution/browser-config.js'
+import {loadLogConfig} from './sections/execution/log-config.js'
+import {loadMessagingConfig} from './sections/runtime/messaging-config.js'
+import {loadNodeConfig} from './sections/runtime/node-config.js'
 
 /**
  * 加载节点配置

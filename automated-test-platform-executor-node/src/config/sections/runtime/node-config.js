@@ -17,8 +17,8 @@ import {
     DEFAULT_SHUTDOWN_TIMEOUT_MS,
     ENV_KEYS,
     MIN_NODE_CONCURRENCY,
-} from '../../constants/index.js'
-import {readInt, readString} from '../env-reader.js'
+} from '../../../constants/index.js'
+import {readInt, readString} from '../../env-reader.js'
 
 /**
  * 加载节点运行配置

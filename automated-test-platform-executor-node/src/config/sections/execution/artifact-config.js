@@ -15,8 +15,8 @@ import {
     DEFAULT_SCREENSHOT_ENABLED,
     DEFAULT_VIDEO_ENABLED,
     ENV_KEYS,
-} from '../../constants/index.js'
-import {readBool, readInt, readString} from '../env-reader.js'
+} from '../../../constants/index.js'
+import {readBool, readInt, readString} from '../../env-reader.js'
 
 const DEFAULT_VIDEO_DIRECTORY_NAME = 'atp-exec-videos'
 

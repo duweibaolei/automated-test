@@ -26,9 +26,9 @@ import {
     DEFAULT_RECONNECT_DELAY_MS,
     DEFAULT_RECONNECT_MAX_DELAY_MS,
     ENV_KEYS,
-} from '../../constants/index.js'
-import {buildAmqpUrl, isUrlDebug} from '../amqp-url.js'
-import {readInt, readString} from '../env-reader.js'
+} from '../../../constants/index.js'
+import {buildAmqpUrl, isUrlDebug} from '../../amqp-url.js'
+import {readInt, readString} from '../../env-reader.js'
 
 const OUTBOX_DIRECTORY_NAME = 'atp-exec-node-outbox'
 
