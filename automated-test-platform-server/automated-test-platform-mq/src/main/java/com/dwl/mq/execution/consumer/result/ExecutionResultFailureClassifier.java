@@ -6,7 +6,11 @@ import org.springframework.data.redis.RedisConnectionFailureException;
 import org.springframework.jdbc.CannotGetJdbcConnectionException;
 import org.springframework.stereotype.Component;
 
+import java.sql.SQLException;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.Objects;
+import java.util.Set;
 
 import static com.dwl.mq.execution.consumer.result.ExecutionResultFailureClassifier.Disposition.DEAD_LETTER;
 import static com.dwl.mq.execution.consumer.result.ExecutionResultFailureClassifier.Disposition.RETRY;
@@ -34,6 +38,40 @@ public class ExecutionResultFailureClassifier {
         if (Objects.isNull(cause)) {
             return new Outcome(DEAD_LETTER, UNKNOWN);
         }
+        Outcome outcome = classifyCauseChain(cause, Collections.newSetFromMap(new IdentityHashMap<>()));
+        return Objects.isNull(outcome) ? new Outcome(DEAD_LETTER, UNKNOWN) : outcome;
+    }
+
+    /**
+     * 遍历异常原因链分类
+     * <p>
+     * MyBatis 批量执行器等场景会把 JDBC 异常包装在 PersistenceException 中，
+     * 只判断最外层会丢失可重试语义；这里沿原因链识别 Spring 数据访问异常与
+     * SQLState 的异常类别（22/23 数据、08/40 连接与事务）
+     *
+     * @param cause   当前异常
+     * @param visited 已访问异常集合，防止异常链成环
+     * @return 分类结果，未命中返回 null
+     */
+    private Outcome classifyCauseChain(Throwable cause, Set<Throwable> visited) {
+        Throwable current = cause;
+        while (Objects.nonNull(current) && visited.add(current)) {
+            Outcome outcome = classifySingle(current);
+            if (Objects.nonNull(outcome)) {
+                return outcome;
+            }
+            current = current.getCause();
+        }
+        return null;
+    }
+
+    /**
+     * 分类单个异常
+     *
+     * @param cause 当前异常
+     * @return 分类结果，未命中返回 null
+     */
+    private Outcome classifySingle(Throwable cause) {
         if (cause instanceof DataIntegrityViolationException) {
             return new Outcome(RETRY, DATA);
         }
@@ -46,7 +84,19 @@ public class ExecutionResultFailureClassifier {
                 || cause instanceof RedisConnectionFailureException) {
             return new Outcome(RETRY, TRANSIENT_EXHAUSTED);
         }
-        return new Outcome(DEAD_LETTER, UNKNOWN);
+        if (cause instanceof SQLException sqlException) {
+            String state = sqlException.getSQLState();
+            if (Objects.nonNull(state) && state.length() >= 2) {
+                String category = state.substring(0, 2);
+                if ("22".equals(category) || "23".equals(category)) {
+                    return new Outcome(RETRY, DATA);
+                }
+                if ("08".equals(category) || "40".equals(category)) {
+                    return new Outcome(RETRY, TRANSIENT_EXHAUSTED);
+                }
+            }
+        }
+        return null;
     }
 
     /**

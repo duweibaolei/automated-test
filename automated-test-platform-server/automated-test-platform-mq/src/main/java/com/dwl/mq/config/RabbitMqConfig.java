@@ -5,6 +5,7 @@ import org.springframework.amqp.rabbit.config.SimpleRabbitListenerContainerFacto
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;
 import org.springframework.amqp.support.converter.JacksonJsonMessageConverter;
 import org.springframework.amqp.support.converter.MessageConverter;
+import org.springframework.amqp.support.converter.SimpleMessageConverter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -522,7 +523,9 @@ public class RabbitMqConfig {
     /**
      * 监听容器工厂
      * <p>
-     * 使用 JSON 转换器并启用手动确认，保证跨语言消息可靠投递
+     * 监听器统一接收原始 AMQP 报文并自行解析 JSON，工厂使用简单字节转换器，
+     * 避免 Spring 在调用监听器前按 JSON 预解析导致毒消息绕过监听器的失败记录与死信处理；
+     * 发送侧仍使用 JSON 转换器，监听侧启用手动确认保证跨语言消息可靠投递
      *
      * @param connectionFactory 连接工厂
      * @return 监听容器工厂
@@ -531,7 +534,7 @@ public class RabbitMqConfig {
     public SimpleRabbitListenerContainerFactory mq_ListenerContainerFactory(ConnectionFactory connectionFactory) {
         SimpleRabbitListenerContainerFactory factory = new SimpleRabbitListenerContainerFactory();
         factory.setConnectionFactory(connectionFactory);
-        factory.setMessageConverter(jacksonMessageConverter());
+        factory.setMessageConverter(new SimpleMessageConverter());
         factory.setAcknowledgeMode(AcknowledgeMode.MANUAL);
         factory.setPrefetchCount(10);
         return factory;

@@ -9,6 +9,8 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.QueryTimeoutException;
 import org.springframework.dao.RecoverableDataAccessException;
 
+import java.sql.SQLException;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -46,6 +48,28 @@ class ExecutionResultFailureClassifierTest {
 
         assertThat(outcome.disposition()).isEqualTo(Disposition.RETRY);
         assertThat(outcome.type()).isEqualTo(FailureType.DATA);
+    }
+
+    @Test
+    @DisplayName("包装在原因链中的数据截断异常按数据类失败允许重试")
+    void shouldRetryWrappedDataTruncationFailure() {
+        RuntimeException wrapped = new RuntimeException("批处理刷新失败", new SQLException("Data too long", "22001"));
+
+        Outcome outcome = classifier.classify(wrapped);
+
+        assertThat(outcome.disposition()).isEqualTo(Disposition.RETRY);
+        assertThat(outcome.type()).isEqualTo(FailureType.DATA);
+    }
+
+    @Test
+    @DisplayName("包装在原因链中的事务回滚异常按瞬态失败允许重试")
+    void shouldRetryWrappedTransactionRollbackFailure() {
+        RuntimeException wrapped = new RuntimeException("事务回滚", new SQLException("死锁回滚", "40001"));
+
+        Outcome outcome = classifier.classify(wrapped);
+
+        assertThat(outcome.disposition()).isEqualTo(Disposition.RETRY);
+        assertThat(outcome.type()).isEqualTo(FailureType.TRANSIENT_EXHAUSTED);
     }
 
     @Test
