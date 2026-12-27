@@ -39,7 +39,7 @@ public class CreateTestTaskCommandHandler {
     private final TestTaskRepository testTaskRepository;
     /** 协作依赖：{@link TestCaseInfoPort} */
     private final TestCaseInfoPort testCaseInfoPort;
-    /** 协作依赖：{@link TestCaseNoCollisionRetry} */
+    /** 协作依赖：{@link NoCollisionRetry} */
     private final NoCollisionRetry caseNoCollisionRetry;
     /** 协作依赖：{@link IndependentTransactionExecutor} */
     private final IndependentTransactionExecutor independentTransactionExecutor;

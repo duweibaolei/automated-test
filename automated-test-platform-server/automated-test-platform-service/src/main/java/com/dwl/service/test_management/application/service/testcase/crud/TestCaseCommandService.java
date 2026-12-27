@@ -36,7 +36,7 @@ public class TestCaseCommandService implements ApplicationService {
     private final UpdateTestCaseCommandHandler updateTestCaseCommandHandler;
     /** 协作依赖：{@link DeleteTestCaseCommandHandler} */
     private final DeleteTestCaseCommandHandler deleteTestCaseCommandHandler;
-    /** 协作依赖：{@link TestCaseNoCollisionRetry} */
+    /** 协作依赖：{@link NoCollisionRetry} */
     private final NoCollisionRetry testCaseNoCollisionRetry;
 
     /**

@@ -42,7 +42,7 @@ public class TestCaseGenerationService implements ApplicationService {
     private final MergeGeneratedCaseCommandHandler mergeGeneratedCaseCommandHandler;
     /** 协作依赖：{@link TestCaseImportParser} */
     private final TestCaseImportParser testCaseImportParser;
-    /** 协作依赖：{@link TestCaseNoCollisionRetry} */
+    /** 协作依赖：{@link NoCollisionRetry} */
     private final NoCollisionRetry testCaseNoCollisionRetry;
 
     /**
