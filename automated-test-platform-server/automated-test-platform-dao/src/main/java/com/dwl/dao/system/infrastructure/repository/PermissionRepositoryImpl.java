@@ -1,5 +1,7 @@
 package com.dwl.dao.system.infrastructure.repository;
 
+import com.dwl.dao.common.repository.MyBatisAggregateRepository;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.dwl.dao.system.mapper.permission.PermissionMapper;
 import com.dwl.dao.system.mapper.role.RolePermissionMapper;
@@ -25,7 +27,7 @@ import java.util.Optional;
 @Slf4j
 @Repository
 @RequiredArgsConstructor
-public class PermissionRepositoryImpl implements PermissionRepository {
+public class PermissionRepositoryImpl extends MyBatisAggregateRepository<Permission, Long, PermissionMapper> implements PermissionRepository {
 
     /** 协作依赖：{@link PermissionMapper} */
     private final PermissionMapper permissionMapper;
@@ -38,10 +40,6 @@ public class PermissionRepositoryImpl implements PermissionRepository {
      * @param id 权限 ID
      * @return 权限对象，未找到返回 null
      */
-    @Override
-    public Permission findById(Long id) {
-        return permissionMapper.selectById(id);
-    }
 
     /**
      * 根据权限编码查找权限
@@ -101,12 +99,6 @@ public class PermissionRepositoryImpl implements PermissionRepository {
      * @param permission 权限聚合根
      * @return 保存的权限聚合根
      */
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public Permission save(Permission permission) {
-        permissionMapper.insertOrUpdate(permission);
-        return permission;
-    }
 
     /**
      * 根据 ID 删除权限（先清理角色关联，再逻辑删除主表）
@@ -130,9 +122,14 @@ public class PermissionRepositoryImpl implements PermissionRepository {
      * @param id 权限 ID
      * @return 存在返回 true
      */
-    @Override
-    public boolean existsById(Long id) {
-        return Objects.nonNull(permissionMapper.selectById(id));
-    }
 
+    /**
+     * 获取 MyBatis-Plus 映射器
+     *
+     * @return PermissionMapper 映射器
+     */
+    @Override
+    protected PermissionMapper mapper() {
+        return permissionMapper;
+    }
 }

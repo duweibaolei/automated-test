@@ -1,5 +1,7 @@
 package com.dwl.dao.quality.infrastructure.repository;
 
+import com.dwl.dao.common.repository.MyBatisAggregateRepository;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.dwl.dao.quality.mapper.DefectRecordMapper;
 import com.dwl.model.domain.quality.aggregate.DefectRecord;
@@ -24,7 +26,7 @@ import static com.dwl.common.constant.quality.QualityConstant.DEFECT_NO_PREFIX;
 @Slf4j
 @Repository
 @RequiredArgsConstructor
-public class DefectRecordRepositoryImpl implements DefectRecordRepository {
+public class DefectRecordRepositoryImpl extends MyBatisAggregateRepository<DefectRecord, Long, DefectRecordMapper> implements DefectRecordRepository {
 
     /** 协作依赖：{@link DefectRecordMapper} */
     private final DefectRecordMapper defectRecordMapper;
@@ -35,10 +37,6 @@ public class DefectRecordRepositoryImpl implements DefectRecordRepository {
      * @param id 缺陷 ID
      * @return 缺陷聚合根，未找到返回 null
      */
-    @Override
-    public DefectRecord findById(Long id) {
-        return defectRecordMapper.selectById(id);
-    }
 
     /**
      * 保存缺陷（新增或更新）
@@ -46,23 +44,12 @@ public class DefectRecordRepositoryImpl implements DefectRecordRepository {
      * @param defect 缺陷聚合根
      * @return 保存后的缺陷
      */
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public DefectRecord save(DefectRecord defect) {
-        defectRecordMapper.insertOrUpdate(defect);
-        return defect;
-    }
 
     /**
      * 根据 ID 删除缺陷（逻辑删除）
      *
      * @param id 缺陷 ID
      */
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public void deleteById(Long id) {
-        defectRecordMapper.deleteById(id);
-    }
 
     /**
      * 判断缺陷是否存在
@@ -70,10 +57,6 @@ public class DefectRecordRepositoryImpl implements DefectRecordRepository {
      * @param id 缺陷 ID
      * @return 存在返回 true
      */
-    @Override
-    public boolean existsById(Long id) {
-        return defectRecordMapper.exists(new LambdaQueryWrapper<DefectRecord>().eq(DefectRecord::getId, id));
-    }
 
     /**
      * 生成下一个缺陷编号
@@ -85,5 +68,15 @@ public class DefectRecordRepositoryImpl implements DefectRecordRepository {
         Long maxNumber = defectRecordMapper.selectMaxDefectNoNumber(DEFECT_NO_PREFIX);
         long nextNumber = (Objects.isNull(maxNumber) ? 0L : maxNumber) + 1L;
         return DEFECT_NO_PREFIX + String.format(SEQUENCE_FORMAT, nextNumber);
+    }
+
+    /**
+     * 获取 MyBatis-Plus 映射器
+     *
+     * @return DefectRecordMapper 映射器
+     */
+    @Override
+    protected DefectRecordMapper mapper() {
+        return defectRecordMapper;
     }
 }

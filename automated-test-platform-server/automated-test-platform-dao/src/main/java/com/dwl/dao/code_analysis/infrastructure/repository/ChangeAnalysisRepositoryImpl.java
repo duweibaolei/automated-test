@@ -1,5 +1,7 @@
 package com.dwl.dao.code_analysis.infrastructure.repository;
 
+import com.dwl.dao.common.repository.MyBatisAggregateRepository;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.dwl.common.enums.code_analysis.impact.ImpactKind;
 import com.dwl.dao.code_analysis.infrastructure.repository.support.ChangeAnalysisAiSummaryUpdater;
@@ -32,7 +34,7 @@ import java.util.stream.Collectors;
 @Slf4j
 @Repository
 @RequiredArgsConstructor
-public class ChangeAnalysisRepositoryImpl implements ChangeAnalysisRepository {
+public class ChangeAnalysisRepositoryImpl extends MyBatisAggregateRepository<ChangeAnalysis, Long, ChangeAnalysisMapper> implements ChangeAnalysisRepository {
 
     /** 协作依赖：{@link ChangeAnalysisMapper} */
     private final ChangeAnalysisMapper changeAnalysisMapper;
@@ -49,10 +51,6 @@ public class ChangeAnalysisRepositoryImpl implements ChangeAnalysisRepository {
      * @param id 分析 ID
      * @return 变更分析，未找到返回 null
      */
-    @Override
-    public ChangeAnalysis findById(Long id) {
-        return changeAnalysisMapper.selectById(id);
-    }
 
     /**
      * 根据 ID 加载聚合根及其影响范围
@@ -111,11 +109,6 @@ public class ChangeAnalysisRepositoryImpl implements ChangeAnalysisRepository {
      *
      * @param id 分析 ID
      */
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public void deleteById(Long id) {
-        changeAnalysisMapper.deleteById(id);
-    }
 
     /**
      * 判断变更分析是否存在
@@ -294,5 +287,15 @@ public class ChangeAnalysisRepositoryImpl implements ChangeAnalysisRepository {
             }
             changeAnalysisCommitMapper.insertOrUpdate(relation);
         }
+    }
+
+    /**
+     * 获取 MyBatis-Plus 映射器
+     *
+     * @return ChangeAnalysisMapper 映射器
+     */
+    @Override
+    protected ChangeAnalysisMapper mapper() {
+        return changeAnalysisMapper;
     }
 }

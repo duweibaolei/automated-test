@@ -1,5 +1,7 @@
 package com.dwl.dao.agent.infrastructure.repository;
 
+import com.dwl.dao.common.repository.MyBatisAggregateRepository;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.dwl.common.enums.agent.ConversationRole;
 import com.dwl.dao.agent.mapper.AgentConversationMapper;
@@ -21,7 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 @Repository
 @RequiredArgsConstructor
-public class AgentConversationRepositoryImpl implements AgentConversationRepository {
+public class AgentConversationRepositoryImpl extends MyBatisAggregateRepository<AgentConversation, Long, AgentConversationMapper> implements AgentConversationRepository {
 
     /** 协作依赖：{@link AgentConversationMapper} */
     private final AgentConversationMapper agentConversationMapper;
@@ -32,12 +34,6 @@ public class AgentConversationRepositoryImpl implements AgentConversationReposit
      * @param conversation 对话记录
      * @return 保存后的对话记录
      */
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public AgentConversation save(AgentConversation conversation) {
-        agentConversationMapper.insertOrUpdate(conversation);
-        return conversation;
-    }
 
     /**
      * 判断该编排运行是否已回写汇总消息
@@ -50,5 +46,15 @@ public class AgentConversationRepositoryImpl implements AgentConversationReposit
         return agentConversationMapper.exists(new LambdaQueryWrapper<AgentConversation>()
                 .eq(AgentConversation::getRunId, runId)
                 .eq(AgentConversation::getRole, ConversationRole.MASTER.getCode()));
+    }
+
+    /**
+     * 获取 MyBatis-Plus 映射器
+     *
+     * @return AgentConversationMapper 映射器
+     */
+    @Override
+    protected AgentConversationMapper mapper() {
+        return agentConversationMapper;
     }
 }

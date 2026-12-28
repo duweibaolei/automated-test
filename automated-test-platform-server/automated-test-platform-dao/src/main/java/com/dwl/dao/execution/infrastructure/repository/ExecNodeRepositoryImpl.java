@@ -1,5 +1,7 @@
 package com.dwl.dao.execution.infrastructure.repository;
 
+import com.dwl.dao.common.repository.MyBatisAggregateRepository;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.dwl.common.enums.execution.ExecNodeStatus;
@@ -25,7 +27,7 @@ import java.util.Objects;
 @Slf4j
 @Repository
 @RequiredArgsConstructor
-public class ExecNodeRepositoryImpl implements ExecNodeRepository {
+public class ExecNodeRepositoryImpl extends MyBatisAggregateRepository<ExecNode, Long, ExecNodeMapper> implements ExecNodeRepository {
 
     /** 协作依赖：{@link ExecNodeMapper} */
     private final ExecNodeMapper execNodeMapper;
@@ -36,10 +38,6 @@ public class ExecNodeRepositoryImpl implements ExecNodeRepository {
      * @param id 节点 ID
      * @return 节点聚合根，未找到返回 null
      */
-    @Override
-    public ExecNode findById(Long id) {
-        return execNodeMapper.selectById(id);
-    }
 
     /**
      * 保存节点（新增或更新）
@@ -47,23 +45,12 @@ public class ExecNodeRepositoryImpl implements ExecNodeRepository {
      * @param execNode 节点聚合根
      * @return 保存后的节点
      */
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public ExecNode save(ExecNode execNode) {
-        execNodeMapper.insertOrUpdate(execNode);
-        return execNode;
-    }
 
     /**
      * 根据 ID 删除节点（逻辑删除）
      *
      * @param id 节点 ID
      */
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public void deleteById(Long id) {
-        execNodeMapper.deleteById(id);
-    }
 
     /**
      * 判断节点是否存在
@@ -71,10 +58,6 @@ public class ExecNodeRepositoryImpl implements ExecNodeRepository {
      * @param id 节点 ID
      * @return 存在返回 true
      */
-    @Override
-    public boolean existsById(Long id) {
-        return execNodeMapper.exists(new LambdaQueryWrapper<ExecNode>().eq(ExecNode::getId, id));
-    }
 
     /**
      * 按节点名称查找节点
@@ -128,5 +111,15 @@ public class ExecNodeRepositoryImpl implements ExecNodeRepository {
                 .eq(ExecNode::getStatus, ExecNodeStatus.HEALTHY.getCode())
                 .ge(ExecNode::getLastHeartbeat, threshold)
                 .orderByAsc(ExecNode::getId));
+    }
+
+    /**
+     * 获取 MyBatis-Plus 映射器
+     *
+     * @return ExecNodeMapper 映射器
+     */
+    @Override
+    protected ExecNodeMapper mapper() {
+        return execNodeMapper;
     }
 }

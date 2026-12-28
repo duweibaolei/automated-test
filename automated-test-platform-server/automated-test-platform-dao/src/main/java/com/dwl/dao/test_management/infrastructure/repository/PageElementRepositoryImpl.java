@@ -1,5 +1,7 @@
 package com.dwl.dao.test_management.infrastructure.repository;
 
+import com.dwl.dao.common.repository.MyBatisAggregateRepository;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.dwl.common.enums.ErrorCode;
 import com.dwl.common.exception.BusinessException;
@@ -24,7 +26,7 @@ import java.util.Objects;
 @Slf4j
 @Repository
 @RequiredArgsConstructor
-public class PageElementRepositoryImpl implements PageElementRepository {
+public class PageElementRepositoryImpl extends MyBatisAggregateRepository<PageElement, Long, PageElementMapper> implements PageElementRepository {
 
     /** 协作依赖：{@link PageElementMapper} */
     private final PageElementMapper pageElementMapper;
@@ -35,10 +37,6 @@ public class PageElementRepositoryImpl implements PageElementRepository {
      * @param id 元素 ID
      * @return 页面元素，未找到返回 null
      */
-    @Override
-    public PageElement findById(Long id) {
-        return pageElementMapper.selectById(id);
-    }
 
     /**
      * 查询全部页面元素（按创建时间倒序）
@@ -71,11 +69,6 @@ public class PageElementRepositoryImpl implements PageElementRepository {
      *
      * @param id 元素 ID
      */
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public void deleteById(Long id) {
-        pageElementMapper.deleteById(id);
-    }
 
     /**
      * 判断页面元素是否存在
@@ -83,10 +76,6 @@ public class PageElementRepositoryImpl implements PageElementRepository {
      * @param id 元素 ID
      * @return 存在返回 true
      */
-    @Override
-    public boolean existsById(Long id) {
-        return pageElementMapper.exists(new LambdaQueryWrapper<PageElement>().eq(PageElement::getId, id));
-    }
 
     /**
      * 判断元素编码是否存在
@@ -143,5 +132,15 @@ public class PageElementRepositoryImpl implements PageElementRepository {
             wrapper.eq(PageElement::getPageName, pageName);
         }
         return pageElementMapper.selectOne(wrapper.last("LIMIT 1"));
+    }
+
+    /**
+     * 获取 MyBatis-Plus 映射器
+     *
+     * @return PageElementMapper 映射器
+     */
+    @Override
+    protected PageElementMapper mapper() {
+        return pageElementMapper;
     }
 }

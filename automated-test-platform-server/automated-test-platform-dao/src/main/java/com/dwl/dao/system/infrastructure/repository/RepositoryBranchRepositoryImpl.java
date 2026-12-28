@@ -1,5 +1,7 @@
 package com.dwl.dao.system.infrastructure.repository;
 
+import com.dwl.dao.common.repository.MyBatisAggregateRepository;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.dwl.dao.system.mapper.gitrepository.RepositoryBranchMapper;
 import com.dwl.model.domain.system.aggregate.RepositoryBranch;
@@ -24,7 +26,7 @@ import java.util.Optional;
 @Slf4j
 @Repository
 @RequiredArgsConstructor
-public class RepositoryBranchRepositoryImpl implements RepositoryBranchRepository {
+public class RepositoryBranchRepositoryImpl extends MyBatisAggregateRepository<RepositoryBranch, Long, RepositoryBranchMapper> implements RepositoryBranchRepository {
 
     /** 协作依赖：{@link RepositoryBranchMapper} */
     private final RepositoryBranchMapper repositoryBranchMapper;
@@ -35,10 +37,6 @@ public class RepositoryBranchRepositoryImpl implements RepositoryBranchRepositor
      * @param id 分支记录 ID
      * @return 分支缓存行，未找到返回 null
      */
-    @Override
-    public RepositoryBranch findById(Long id) {
-        return repositoryBranchMapper.selectById(id);
-    }
 
     /**
      * 保存分支缓存行（新增或更新）
@@ -46,21 +44,12 @@ public class RepositoryBranchRepositoryImpl implements RepositoryBranchRepositor
      * @param repositoryBranch 分支缓存行
      * @return 保存后的分支缓存行
      */
-    @Override
-    public RepositoryBranch save(RepositoryBranch repositoryBranch) {
-        repositoryBranchMapper.insertOrUpdate(repositoryBranch);
-        return repositoryBranch;
-    }
 
     /**
      * 根据 ID 删除分支缓存行
      *
      * @param id 分支记录 ID
      */
-    @Override
-    public void deleteById(Long id) {
-        repositoryBranchMapper.deleteById(id);
-    }
 
     /**
      * 判断分支缓存行是否存在
@@ -68,10 +57,6 @@ public class RepositoryBranchRepositoryImpl implements RepositoryBranchRepositor
      * @param id 分支记录 ID
      * @return 存在返回 true
      */
-    @Override
-    public boolean existsById(Long id) {
-        return Objects.nonNull(repositoryBranchMapper.selectById(id));
-    }
 
     /**
      * 查询仓库缓存的分支
@@ -127,4 +112,13 @@ public class RepositoryBranchRepositoryImpl implements RepositoryBranchRepositor
                 repositoryId, branches.size());
     }
 
+    /**
+     * 获取 MyBatis-Plus 映射器
+     *
+     * @return RepositoryBranchMapper 映射器
+     */
+    @Override
+    protected RepositoryBranchMapper mapper() {
+        return repositoryBranchMapper;
+    }
 }

@@ -1,5 +1,7 @@
 package com.dwl.dao.execution.infrastructure.repository;
 
+import com.dwl.dao.common.repository.MyBatisAggregateRepository;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.dwl.common.enums.execution.DebugSessionStatus;
 import com.dwl.dao.execution.mapper.debug.DebugSessionMapper;
@@ -22,7 +24,7 @@ import java.util.List;
 @Slf4j
 @Repository
 @RequiredArgsConstructor
-public class DebugSessionRepositoryImpl implements DebugSessionRepository {
+public class DebugSessionRepositoryImpl extends MyBatisAggregateRepository<DebugSession, Long, DebugSessionMapper> implements DebugSessionRepository {
 
     /** 协作依赖：{@link DebugSessionMapper} */
     private final DebugSessionMapper debugSessionMapper;
@@ -33,10 +35,6 @@ public class DebugSessionRepositoryImpl implements DebugSessionRepository {
      * @param id 会话 ID
      * @return 会话聚合根，未找到返回 null
      */
-    @Override
-    public DebugSession findById(Long id) {
-        return debugSessionMapper.selectById(id);
-    }
 
     /**
      * 保存调试会话（新增或更新）
@@ -44,23 +42,12 @@ public class DebugSessionRepositoryImpl implements DebugSessionRepository {
      * @param debugSession 会话聚合根
      * @return 保存后的会话
      */
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public DebugSession save(DebugSession debugSession) {
-        debugSessionMapper.insertOrUpdate(debugSession);
-        return debugSession;
-    }
 
     /**
      * 根据 ID 删除调试会话
      *
      * @param id 会话 ID
      */
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public void deleteById(Long id) {
-        debugSessionMapper.deleteById(id);
-    }
 
     /**
      * 判断调试会话是否存在
@@ -88,5 +75,15 @@ public class DebugSessionRepositoryImpl implements DebugSessionRepository {
                         DebugSessionStatus.FAILED.getCode(),
                         DebugSessionStatus.EXPIRED.getCode())
                 .orderByAsc(DebugSession::getId));
+    }
+
+    /**
+     * 获取 MyBatis-Plus 映射器
+     *
+     * @return DebugSessionMapper 映射器
+     */
+    @Override
+    protected DebugSessionMapper mapper() {
+        return debugSessionMapper;
     }
 }

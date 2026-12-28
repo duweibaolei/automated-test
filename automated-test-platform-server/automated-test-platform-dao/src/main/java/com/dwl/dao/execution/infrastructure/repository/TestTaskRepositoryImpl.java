@@ -1,5 +1,7 @@
 package com.dwl.dao.execution.infrastructure.repository;
 
+import com.dwl.dao.common.repository.MyBatisAggregateRepository;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.dwl.common.enums.DeletedStatus;
@@ -30,7 +32,7 @@ import static com.dwl.common.constant.execution.ExecutionConstant.TASK_NO_PREFIX
 @Slf4j
 @Repository
 @RequiredArgsConstructor
-public class TestTaskRepositoryImpl implements TestTaskRepository {
+public class TestTaskRepositoryImpl extends MyBatisAggregateRepository<TestTask, Long, TestTaskMapper> implements TestTaskRepository {
 
     /** 协作依赖：{@link TestTaskMapper} */
     private final TestTaskMapper testTaskMapper;
@@ -43,10 +45,6 @@ public class TestTaskRepositoryImpl implements TestTaskRepository {
      * @param id 任务 ID
      * @return 任务聚合根，未找到返回 null
      */
-    @Override
-    public TestTask findById(Long id) {
-        return testTaskMapper.selectById(id);
-    }
 
     /**
      * 按 ID 加行锁查询任务
@@ -105,12 +103,6 @@ public class TestTaskRepositoryImpl implements TestTaskRepository {
      *
      * @param id 任务 ID
      */
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public void deleteById(Long id) {
-        // 逻辑删除由 MyBatis-Plus 全局配置处理
-        testTaskMapper.deleteById(id);
-    }
 
     /**
      * 判断任务是否存在
@@ -118,10 +110,6 @@ public class TestTaskRepositoryImpl implements TestTaskRepository {
      * @param id 任务 ID
      * @return 存在返回 true
      */
-    @Override
-    public boolean existsById(Long id) {
-        return testTaskMapper.exists(new LambdaQueryWrapper<TestTask>().eq(TestTask::getId, id));
-    }
 
     /**
      * 判断任务编号是否存在
@@ -278,5 +266,15 @@ public class TestTaskRepositoryImpl implements TestTaskRepository {
             taskCaseRelationMapper.insert(TaskCaseRelation.create(taskId, caseId));
         }
         return desired.size();
+    }
+
+    /**
+     * 获取 MyBatis-Plus 映射器
+     *
+     * @return TestTaskMapper 映射器
+     */
+    @Override
+    protected TestTaskMapper mapper() {
+        return testTaskMapper;
     }
 }

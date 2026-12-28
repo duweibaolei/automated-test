@@ -1,5 +1,7 @@
 package com.dwl.dao.test_management.infrastructure.repository;
 
+import com.dwl.dao.common.repository.MyBatisAggregateRepository;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.dwl.common.enums.ErrorCode;
 import com.dwl.common.exception.BusinessException;
@@ -23,7 +25,7 @@ import java.util.List;
 @Slf4j
 @Repository
 @RequiredArgsConstructor
-public class TestDataSetRepositoryImpl implements TestDataSetRepository {
+public class TestDataSetRepositoryImpl extends MyBatisAggregateRepository<TestDataSet, Long, TestDataSetMapper> implements TestDataSetRepository {
 
     /** 协作依赖：{@link TestDataSetMapper} */
     private final TestDataSetMapper testDataSetMapper;
@@ -34,10 +36,6 @@ public class TestDataSetRepositoryImpl implements TestDataSetRepository {
      * @param id 数据集 ID
      * @return 测试数据集，未找到返回 null
      */
-    @Override
-    public TestDataSet findById(Long id) {
-        return testDataSetMapper.selectById(id);
-    }
 
     /**
      * 查询全部测试数据集（按创建时间倒序）
@@ -70,11 +68,6 @@ public class TestDataSetRepositoryImpl implements TestDataSetRepository {
      *
      * @param id 数据集 ID
      */
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public void deleteById(Long id) {
-        testDataSetMapper.deleteById(id);
-    }
 
     /**
      * 判断测试数据集是否存在
@@ -82,8 +75,14 @@ public class TestDataSetRepositoryImpl implements TestDataSetRepository {
      * @param id 数据集 ID
      * @return 存在返回 true
      */
+
+    /**
+     * 获取 MyBatis-Plus 映射器
+     *
+     * @return TestDataSetMapper 映射器
+     */
     @Override
-    public boolean existsById(Long id) {
-        return testDataSetMapper.exists(new LambdaQueryWrapper<TestDataSet>().eq(TestDataSet::getId, id));
+    protected TestDataSetMapper mapper() {
+        return testDataSetMapper;
     }
 }

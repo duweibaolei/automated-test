@@ -1,5 +1,7 @@
 package com.dwl.dao.system.infrastructure.repository;
 
+import com.dwl.dao.common.repository.MyBatisAggregateRepository;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.dwl.dao.system.mapper.environment.EnvironmentMapper;
 import com.dwl.model.domain.system.aggregate.Environment;
@@ -20,7 +22,7 @@ import java.util.Objects;
  */
 @Repository
 @RequiredArgsConstructor
-public class EnvironmentRepositoryImpl implements EnvironmentRepository {
+public class EnvironmentRepositoryImpl extends MyBatisAggregateRepository<Environment, Long, EnvironmentMapper> implements EnvironmentRepository {
 
     /** 协作依赖：{@link EnvironmentMapper} */
     private final EnvironmentMapper environmentMapper;
@@ -31,10 +33,6 @@ public class EnvironmentRepositoryImpl implements EnvironmentRepository {
      * @param id 环境 ID
      * @return 环境对象，未找到返回 null
      */
-    @Override
-    public Environment findById(Long id) {
-        return environmentMapper.selectById(id);
-    }
 
     /**
      * 根据环境编码查找环境配置
@@ -80,23 +78,12 @@ public class EnvironmentRepositoryImpl implements EnvironmentRepository {
      * @param environment 环境聚合根
      * @return 保存的环境聚合根
      */
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public Environment save(Environment environment) {
-        environmentMapper.insertOrUpdate(environment);
-        return environment;
-    }
 
     /**
      * 根据 ID 删除环境配置（逻辑删除）
      *
      * @param id 环境 ID
      */
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public void deleteById(Long id) {
-        environmentMapper.deleteById(id);
-    }
 
     /**
      * 判断环境配置是否存在
@@ -104,9 +91,14 @@ public class EnvironmentRepositoryImpl implements EnvironmentRepository {
      * @param id 环境 ID
      * @return 存在返回 true
      */
-    @Override
-    public boolean existsById(Long id) {
-        return Objects.nonNull(environmentMapper.selectById(id));
-    }
 
+    /**
+     * 获取 MyBatis-Plus 映射器
+     *
+     * @return EnvironmentMapper 映射器
+     */
+    @Override
+    protected EnvironmentMapper mapper() {
+        return environmentMapper;
+    }
 }

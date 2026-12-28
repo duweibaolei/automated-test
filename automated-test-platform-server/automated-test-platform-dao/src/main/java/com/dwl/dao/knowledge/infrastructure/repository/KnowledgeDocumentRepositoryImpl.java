@@ -1,5 +1,7 @@
 package com.dwl.dao.knowledge.infrastructure.repository;
 
+import com.dwl.dao.common.repository.MyBatisAggregateRepository;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.dwl.dao.knowledge.mapper.KnowledgeChunkMapper;
 import com.dwl.dao.knowledge.mapper.KnowledgeDocumentMapper;
@@ -26,7 +28,7 @@ import java.util.stream.Collectors;
 @Slf4j
 @Repository
 @RequiredArgsConstructor
-public class KnowledgeDocumentRepositoryImpl implements KnowledgeDocumentRepository {
+public class KnowledgeDocumentRepositoryImpl extends MyBatisAggregateRepository<KnowledgeDocument, Long, KnowledgeDocumentMapper> implements KnowledgeDocumentRepository {
 
     /** 协作依赖：{@link KnowledgeDocumentMapper} */
     private final KnowledgeDocumentMapper knowledgeDocumentMapper;
@@ -39,10 +41,6 @@ public class KnowledgeDocumentRepositoryImpl implements KnowledgeDocumentReposit
      * @param id 文档 ID
      * @return 文档聚合根，未找到返回 null
      */
-    @Override
-    public KnowledgeDocument findById(Long id) {
-        return knowledgeDocumentMapper.selectById(id);
-    }
 
     /**
      * 根据知识库 ID 与内容校验和查找文档
@@ -111,5 +109,15 @@ public class KnowledgeDocumentRepositoryImpl implements KnowledgeDocumentReposit
         knowledgeDocumentMapper.deleteById(id);
         knowledgeChunkMapper.delete(new LambdaQueryWrapper<KnowledgeChunk>()
                 .eq(KnowledgeChunk::getDocId, id));
+    }
+
+    /**
+     * 获取 MyBatis-Plus 映射器
+     *
+     * @return KnowledgeDocumentMapper 映射器
+     */
+    @Override
+    protected KnowledgeDocumentMapper mapper() {
+        return knowledgeDocumentMapper;
     }
 }

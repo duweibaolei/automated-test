@@ -1,5 +1,7 @@
 package com.dwl.dao.test_management.infrastructure.repository;
 
+import com.dwl.dao.common.repository.MyBatisAggregateRepository;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.dwl.common.enums.ErrorCode;
 import com.dwl.common.exception.BusinessException;
@@ -24,7 +26,7 @@ import java.util.Objects;
 @Slf4j
 @Repository
 @RequiredArgsConstructor
-public class CaseTagRepositoryImpl implements CaseTagRepository {
+public class CaseTagRepositoryImpl extends MyBatisAggregateRepository<CaseTag, Long, CaseTagMapper> implements CaseTagRepository {
 
     /** 协作依赖：{@link CaseTagMapper} */
     private final CaseTagMapper caseTagMapper;
@@ -35,10 +37,6 @@ public class CaseTagRepositoryImpl implements CaseTagRepository {
      * @param id 标签 ID
      * @return 用例标签，未找到返回 null
      */
-    @Override
-    public CaseTag findById(Long id) {
-        return caseTagMapper.selectById(id);
-    }
 
     /**
      * 查询全部用例标签（按创建时间倒序）
@@ -71,11 +69,6 @@ public class CaseTagRepositoryImpl implements CaseTagRepository {
      *
      * @param id 标签 ID
      */
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public void deleteById(Long id) {
-        caseTagMapper.deleteById(id);
-    }
 
     /**
      * 判断用例标签是否存在
@@ -83,10 +76,6 @@ public class CaseTagRepositoryImpl implements CaseTagRepository {
      * @param id 标签 ID
      * @return 存在返回 true
      */
-    @Override
-    public boolean existsById(Long id) {
-        return caseTagMapper.exists(new LambdaQueryWrapper<CaseTag>().eq(CaseTag::getId, id));
-    }
 
     /**
      * 判断标签名称是否存在
@@ -115,5 +104,15 @@ public class CaseTagRepositoryImpl implements CaseTagRepository {
         return caseTagMapper.selectOne(new LambdaQueryWrapper<CaseTag>()
                 .eq(CaseTag::getTagName, tagName)
                 .last("LIMIT 1"));
+    }
+
+    /**
+     * 获取 MyBatis-Plus 映射器
+     *
+     * @return CaseTagMapper 映射器
+     */
+    @Override
+    protected CaseTagMapper mapper() {
+        return caseTagMapper;
     }
 }

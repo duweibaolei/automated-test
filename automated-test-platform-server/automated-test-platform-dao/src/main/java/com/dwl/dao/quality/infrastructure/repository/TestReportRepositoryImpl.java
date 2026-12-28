@@ -1,5 +1,7 @@
 package com.dwl.dao.quality.infrastructure.repository;
 
+import com.dwl.dao.common.repository.MyBatisAggregateRepository;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.dwl.dao.quality.mapper.ReportExecutionRelationMapper;
 import com.dwl.dao.quality.mapper.TestReportMapper;
@@ -28,7 +30,7 @@ import static com.dwl.common.constant.quality.QualityConstant.REPORT_NO_PREFIX;
 @Slf4j
 @Repository
 @RequiredArgsConstructor
-public class TestReportRepositoryImpl implements TestReportRepository {
+public class TestReportRepositoryImpl extends MyBatisAggregateRepository<TestReport, Long, TestReportMapper> implements TestReportRepository {
 
     /** 协作依赖：{@link TestReportMapper} */
     private final TestReportMapper testReportMapper;
@@ -41,10 +43,6 @@ public class TestReportRepositoryImpl implements TestReportRepository {
      * @param id 报告 ID
      * @return 报告聚合根，未找到返回 null
      */
-    @Override
-    public TestReport findById(Long id) {
-        return testReportMapper.selectById(id);
-    }
 
     /**
      * 保存报告（新增或更新，含新增的执行关联）
@@ -70,11 +68,6 @@ public class TestReportRepositoryImpl implements TestReportRepository {
      *
      * @param id 报告 ID
      */
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public void deleteById(Long id) {
-        testReportMapper.deleteById(id);
-    }
 
     /**
      * 判断报告是否存在
@@ -82,10 +75,6 @@ public class TestReportRepositoryImpl implements TestReportRepository {
      * @param id 报告 ID
      * @return 存在返回 true
      */
-    @Override
-    public boolean existsById(Long id) {
-        return testReportMapper.exists(new LambdaQueryWrapper<TestReport>().eq(TestReport::getId, id));
-    }
 
     /**
      * 按代表执行记录 ID 查找报告
@@ -113,5 +102,15 @@ public class TestReportRepositoryImpl implements TestReportRepository {
         Long maxNumber = testReportMapper.selectMaxReportNoNumber(prefix);
         long nextNumber = (Objects.isNull(maxNumber) ? 0L : maxNumber) + 1L;
         return prefix + String.format(SEQUENCE_FORMAT, nextNumber);
+    }
+
+    /**
+     * 获取 MyBatis-Plus 映射器
+     *
+     * @return TestReportMapper 映射器
+     */
+    @Override
+    protected TestReportMapper mapper() {
+        return testReportMapper;
     }
 }

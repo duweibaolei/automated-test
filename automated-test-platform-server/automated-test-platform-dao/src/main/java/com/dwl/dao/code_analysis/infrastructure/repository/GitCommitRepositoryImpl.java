@@ -1,5 +1,7 @@
 package com.dwl.dao.code_analysis.infrastructure.repository;
 
+import com.dwl.dao.common.repository.MyBatisAggregateRepository;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.dwl.dao.code_analysis.mapper.GitCommitMapper;
 import com.dwl.model.domain.code_analysis.aggregate.GitCommit;
@@ -26,7 +28,7 @@ import static com.dwl.common.constant.common.DaoConstant.LIMIT_ONE;
 @Slf4j
 @Repository
 @RequiredArgsConstructor
-public class GitCommitRepositoryImpl implements GitCommitRepository {
+public class GitCommitRepositoryImpl extends MyBatisAggregateRepository<GitCommit, Long, GitCommitMapper> implements GitCommitRepository {
 
     /** 协作依赖：{@link GitCommitMapper} */
     private final GitCommitMapper gitCommitMapper;
@@ -37,10 +39,6 @@ public class GitCommitRepositoryImpl implements GitCommitRepository {
      * @param id 提交记录 ID
      * @return 提交记录，未找到返回 null
      */
-    @Override
-    public GitCommit findById(Long id) {
-        return gitCommitMapper.selectById(id);
-    }
 
     /**
      * 保存提交记录（新增或更新）
@@ -48,23 +46,12 @@ public class GitCommitRepositoryImpl implements GitCommitRepository {
      * @param gitCommit 提交记录聚合根
      * @return 保存后的聚合根
      */
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public GitCommit save(GitCommit gitCommit) {
-        gitCommitMapper.insertOrUpdate(gitCommit);
-        return gitCommit;
-    }
 
     /**
      * 根据 ID 删除提交记录（逻辑删除）
      *
      * @param id 提交记录 ID
      */
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public void deleteById(Long id) {
-        gitCommitMapper.deleteById(id);
-    }
 
     /**
      * 判断提交记录是否存在
@@ -72,10 +59,6 @@ public class GitCommitRepositoryImpl implements GitCommitRepository {
      * @param id 提交记录 ID
      * @return 存在返回 true
      */
-    @Override
-    public boolean existsById(Long id) {
-        return gitCommitMapper.exists(new LambdaQueryWrapper<GitCommit>().eq(GitCommit::getId, id));
-    }
 
     /**
      * 根据仓库 ID 与提交哈希查找提交记录
@@ -144,5 +127,15 @@ public class GitCommitRepositoryImpl implements GitCommitRepository {
                 .map(GitCommit::getBranch)
                 .filter(branch -> Objects.nonNull(branch) && !branch.isBlank())
                 .toList();
+    }
+
+    /**
+     * 获取 MyBatis-Plus 映射器
+     *
+     * @return GitCommitMapper 映射器
+     */
+    @Override
+    protected GitCommitMapper mapper() {
+        return gitCommitMapper;
     }
 }

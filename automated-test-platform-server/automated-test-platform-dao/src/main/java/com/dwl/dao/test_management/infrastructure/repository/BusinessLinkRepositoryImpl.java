@@ -1,5 +1,7 @@
 package com.dwl.dao.test_management.infrastructure.repository;
 
+import com.dwl.dao.common.repository.MyBatisAggregateRepository;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.dwl.common.enums.ErrorCode;
 import com.dwl.common.exception.BusinessException;
@@ -29,7 +31,7 @@ import static com.dwl.common.constant.testmanagement.TestManagementConstant.LINK
 @Slf4j
 @Repository
 @RequiredArgsConstructor
-public class BusinessLinkRepositoryImpl implements BusinessLinkRepository {
+public class BusinessLinkRepositoryImpl extends MyBatisAggregateRepository<BusinessLink, Long, BusinessLinkMapper> implements BusinessLinkRepository {
 
     /** 协作依赖：{@link BusinessLinkMapper} */
     private final BusinessLinkMapper businessLinkMapper;
@@ -42,10 +44,6 @@ public class BusinessLinkRepositoryImpl implements BusinessLinkRepository {
      * @param id 链路 ID
      * @return 业务链路，未找到返回 null
      */
-    @Override
-    public BusinessLink findById(Long id) {
-        return businessLinkMapper.selectById(id);
-    }
 
     /**
      * 查询全部业务链路（按创建时间倒序，含节点）
@@ -110,10 +108,6 @@ public class BusinessLinkRepositoryImpl implements BusinessLinkRepository {
      * @param id 链路 ID
      * @return 存在返回 true
      */
-    @Override
-    public boolean existsById(Long id) {
-        return businessLinkMapper.exists(new LambdaQueryWrapper<BusinessLink>().eq(BusinessLink::getId, id));
-    }
 
     /**
      * 判断链路编号是否存在
@@ -213,5 +207,15 @@ public class BusinessLinkRepositoryImpl implements BusinessLinkRepository {
      */
     private String nodeKey(LinkNode node) {
         return node.getNodeType() + "|" + node.getNodeIdentifier();
+    }
+
+    /**
+     * 获取 MyBatis-Plus 映射器
+     *
+     * @return BusinessLinkMapper 映射器
+     */
+    @Override
+    protected BusinessLinkMapper mapper() {
+        return businessLinkMapper;
     }
 }

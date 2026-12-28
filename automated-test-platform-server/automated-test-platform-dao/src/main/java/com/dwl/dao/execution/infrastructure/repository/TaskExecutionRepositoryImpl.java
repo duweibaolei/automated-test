@@ -1,5 +1,7 @@
 package com.dwl.dao.execution.infrastructure.repository;
 
+import com.dwl.dao.common.repository.MyBatisAggregateRepository;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.dwl.common.enums.execution.ExecutionTaskStatus;
@@ -29,7 +31,7 @@ import static com.dwl.common.constant.execution.ExecutionConstant.ACCEPTABLE_STA
 @Slf4j
 @Repository
 @RequiredArgsConstructor
-public class TaskExecutionRepositoryImpl implements TaskExecutionRepository {
+public class TaskExecutionRepositoryImpl extends MyBatisAggregateRepository<TaskExecution, Long, TaskExecutionMapper> implements TaskExecutionRepository {
 
     /** 协作依赖：{@link TaskExecutionMapper} */
     private final TaskExecutionMapper taskExecutionMapper;
@@ -44,10 +46,6 @@ public class TaskExecutionRepositoryImpl implements TaskExecutionRepository {
      * @param id 执行记录 ID
      * @return 执行记录聚合根，未找到返回 null
      */
-    @Override
-    public TaskExecution findById(Long id) {
-        return taskExecutionMapper.selectById(id);
-    }
 
     /**
      * 保存执行记录（新增或更新，含新增的步骤结果）
@@ -68,11 +66,6 @@ public class TaskExecutionRepositoryImpl implements TaskExecutionRepository {
      *
      * @param id 执行记录 ID
      */
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public void deleteById(Long id) {
-        taskExecutionMapper.deleteById(id);
-    }
 
     /**
      * 判断执行记录是否存在
@@ -290,5 +283,15 @@ public class TaskExecutionRepositoryImpl implements TaskExecutionRepository {
      */
     private void insertNewSteps(TaskExecution execution) {
         stepResultWriter.insertNewSteps(execution);
+    }
+
+    /**
+     * 获取 MyBatis-Plus 映射器
+     *
+     * @return TaskExecutionMapper 映射器
+     */
+    @Override
+    protected TaskExecutionMapper mapper() {
+        return taskExecutionMapper;
     }
 }

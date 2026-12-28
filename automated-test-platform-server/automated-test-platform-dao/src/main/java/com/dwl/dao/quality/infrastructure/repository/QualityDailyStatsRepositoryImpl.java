@@ -1,5 +1,7 @@
 package com.dwl.dao.quality.infrastructure.repository;
 
+import com.dwl.dao.common.repository.MyBatisAggregateRepository;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.dwl.dao.quality.mapper.QualityDailyStatsMapper;
 import com.dwl.model.domain.quality.aggregate.QualityDailyStats;
@@ -23,7 +25,7 @@ import static com.dwl.common.constant.common.DaoConstant.LIMIT_ONE;
 @Slf4j
 @Repository
 @RequiredArgsConstructor
-public class QualityDailyStatsRepositoryImpl implements QualityDailyStatsRepository {
+public class QualityDailyStatsRepositoryImpl extends MyBatisAggregateRepository<QualityDailyStats, Long, QualityDailyStatsMapper> implements QualityDailyStatsRepository {
 
     /** 协作依赖：{@link QualityDailyStatsMapper} */
     private final QualityDailyStatsMapper qualityDailyStatsMapper;
@@ -34,10 +36,6 @@ public class QualityDailyStatsRepositoryImpl implements QualityDailyStatsReposit
      * @param id 统计 ID
      * @return 日统计聚合根，未找到返回 null
      */
-    @Override
-    public QualityDailyStats findById(Long id) {
-        return qualityDailyStatsMapper.selectById(id);
-    }
 
     /**
      * 保存日统计（新增或更新）
@@ -45,23 +43,12 @@ public class QualityDailyStatsRepositoryImpl implements QualityDailyStatsReposit
      * @param stats 日统计聚合根
      * @return 保存后的日统计
      */
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public QualityDailyStats save(QualityDailyStats stats) {
-        qualityDailyStatsMapper.insertOrUpdate(stats);
-        return stats;
-    }
 
     /**
      * 根据 ID 删除日统计（逻辑删除）
      *
      * @param id 统计 ID
      */
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public void deleteById(Long id) {
-        qualityDailyStatsMapper.deleteById(id);
-    }
 
     /**
      * 判断日统计是否存在
@@ -90,5 +77,15 @@ public class QualityDailyStatsRepositoryImpl implements QualityDailyStatsReposit
                 .eq(QualityDailyStats::getEnvId, envId)
                 .eq(QualityDailyStats::getBrowserType, browserType)
                 .last(LIMIT_ONE));
+    }
+
+    /**
+     * 获取 MyBatis-Plus 映射器
+     *
+     * @return QualityDailyStatsMapper 映射器
+     */
+    @Override
+    protected QualityDailyStatsMapper mapper() {
+        return qualityDailyStatsMapper;
     }
 }

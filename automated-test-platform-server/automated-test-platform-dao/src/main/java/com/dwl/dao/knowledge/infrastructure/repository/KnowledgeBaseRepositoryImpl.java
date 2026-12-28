@@ -1,5 +1,7 @@
 package com.dwl.dao.knowledge.infrastructure.repository;
 
+import com.dwl.dao.common.repository.MyBatisAggregateRepository;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.dwl.dao.knowledge.mapper.KnowledgeBaseMapper;
 import com.dwl.model.domain.knowledge.aggregate.KnowledgeBase;
@@ -22,7 +24,7 @@ import java.util.Optional;
 @Slf4j
 @Repository
 @RequiredArgsConstructor
-public class KnowledgeBaseRepositoryImpl implements KnowledgeBaseRepository {
+public class KnowledgeBaseRepositoryImpl extends MyBatisAggregateRepository<KnowledgeBase, Long, KnowledgeBaseMapper> implements KnowledgeBaseRepository {
 
     /** 协作依赖：{@link KnowledgeBaseMapper} */
     private final KnowledgeBaseMapper knowledgeBaseMapper;
@@ -33,10 +35,6 @@ public class KnowledgeBaseRepositoryImpl implements KnowledgeBaseRepository {
      * @param id 知识库 ID
      * @return 知识库聚合根，未找到返回 null
      */
-    @Override
-    public KnowledgeBase findById(Long id) {
-        return knowledgeBaseMapper.selectById(id);
-    }
 
     /**
      * 根据编码查找知识库
@@ -82,21 +80,20 @@ public class KnowledgeBaseRepositoryImpl implements KnowledgeBaseRepository {
      * @param knowledgeBase 知识库聚合根
      * @return 保存后的知识库
      */
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public KnowledgeBase save(KnowledgeBase knowledgeBase) {
-        knowledgeBaseMapper.insertOrUpdate(knowledgeBase);
-        return knowledgeBase;
-    }
 
     /**
      * 根据 ID 删除知识库
      *
      * @param id 知识库 ID
      */
+
+    /**
+     * 获取 MyBatis-Plus 映射器
+     *
+     * @return KnowledgeBaseMapper 映射器
+     */
     @Override
-    @Transactional(rollbackFor = Exception.class)
-    public void deleteById(Long id) {
-        knowledgeBaseMapper.deleteById(id);
+    protected KnowledgeBaseMapper mapper() {
+        return knowledgeBaseMapper;
     }
 }

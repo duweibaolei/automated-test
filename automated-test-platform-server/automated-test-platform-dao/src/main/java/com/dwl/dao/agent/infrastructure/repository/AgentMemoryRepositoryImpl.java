@@ -1,5 +1,7 @@
 package com.dwl.dao.agent.infrastructure.repository;
 
+import com.dwl.dao.common.repository.MyBatisAggregateRepository;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.dwl.dao.agent.mapper.AgentMemoryMapper;
 import com.dwl.model.domain.agent.aggregate.AgentMemory;
@@ -25,7 +27,7 @@ import static com.dwl.common.constant.common.DaoConstant.LIMIT_ONE;
 @Slf4j
 @Repository
 @RequiredArgsConstructor
-public class AgentMemoryRepositoryImpl implements AgentMemoryRepository {
+public class AgentMemoryRepositoryImpl extends MyBatisAggregateRepository<AgentMemory, Long, AgentMemoryMapper> implements AgentMemoryRepository {
 
     /** 协作依赖：{@link AgentMemoryMapper} */
     private final AgentMemoryMapper agentMemoryMapper;
@@ -69,12 +71,6 @@ public class AgentMemoryRepositoryImpl implements AgentMemoryRepository {
      * @param memory 记忆聚合根
      * @return 保存后的记忆
      */
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public AgentMemory save(AgentMemory memory) {
-        agentMemoryMapper.insertOrUpdate(memory);
-        return memory;
-    }
 
     /**
      * 更新记忆向量字段
@@ -100,5 +96,15 @@ public class AgentMemoryRepositoryImpl implements AgentMemoryRepository {
     @Override
     public List<AgentMemory> findRecallCandidates(String embeddingModel, int limit) {
         return agentMemoryMapper.selectRecallCandidates(embeddingModel, limit);
+    }
+
+    /**
+     * 获取 MyBatis-Plus 映射器
+     *
+     * @return AgentMemoryMapper 映射器
+     */
+    @Override
+    protected AgentMemoryMapper mapper() {
+        return agentMemoryMapper;
     }
 }
