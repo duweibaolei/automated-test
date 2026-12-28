@@ -14,6 +14,8 @@ atp:
     domain-event:
       # 本地补发队列最大事件数，超出后新失败事件不再入队并记录错误
       max-pending: ${ATP_MQ_DOMAIN_EVENT_MAX_PENDING:1000}
+      # 待补发事件在 Redis 中的保留时长（毫秒），到期自动清理
+      retry-ttl-ms: ${ATP_MQ_DOMAIN_EVENT_RETRY_TTL_MS:604800000}
       # 本地补发间隔（毫秒），由定时任务直接读取
       retry-interval-ms: ${ATP_MQ_DOMAIN_EVENT_RETRY_INTERVAL_MS:30000}
       # 死信重投配置

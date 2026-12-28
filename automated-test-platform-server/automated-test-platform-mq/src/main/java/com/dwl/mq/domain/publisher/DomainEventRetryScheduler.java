@@ -47,7 +47,10 @@ public class DomainEventRetryScheduler {
         for (PendingDomainEvent event : pending) {
             if (domainEventPublisher.resend(event)) {
                 retryBuffer.remove(event.eventId());
+                retryBuffer.recordRetrySucceeded();
                 succeeded++;
+            } else {
+                retryBuffer.recordRetryFailed();
             }
         }
         if (succeeded > 0) {

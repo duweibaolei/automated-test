@@ -2,6 +2,7 @@ package com.dwl.mq.domain.publisher;
 
 import com.dwl.common.ddd.DomainEvent;
 import com.dwl.mq.config.DomainEventPublishProperties;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -9,6 +10,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.amqp.AmqpException;
 import org.springframework.amqp.core.MessagePostProcessor;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.data.redis.core.HashOperations;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
@@ -41,7 +44,7 @@ class RabbitDomainEventPublisherTest {
      */
     @BeforeEach
     void setUp() {
-        retryBuffer = new DomainEventRetryBuffer(properties);
+        retryBuffer = newRetryBuffer();
         publisher = new RabbitDomainEventPublisher(rabbitTemplate, retryBuffer);
     }
 
@@ -143,11 +146,22 @@ class RabbitDomainEventPublisherTest {
     @Test
     void shouldRejectEventWhenBufferIsFull() {
         properties.setMaxPending(1);
-        retryBuffer = new DomainEventRetryBuffer(properties);
+        retryBuffer = newRetryBuffer();
 
         assertThat(retryBuffer.offer(pending("event-1"))).isTrue();
         assertThat(retryBuffer.offer(pending("event-2"))).isFalse();
         assertThat(retryBuffer.size()).isEqualTo(1);
+    }
+
+    /**
+     * 构造带模拟 Redis 与指标注册表的待补发队列
+     *
+     * @return 待补发队列
+     */
+    private DomainEventRetryBuffer newRetryBuffer() {
+        StringRedisTemplate redisTemplate = mock(StringRedisTemplate.class);
+        when(redisTemplate.opsForHash()).thenReturn(mock(HashOperations.class));
+        return new DomainEventRetryBuffer(properties, redisTemplate, new SimpleMeterRegistry());
     }
 
     /**

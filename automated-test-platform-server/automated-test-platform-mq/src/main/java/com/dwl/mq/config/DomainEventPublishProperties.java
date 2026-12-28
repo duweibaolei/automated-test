@@ -29,6 +29,12 @@ public class DomainEventPublishProperties {
     private int maxPending = 1000;
 
     /**
+     * 待补发事件在 Redis 中的保留时长（毫秒），到期自动清理
+     */
+    @Schema(description = "待补发事件在 Redis 中的保留时长（毫秒），到期自动清理")
+    private long retryTtlMs = 604800000L;
+
+    /**
      * 死信重投配置
      */
     @Schema(description = "死信重投配置")

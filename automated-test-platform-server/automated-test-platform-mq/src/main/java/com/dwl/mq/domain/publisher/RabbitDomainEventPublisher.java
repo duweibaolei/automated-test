@@ -75,11 +75,14 @@ public class RabbitDomainEventPublisher implements DomainEventPublisher {
             deliver(eventType, eventId, aggregateId, payload);
         } catch (Exception e) {
             // 仅记录日志不抛出异常：避免 MQ 故障导致业务事务回滚
-            log.error("领域事件发布失败，已加入本地补发队列，eventType={}, aggregateId={}, eventId={}, reason={}",
-                    eventType, aggregateId, eventId, e.getMessage(), e);
-            if (!retryBuffer.offer(new PendingDomainEvent(eventType, eventId, aggregateId, payload))) {
-                log.error("领域事件补发队列已满，事件丢失，eventType={}, aggregateId={}, eventId={}",
-                        eventType, aggregateId, eventId);
+            retryBuffer.recordPublishFailure();
+            boolean buffered = retryBuffer.offer(new PendingDomainEvent(eventType, eventId, aggregateId, payload));
+            if (buffered) {
+                log.error("领域事件发布失败，已加入本地补发队列，eventType={}, aggregateId={}, eventId={}, reason={}",
+                        eventType, aggregateId, eventId, e.getMessage(), e);
+            } else {
+                log.error("领域事件发布失败且补发队列已满，事件丢失，eventType={}, aggregateId={}, eventId={}, reason={}",
+                        eventType, aggregateId, eventId, e.getMessage(), e);
             }
         }
     }

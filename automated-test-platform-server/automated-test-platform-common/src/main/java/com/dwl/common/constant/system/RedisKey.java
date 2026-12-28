@@ -59,6 +59,11 @@ public final class RedisKey {
      */
     public static final String DOMAIN_EVENT_DEDUP_KEY = "domain:event:dedup:";
 
+    /**
+     * 领域事件发布失败待补发队列哈希键，字段为 eventId，值为待补发事件 JSON
+     */
+    public static final String DOMAIN_EVENT_RETRY_KEY = "atp:domain:event:retry";
+
     private RedisKey() {
         throw new UnsupportedOperationException(CONSTANT_CLASS_INSTANTIATION_MESSAGE);
     }
