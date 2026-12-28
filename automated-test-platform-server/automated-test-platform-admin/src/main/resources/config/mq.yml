@@ -22,5 +22,3 @@ atp:
         replay-enabled: ${ATP_MQ_DOMAIN_EVENT_DEAD_LETTER_REPLAY_ENABLED:true}
         # 单条事件最大自动重投次数，达到上限后放弃并记录错误日志
         max-replay: ${ATP_MQ_DOMAIN_EVENT_DEAD_LETTER_MAX_REPLAY:2}
-        # 重投间隔基数（毫秒），实际间隔按重投次数线性递增
-        replay-interval-ms: ${ATP_MQ_DOMAIN_EVENT_DEAD_LETTER_REPLAY_INTERVAL_MS:30000}

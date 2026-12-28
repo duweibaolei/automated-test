@@ -62,11 +62,5 @@ public class DomainEventPublishProperties {
          */
         @Schema(description = "单条事件最大自动重投次数，达到上限后放弃并记录错误日志")
         private int maxReplay = 2;
-
-        /**
-         * 重投间隔基数（毫秒），实际间隔按重投次数线性递增
-         */
-        @Schema(description = "重投间隔基数（毫秒），实际间隔按重投次数线性递增")
-        private long replayIntervalMs = 30000L;
     }
 }
