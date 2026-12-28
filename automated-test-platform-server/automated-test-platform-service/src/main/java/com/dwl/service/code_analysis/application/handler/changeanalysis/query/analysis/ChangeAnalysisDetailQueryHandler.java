@@ -30,7 +30,7 @@ import java.util.stream.Collectors;
 /**
  * 变更分析详情查询处理器
  * <p>
- * CQRS 读操作处理器，一次组装分析主体、影响范围与关联提交
+ * CQRS 读操作处理器，一次组装分析主体、影响范围、关联提交与分析结果完整性字段
  *
  * @Author ByDWL
  */
@@ -70,11 +70,12 @@ public class ChangeAnalysisDetailQueryHandler {
 
         List<GitCommitVO> commits = loadCommits(changeAnalysis.getId());
 
-        return ChangeAnalysisDetailVO.builder()
+        ChangeAnalysisDetailVO.ChangeAnalysisDetailVOBuilder detail = ChangeAnalysisDetailVO.builder()
                 .analysis(ChangeAnalysisVoAssembler.toAnalysisVO(changeAnalysis))
                 .scopes(scopes)
-                .commits(commits)
-                .build();
+                .commits(commits);
+        ChangeAnalysisVoAssembler.attachCompleteness(detail, changeAnalysis);
+        return detail.build();
     }
 
     /**

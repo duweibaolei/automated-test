@@ -11,7 +11,9 @@ import java.io.Serial;
 /**
  * 变更分析视图对象
  * <p>
- * 应用层出参，不暴露领域对象；字段语义与 change_analysis 表一致
+ * 应用层出参，不暴露领域对象；字段语义与 change_analysis 表一致。
+ * 变更规模、差异补丁、变更文件 JSON 与风险评分依据体量较大或需解析，不进入列表主体，
+ * 由详情 VO 的完整性字段与差异、风险评估查询单独承接
  *
  * @Author ByDWL
  */
@@ -22,7 +24,7 @@ import java.io.Serial;
 @EqualsAndHashCode(callSuper = true)
 @DynamicFieldSource(value = ChangeAnalysis.class, includeSuperclass = false,
         exclude = {"changedFiles", "additions", "deletions", "diffPatch", "diffPatchTruncated",
-                "riskScore", "riskFactors"})
+                "changedFileList", "riskScore", "riskFactors"})
 @Schema(description = """
         变更分析视图对象
         
