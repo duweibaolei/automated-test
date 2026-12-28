@@ -48,12 +48,14 @@ class ApiActionDispatcherTest {
     private ObjectMapper objectMapper;
     private ValidatorFactory validatorFactory;
     private Validator validator;
+    private ActionPayloadBinder payloadBinder;
 
     @BeforeEach
     void setUp() {
         objectMapper = JsonMapper.builder().build();
         validatorFactory = Validation.buildDefaultValidatorFactory();
         validator = validatorFactory.getValidator();
+        payloadBinder = new ActionPayloadBinder(objectMapper, validator);
     }
 
     @AfterEach
@@ -112,8 +114,8 @@ class ApiActionDispatcherTest {
         ApiActionRegistry registry = new ApiActionRegistry(List.of(
                 new TestCaseQueryActionProvider(queryService, stepService, versionService),
                 new TestCaseCommandActionProvider(commandService, generationService),
-                new TestCaseRelationActionProvider(tagService, relationService, objectMapper, validator),
-                new TestCaseStepActionProvider(stepService, versionService, objectMapper, validator)));
+                new TestCaseRelationActionProvider(tagService, relationService, payloadBinder),
+                new TestCaseStepActionProvider(stepService, versionService, payloadBinder)));
         List<String> actions = List.of(
                 "page", "detail", "generate", "merge-generated", "create", "update", "delete",
                 "relation", "step", "list-steps", "list-versions", "rollbackVersion");
@@ -148,7 +150,7 @@ class ApiActionDispatcherTest {
      * @return 分发器
      */
     private ApiActionDispatcher dispatcher(ApiActionProvider provider) {
-        return new ApiActionDispatcher(new ApiActionRegistry(List.of(provider)), objectMapper, validator);
+        return new ApiActionDispatcher(new ApiActionRegistry(List.of(provider)), payloadBinder, validator);
     }
 
     /**

@@ -14,6 +14,7 @@ import com.dwl.service.test_management.application.command.testcase.step.UpdateC
 import com.dwl.service.test_management.application.command.testcase.version.RollbackCaseVersionCommand;
 import com.dwl.service.test_management.application.service.testcase.step.TestCaseStepService;
 import com.dwl.service.test_management.application.service.testcase.version.TestCaseVersionService;
+import com.dwl.web.action.ActionPayloadBinder;
 import com.dwl.web.action.ApiAction;
 import com.dwl.web.action.ApiActionProvider;
 import com.dwl.web.action.ApiDomain;
@@ -21,19 +22,13 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.ConstraintViolation;
-import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Valid;
-import jakarta.validation.Validator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.RequestParam;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.node.ObjectNode;
 
 import java.util.Objects;
-import java.util.Set;
 
 /**
  * 测试用例步骤与版本动作提供器
@@ -56,10 +51,8 @@ public class TestCaseStepActionProvider implements ApiActionProvider {
     private final TestCaseStepService testCaseStepService;
     /** 协作依赖：{@link TestCaseVersionService} */
     private final TestCaseVersionService testCaseVersionService;
-    /** 协作依赖：{@link ObjectMapper} */
-    private final ObjectMapper objectMapper;
-    /** 协作依赖：{@link Validator} */
-    private final Validator validator;
+    /** 协作依赖：{@link ActionPayloadBinder} */
+    private final ActionPayloadBinder payloadBinder;
 
     /**
      * 维护用例步骤
@@ -128,19 +121,6 @@ public class TestCaseStepActionProvider implements ApiActionProvider {
      * @return 校验后的命令
      */
     private <T> T convert(JsonNode payload, Class<T> type, Long caseId) {
-        ObjectNode body = Objects.nonNull(payload) && payload.isObject()
-                ? (ObjectNode) payload : objectMapper.createObjectNode();
-        body.put("caseId", caseId);
-        T command;
-        try {
-            command = objectMapper.treeToValue(body, type);
-        } catch (RuntimeException exception) {
-            throw new BusinessException(ErrorCode.BAD_REQUEST, "用例步骤参数格式错误", exception);
-        }
-        Set<ConstraintViolation<T>> violations = validator.validate(command);
-        if (!violations.isEmpty()) {
-            throw new ConstraintViolationException(violations);
-        }
-        return command;
+        return payloadBinder.bindWithField(payload, "caseId", caseId, type, "用例步骤参数格式错误");
     }
 }

@@ -23,6 +23,8 @@ import static com.dwl.common.constant.system.PermissionConstant.SYSTEM_PERMISSIO
  */
 @Component
 @RequiredArgsConstructor
+@SystemResource(value = SystemResourceType.PERMISSION,
+        readAuthority = SYSTEM_PERMISSION_READ, writeAuthority = SYSTEM_PERMISSION_WRITE)
 public class PermissionResourceHandler implements SystemResourceHandler {
 
     /** 协作依赖：{@link PermissionApplicationService} */
@@ -31,76 +33,64 @@ public class PermissionResourceHandler implements SystemResourceHandler {
     private final SystemActionBinder binder;
 
     /**
-     * 返回资源名称
-     *
-     * @return 资源名称
-     */
-    @Override
-    public String resource() {
-        return SystemResourceType.PERMISSION.getCode();
-    }
-
-    /**
-     * 返回读取权限码
-     *
-     * @return 读取权限码
-     */
-    @Override
-    public String readAuthority() {
-        return SYSTEM_PERMISSION_READ;
-    }
-
-    /**
-     * 返回写入权限码
-     *
-     * @return 写入权限码
-     */
-    @Override
-    public String writeAuthority() {
-        return SYSTEM_PERMISSION_WRITE;
-    }
-
-    /**
-     * 处理权限查询操作
+     * 查询权限树
      *
      * @param request 系统动作请求
-     * @return 查询结果
+     * @return 权限树
      */
-    @Override
-    public Object query(SystemActionRequest request) {
-        ActionOperation op = ActionOperation.fromCode(request.operation());
-        return switch (op) {
-            case TREE -> permissionApplicationService.tree(binder.bind(request, PermissionTreeQuery.class));
-            case DETAIL -> permissionApplicationService.getDetail(
-                    PermissionDetailQuery.builder().permissionId(binder.requireId(request)).build());
-            case null, default -> throw binder.unsupported("权限查询", request.operation());
-        };
+    @ResourceOperation(ActionOperation.TREE)
+    public Object tree(SystemActionRequest request) {
+        return permissionApplicationService.tree(binder.bind(request, PermissionTreeQuery.class));
     }
 
     /**
-     * 处理权限写入操作
+     * 查询权限详情
      *
      * @param request 系统动作请求
-     * @return 写入结果
+     * @return 权限详情
      */
-    @Override
-    public Object command(SystemActionRequest request) {
-        ActionOperation op = ActionOperation.fromCode(request.operation());
-        return switch (op) {
-            case CREATE -> String.valueOf(permissionApplicationService.create(
-                    binder.bind(request, CreatePermissionCommand.class)));
-            case UPDATE -> {
-                UpdatePermissionCommand command = binder.bindWithId(
-                        request, UpdatePermissionCommand.class, "permissionId");
-                permissionApplicationService.update(command);
-                yield null;
-            }
-            case DELETE -> {
-                permissionApplicationService.delete(DeletePermissionCommand.builder()
-                        .permissionId(binder.requireId(request)).build());
-                yield null;
-            }
-            case null, default -> throw binder.unsupported("权限操作", request.operation());
-        };
+    @ResourceOperation(ActionOperation.DETAIL)
+    public Object detail(SystemActionRequest request) {
+        return permissionApplicationService.getDetail(
+                PermissionDetailQuery.builder().permissionId(binder.requireId(request)).build());
+    }
+
+    /**
+     * 创建权限
+     *
+     * @param request 系统动作请求
+     * @return 新权限 ID
+     */
+    @ResourceOperation(value = ActionOperation.CREATE, write = true)
+    public Object create(SystemActionRequest request) {
+        return String.valueOf(permissionApplicationService.create(
+                binder.bind(request, CreatePermissionCommand.class)));
+    }
+
+    /**
+     * 更新权限
+     *
+     * @param request 系统动作请求
+     * @return 空结果
+     */
+    @ResourceOperation(value = ActionOperation.UPDATE, write = true)
+    public Object update(SystemActionRequest request) {
+        UpdatePermissionCommand command = binder.bindWithId(
+                request, UpdatePermissionCommand.class, "permissionId");
+        permissionApplicationService.update(command);
+        return null;
+    }
+
+    /**
+     * 删除权限
+     *
+     * @param request 系统动作请求
+     * @return 空结果
+     */
+    @ResourceOperation(value = ActionOperation.DELETE, write = true)
+    public Object delete(SystemActionRequest request) {
+        permissionApplicationService.delete(DeletePermissionCommand.builder()
+                .permissionId(binder.requireId(request)).build());
+        return null;
     }
 }

@@ -21,6 +21,7 @@ import static com.dwl.common.constant.system.PermissionConstant.SYSTEM_AUDIT_REA
  */
 @Component
 @RequiredArgsConstructor
+@SystemResource(value = SystemResourceType.AUDIT_LOG, readAuthority = SYSTEM_AUDIT_READ)
 public class AuditLogResourceHandler implements SystemResourceHandler {
 
     /** 协作依赖：{@link AuditLogApplicationService} */
@@ -29,40 +30,14 @@ public class AuditLogResourceHandler implements SystemResourceHandler {
     private final SystemActionBinder binder;
 
     /**
-     * 返回资源名称
-     *
-     * @return 资源名称
-     */
-    @Override
-    public String resource() {
-        return SystemResourceType.AUDIT_LOG.getCode();
-    }
-
-    /**
-     * 返回读取权限码
-     *
-     * @return 读取权限码
-     */
-    @Override
-    public String readAuthority() {
-        return SYSTEM_AUDIT_READ;
-    }
-
-    /**
-     * 处理审计日志查询操作
+     * 分页查询审计日志
      *
      * @param request 系统动作请求
-     * @return 查询结果
+     * @return 审计日志分页结果
      */
-    @Override
-    public Object query(SystemActionRequest request) {
-        ActionOperation op = ActionOperation.fromCode(request.operation());
-        return switch (op) {
-            case PAGE -> {
-                AuditLogPageQuery query = binder.bindPage(request, AuditLogPageQuery.class);
-                yield auditLogApplicationService.page(query);
-            }
-            case null, default -> throw binder.unsupported("审计日志查询", request.operation());
-        };
+    @ResourceOperation(ActionOperation.PAGE)
+    public Object page(SystemActionRequest request) {
+        AuditLogPageQuery query = binder.bindPage(request, AuditLogPageQuery.class);
+        return auditLogApplicationService.page(query);
     }
 }

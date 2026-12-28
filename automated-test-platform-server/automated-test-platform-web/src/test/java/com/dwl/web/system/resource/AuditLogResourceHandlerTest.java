@@ -5,6 +5,8 @@ import com.dwl.web.system.action.SystemActionBinder;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.mock;
@@ -26,9 +28,9 @@ class AuditLogResourceHandlerTest {
     void readAuthorityShouldRequireAuditReadPermission() {
         AuditLogResourceHandler handler = new AuditLogResourceHandler(
                 mock(AuditLogApplicationService.class), mock(SystemActionBinder.class));
+        SystemResourceRegistry registry = new SystemResourceRegistry(List.of(handler));
 
-        assertEquals("auditLog", handler.resource());
-        assertEquals("system:audit:read", handler.readAuthority());
-        assertNull(handler.writeAuthority());
+        assertEquals("system:audit:read", registry.readAuthority("auditLog"));
+        assertNull(registry.writeAuthority("auditLog"));
     }
 }

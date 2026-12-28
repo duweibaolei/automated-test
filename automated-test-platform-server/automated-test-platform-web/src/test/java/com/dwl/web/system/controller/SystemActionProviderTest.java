@@ -1,7 +1,11 @@
 package com.dwl.web.system.controller;
 
+import com.dwl.common.enums.action.ActionOperation;
+import com.dwl.common.enums.system.resource.SystemResourceType;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.web.system.action.SystemActionRequest;
+import com.dwl.web.system.resource.ResourceOperation;
+import com.dwl.web.system.resource.SystemResource;
 import com.dwl.web.system.resource.SystemResourceHandler;
 import com.dwl.web.system.resource.SystemResourceRegistry;
 import org.junit.jupiter.api.AfterEach;
@@ -16,7 +20,6 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.*;
 
 /**
  * 系统管理统一动作提供器测试
@@ -36,10 +39,7 @@ class SystemActionProviderTest {
     @Test
     @DisplayName("查询按资源分发并校验读取权限")
     void queryShouldDispatchWithReadAuthority() {
-        SystemResourceHandler handler = mock(SystemResourceHandler.class);
-        when(handler.resource()).thenReturn("user");
-        when(handler.readAuthority()).thenReturn("system:user:read");
-        when(handler.query(org.mockito.ArgumentMatchers.any())).thenReturn("page-result");
+        StubResourceHandler handler = new StubResourceHandler();
         SystemActionProvider provider = new SystemActionProvider(new SystemResourceRegistry(List.of(handler)));
         authenticate("system:user:read");
         SystemActionRequest request = request("user", "page");
@@ -47,15 +47,13 @@ class SystemActionProviderTest {
         Object result = provider.query(request).getData();
 
         assertEquals("page-result", result);
-        verify(handler).query(request);
+        assertEquals(request, handler.lastRequest);
     }
 
     @Test
     @DisplayName("缺少资源写权限时拒绝执行命令")
     void commandShouldRejectWithoutWriteAuthority() {
-        SystemResourceHandler handler = mock(SystemResourceHandler.class);
-        when(handler.resource()).thenReturn("user");
-        when(handler.writeAuthority()).thenReturn("system:user:write");
+        StubResourceHandler handler = new StubResourceHandler();
         SystemActionProvider provider = new SystemActionProvider(new SystemResourceRegistry(List.of(handler)));
         authenticate("system:user:read");
 
@@ -64,11 +62,30 @@ class SystemActionProviderTest {
     }
 
     @Test
+    @DisplayName("有写权限时通过反射分发写操作")
+    void commandShouldDispatchWithWriteAuthority() {
+        StubResourceHandler handler = new StubResourceHandler();
+        SystemActionProvider provider = new SystemActionProvider(new SystemResourceRegistry(List.of(handler)));
+        authenticate("system:user:write");
+
+        Object result = provider.command(request("user", "create")).getData();
+
+        assertEquals("create-result", result);
+    }
+
+    @Test
     @DisplayName("未知资源返回参数错误")
     void unknownResourceShouldFail() {
         SystemActionProvider provider = new SystemActionProvider(new SystemResourceRegistry(List.of()));
 
         assertThrows(BusinessException.class, () -> provider.query(request("unknown", "page")));
+    }
+
+    @Test
+    @DisplayName("重复资源注册时阻止启动")
+    void duplicateResourceShouldFail() {
+        assertThrows(IllegalStateException.class,
+                () -> new SystemResourceRegistry(List.of(new StubResourceHandler(), new StubResourceHandler())));
     }
 
     /**
@@ -91,5 +108,41 @@ class SystemActionProviderTest {
      */
     private SystemActionRequest request(String resource, String operation) {
         return new SystemActionRequest(resource, operation, null, null, null);
+    }
+
+    /**
+     * 测试用系统资源处理器
+     *
+     * @Author ByDWL
+     */
+    @SystemResource(value = SystemResourceType.USER,
+            readAuthority = "system:user:read", writeAuthority = "system:user:write")
+    private static class StubResourceHandler implements SystemResourceHandler {
+
+        /** 最近一次查询请求 */
+        private SystemActionRequest lastRequest;
+
+        /**
+         * 分页查询
+         *
+         * @param request 系统动作请求
+         * @return 分页结果
+         */
+        @ResourceOperation(ActionOperation.PAGE)
+        public Object page(SystemActionRequest request) {
+            this.lastRequest = request;
+            return "page-result";
+        }
+
+        /**
+         * 创建用户
+         *
+         * @param request 系统动作请求
+         * @return 创建结果
+         */
+        @ResourceOperation(value = ActionOperation.CREATE, write = true)
+        public Object create(SystemActionRequest request) {
+            return "create-result";
+        }
     }
 }

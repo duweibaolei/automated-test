@@ -22,6 +22,8 @@ import static com.dwl.common.constant.system.PermissionConstant.SYSTEM_ENV_WRITE
  */
 @Component
 @RequiredArgsConstructor
+@SystemResource(value = SystemResourceType.ENV_VARIABLE,
+        readAuthority = SYSTEM_ENV_READ, writeAuthority = SYSTEM_ENV_WRITE)
 public class EnvVariableResourceHandler implements SystemResourceHandler {
 
     /** 协作依赖：{@link EnvVariableApplicationService} */
@@ -30,74 +32,53 @@ public class EnvVariableResourceHandler implements SystemResourceHandler {
     private final SystemActionBinder binder;
 
     /**
-     * 返回资源名称
-     *
-     * @return 资源名称
-     */
-    @Override
-    public String resource() {
-        return SystemResourceType.ENV_VARIABLE.getCode();
-    }
-
-    /**
-     * 返回读取权限码
-     *
-     * @return 读取权限码
-     */
-    @Override
-    public String readAuthority() {
-        return SYSTEM_ENV_READ;
-    }
-
-    /**
-     * 返回写入权限码
-     *
-     * @return 写入权限码
-     */
-    @Override
-    public String writeAuthority() {
-        return SYSTEM_ENV_WRITE;
-    }
-
-    /**
-     * 处理环境变量查询操作
+     * 分页查询环境变量
      *
      * @param request 系统动作请求
-     * @return 查询结果
+     * @return 环境变量分页结果
      */
-    @Override
-    public Object query(SystemActionRequest request) {
-        ActionOperation op = ActionOperation.fromCode(request.operation());
-        return switch (op) {
-            case PAGE -> envVariableApplicationService.page(binder.bindPage(request, EnvVariablePageQuery.class));
-            case null, default -> throw binder.unsupported("环境变量查询", request.operation());
-        };
+    @ResourceOperation(ActionOperation.PAGE)
+    public Object page(SystemActionRequest request) {
+        return envVariableApplicationService.page(
+                binder.bindPage(request, EnvVariablePageQuery.class));
     }
 
     /**
-     * 处理环境变量写入操作
+     * 创建环境变量
      *
      * @param request 系统动作请求
-     * @return 写入结果
+     * @return 新环境变量 ID
      */
-    @Override
-    public Object command(SystemActionRequest request) {
-        ActionOperation op = ActionOperation.fromCode(request.operation());
-        return switch (op) {
-            case CREATE -> String.valueOf(envVariableApplicationService.create(
-                    binder.bind(request, EnvVariableCreateCommand.class)));
-            case UPDATE -> {
-                EnvVariableUpdateCommand command = binder.bindWithId(
-                        request, EnvVariableUpdateCommand.class, "id");
-                envVariableApplicationService.update(command);
-                yield null;
-            }
-            case DELETE -> {
-                envVariableApplicationService.delete(EnvVariableDeleteCommand.builder()
-                        .id(binder.requireId(request)).build());
-                yield null;
-            }
-            case null, default -> throw binder.unsupported("环境变量操作", request.operation());
-        };
+    @ResourceOperation(value = ActionOperation.CREATE, write = true)
+    public Object create(SystemActionRequest request) {
+        return String.valueOf(envVariableApplicationService.create(
+                binder.bind(request, EnvVariableCreateCommand.class)));
+    }
+
+    /**
+     * 更新环境变量
+     *
+     * @param request 系统动作请求
+     * @return 空结果
+     */
+    @ResourceOperation(value = ActionOperation.UPDATE, write = true)
+    public Object update(SystemActionRequest request) {
+        EnvVariableUpdateCommand command = binder.bindWithId(
+                request, EnvVariableUpdateCommand.class, "id");
+        envVariableApplicationService.update(command);
+        return null;
+    }
+
+    /**
+     * 删除环境变量
+     *
+     * @param request 系统动作请求
+     * @return 空结果
+     */
+    @ResourceOperation(value = ActionOperation.DELETE, write = true)
+    public Object delete(SystemActionRequest request) {
+        envVariableApplicationService.delete(EnvVariableDeleteCommand.builder()
+                .id(binder.requireId(request)).build());
+        return null;
     }
 }

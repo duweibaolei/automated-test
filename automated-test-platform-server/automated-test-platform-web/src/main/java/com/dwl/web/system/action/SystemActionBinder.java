@@ -2,17 +2,12 @@ package com.dwl.web.system.action;
 
 import com.dwl.common.enums.ErrorCode;
 import com.dwl.common.exception.BusinessException;
-import jakarta.validation.ConstraintViolation;
-import jakarta.validation.ConstraintViolationException;
-import jakarta.validation.Validator;
+import com.dwl.web.action.ActionPayloadBinder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-import tools.jackson.core.JacksonException;
-import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
 
 import java.util.Objects;
-import java.util.Set;
 
 import static com.dwl.common.constant.common.ActionConstant.RESOURCE_ID_REQUIRED_MESSAGE;
 
@@ -27,10 +22,8 @@ import static com.dwl.common.constant.common.ActionConstant.RESOURCE_ID_REQUIRED
 @RequiredArgsConstructor
 public class SystemActionBinder {
 
-    /** 协作依赖：{@link ObjectMapper} */
-    private final ObjectMapper objectMapper;
-    /** 协作依赖：{@link Validator} */
-    private final Validator validator;
+    /** 协作依赖：{@link ActionPayloadBinder} */
+    private final ActionPayloadBinder payloadBinder;
 
     /**
      * 转换并校验动作数据
@@ -79,21 +72,11 @@ public class SystemActionBinder {
      * @return 转换后的对象
      */
     private <T> T bind(SystemActionRequest request, Class<T> type, String idField) {
-        try {
-            ObjectNode data = Objects.isNull(request.data()) || request.data().isNull()
-                    ? objectMapper.createObjectNode() : request.data().deepCopy().asObject();
-            if (Objects.nonNull(idField)) {
-                data.put(idField, requireId(request));
-            }
-            T value = objectMapper.treeToValue(data, type);
-            Set<ConstraintViolation<T>> violations = validator.validate(value);
-            if (!violations.isEmpty()) {
-                throw new ConstraintViolationException(violations);
-            }
-            return value;
-        } catch (JacksonException | IllegalArgumentException exception) {
-            throw new BusinessException(ErrorCode.BAD_REQUEST, "系统管理动作参数格式错误", exception);
+        ObjectNode data = payloadBinder.copyObject(request.data());
+        if (Objects.nonNull(idField)) {
+            data.put(idField, requireId(request));
         }
+        return payloadBinder.bind(data, type, "系统管理动作参数格式错误");
     }
 
     /**

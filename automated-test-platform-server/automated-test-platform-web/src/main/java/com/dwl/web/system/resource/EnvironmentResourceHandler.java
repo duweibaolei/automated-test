@@ -23,6 +23,8 @@ import static com.dwl.common.constant.system.PermissionConstant.SYSTEM_ENV_WRITE
  */
 @Component
 @RequiredArgsConstructor
+@SystemResource(value = SystemResourceType.ENVIRONMENT,
+        readAuthority = SYSTEM_ENV_READ, writeAuthority = SYSTEM_ENV_WRITE)
 public class EnvironmentResourceHandler implements SystemResourceHandler {
 
     /** 协作依赖：{@link EnvironmentApplicationService} */
@@ -31,77 +33,65 @@ public class EnvironmentResourceHandler implements SystemResourceHandler {
     private final SystemActionBinder binder;
 
     /**
-     * 返回资源名称
-     *
-     * @return 资源名称
-     */
-    @Override
-    public String resource() {
-        return SystemResourceType.ENVIRONMENT.getCode();
-    }
-
-    /**
-     * 返回读取权限码
-     *
-     * @return 读取权限码
-     */
-    @Override
-    public String readAuthority() {
-        return SYSTEM_ENV_READ;
-    }
-
-    /**
-     * 返回写入权限码
-     *
-     * @return 写入权限码
-     */
-    @Override
-    public String writeAuthority() {
-        return SYSTEM_ENV_WRITE;
-    }
-
-    /**
-     * 处理环境查询操作
+     * 分页查询环境
      *
      * @param request 系统动作请求
-     * @return 查询结果
+     * @return 环境分页结果
      */
-    @Override
-    public Object query(SystemActionRequest request) {
-        ActionOperation op = ActionOperation.fromCode(request.operation());
-        return switch (op) {
-            case PAGE -> environmentApplicationService.page(
-                    binder.bindPage(request, EnvironmentPageQuery.class));
-            case DETAIL -> environmentApplicationService.getDetail(
-                    EnvironmentDetailQuery.builder().envId(binder.requireId(request)).build());
-            case null, default -> throw binder.unsupported("环境查询", request.operation());
-        };
+    @ResourceOperation(ActionOperation.PAGE)
+    public Object page(SystemActionRequest request) {
+        return environmentApplicationService.page(
+                binder.bindPage(request, EnvironmentPageQuery.class));
     }
 
     /**
-     * 处理环境写入操作
+     * 查询环境详情
      *
      * @param request 系统动作请求
-     * @return 写入结果
+     * @return 环境详情
      */
-    @Override
-    public Object command(SystemActionRequest request) {
-        ActionOperation op = ActionOperation.fromCode(request.operation());
-        return switch (op) {
-            case CREATE -> String.valueOf(environmentApplicationService.create(
-                    binder.bind(request, CreateEnvironmentCommand.class)));
-            case UPDATE -> {
-                UpdateEnvironmentCommand command = binder.bindWithId(
-                        request, UpdateEnvironmentCommand.class, "envId");
-                environmentApplicationService.update(command);
-                yield null;
-            }
-            case DELETE -> {
-                environmentApplicationService.delete(DeleteEnvironmentCommand.builder()
-                        .envId(binder.requireId(request)).build());
-                yield null;
-            }
-            case null, default -> throw binder.unsupported("环境操作", request.operation());
-        };
+    @ResourceOperation(ActionOperation.DETAIL)
+    public Object detail(SystemActionRequest request) {
+        return environmentApplicationService.getDetail(
+                EnvironmentDetailQuery.builder().envId(binder.requireId(request)).build());
+    }
+
+    /**
+     * 创建环境
+     *
+     * @param request 系统动作请求
+     * @return 新环境 ID
+     */
+    @ResourceOperation(value = ActionOperation.CREATE, write = true)
+    public Object create(SystemActionRequest request) {
+        return String.valueOf(environmentApplicationService.create(
+                binder.bind(request, CreateEnvironmentCommand.class)));
+    }
+
+    /**
+     * 更新环境
+     *
+     * @param request 系统动作请求
+     * @return 空结果
+     */
+    @ResourceOperation(value = ActionOperation.UPDATE, write = true)
+    public Object update(SystemActionRequest request) {
+        UpdateEnvironmentCommand command = binder.bindWithId(
+                request, UpdateEnvironmentCommand.class, "envId");
+        environmentApplicationService.update(command);
+        return null;
+    }
+
+    /**
+     * 删除环境
+     *
+     * @param request 系统动作请求
+     * @return 空结果
+     */
+    @ResourceOperation(value = ActionOperation.DELETE, write = true)
+    public Object delete(SystemActionRequest request) {
+        environmentApplicationService.delete(DeleteEnvironmentCommand.builder()
+                .envId(binder.requireId(request)).build());
+        return null;
     }
 }

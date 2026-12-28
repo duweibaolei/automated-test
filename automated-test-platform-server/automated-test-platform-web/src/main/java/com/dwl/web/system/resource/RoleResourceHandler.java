@@ -22,6 +22,8 @@ import static com.dwl.common.constant.system.PermissionConstant.SYSTEM_ROLE_WRIT
  */
 @Component
 @RequiredArgsConstructor
+@SystemResource(value = SystemResourceType.ROLE,
+        readAuthority = SYSTEM_ROLE_READ, writeAuthority = SYSTEM_ROLE_WRITE)
 public class RoleResourceHandler implements SystemResourceHandler {
 
     /** 协作依赖：{@link RoleApplicationService} */
@@ -30,75 +32,63 @@ public class RoleResourceHandler implements SystemResourceHandler {
     private final SystemActionBinder binder;
 
     /**
-     * 返回资源名称
-     *
-     * @return 资源名称
-     */
-    @Override
-    public String resource() {
-        return SystemResourceType.ROLE.getCode();
-    }
-
-    /**
-     * 返回读取权限码
-     *
-     * @return 读取权限码
-     */
-    @Override
-    public String readAuthority() {
-        return SYSTEM_ROLE_READ;
-    }
-
-    /**
-     * 返回写入权限码
-     *
-     * @return 写入权限码
-     */
-    @Override
-    public String writeAuthority() {
-        return SYSTEM_ROLE_WRITE;
-    }
-
-    /**
-     * 处理角色查询操作
+     * 查询角色列表
      *
      * @param request 系统动作请求
-     * @return 查询结果
+     * @return 角色列表
      */
-    @Override
-    public Object query(SystemActionRequest request) {
-        ActionOperation op = ActionOperation.fromCode(request.operation());
-        return switch (op) {
-            case LIST -> roleApplicationService.listRoles();
-            case DETAIL -> roleApplicationService.getRoleDetail(
-                    RoleDetailQuery.builder().roleId(binder.requireId(request)).build());
-            case null, default -> throw binder.unsupported("角色查询", request.operation());
-        };
+    @ResourceOperation(ActionOperation.LIST)
+    public Object list(SystemActionRequest request) {
+        return roleApplicationService.listRoles();
     }
 
     /**
-     * 处理角色写入操作
+     * 查询角色详情
      *
      * @param request 系统动作请求
-     * @return 写入结果
+     * @return 角色详情
      */
-    @Override
-    public Object command(SystemActionRequest request) {
-        ActionOperation op = ActionOperation.fromCode(request.operation());
-        return switch (op) {
-            case CREATE -> String.valueOf(roleApplicationService.createRole(
-                    binder.bind(request, CreateRoleCommand.class)));
-            case UPDATE -> {
-                UpdateRoleCommand command = binder.bindWithId(request, UpdateRoleCommand.class, "roleId");
-                roleApplicationService.updateRole(command);
-                yield null;
-            }
-            case DELETE -> {
-                roleApplicationService.deleteRole(DeleteRoleCommand.builder()
-                        .roleId(binder.requireId(request)).build());
-                yield null;
-            }
-            case null, default -> throw binder.unsupported("角色操作", request.operation());
-        };
+    @ResourceOperation(ActionOperation.DETAIL)
+    public Object detail(SystemActionRequest request) {
+        return roleApplicationService.getRoleDetail(
+                RoleDetailQuery.builder().roleId(binder.requireId(request)).build());
+    }
+
+    /**
+     * 创建角色
+     *
+     * @param request 系统动作请求
+     * @return 新角色 ID
+     */
+    @ResourceOperation(value = ActionOperation.CREATE, write = true)
+    public Object create(SystemActionRequest request) {
+        return String.valueOf(roleApplicationService.createRole(
+                binder.bind(request, CreateRoleCommand.class)));
+    }
+
+    /**
+     * 更新角色
+     *
+     * @param request 系统动作请求
+     * @return 空结果
+     */
+    @ResourceOperation(value = ActionOperation.UPDATE, write = true)
+    public Object update(SystemActionRequest request) {
+        UpdateRoleCommand command = binder.bindWithId(request, UpdateRoleCommand.class, "roleId");
+        roleApplicationService.updateRole(command);
+        return null;
+    }
+
+    /**
+     * 删除角色
+     *
+     * @param request 系统动作请求
+     * @return 空结果
+     */
+    @ResourceOperation(value = ActionOperation.DELETE, write = true)
+    public Object delete(SystemActionRequest request) {
+        roleApplicationService.deleteRole(DeleteRoleCommand.builder()
+                .roleId(binder.requireId(request)).build());
+        return null;
     }
 }

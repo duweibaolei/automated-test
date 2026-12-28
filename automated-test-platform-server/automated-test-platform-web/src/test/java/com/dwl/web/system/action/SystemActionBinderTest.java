@@ -2,6 +2,7 @@ package com.dwl.web.system.action;
 
 import com.dwl.service.system.application.command.user.ResetPasswordCommand;
 import com.dwl.service.system.application.query.user.UserPageQuery;
+import com.dwl.web.action.ActionPayloadBinder;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import org.junit.jupiter.api.BeforeEach;
@@ -34,7 +35,7 @@ class SystemActionBinderTest {
         ObjectMapper objectMapper = JsonMapper.builder().build();
         try (var factory = Validation.buildDefaultValidatorFactory()) {
             Validator validator = factory.getValidator();
-            binder = new SystemActionBinder(objectMapper, validator);
+            binder = new SystemActionBinder(new ActionPayloadBinder(objectMapper, validator));
         }
     }
 

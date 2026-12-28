@@ -3,6 +3,7 @@ package com.dwl.web.crud;
 import com.dwl.common.enums.ErrorCode;
 import com.dwl.common.enums.action.ActionOperation;
 import com.dwl.common.exception.BusinessException;
+import com.dwl.web.action.ActionPayloadBinder;
 import com.dwl.web.action.ApiAction;
 import com.dwl.web.action.ApiActionProvider;
 import com.dwl.web.action.ApiDomain;
@@ -18,7 +19,6 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
-import tools.jackson.databind.ObjectMapper;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -44,8 +44,8 @@ import static com.dwl.common.constant.common.ActionConstant.RESOURCE_ID_REQUIRED
         """)
 public class CrudActionProvider implements ApiActionProvider {
 
-    /** 协作依赖：{@link ObjectMapper} */
-    private final ObjectMapper objectMapper;
+    /** 协作依赖：{@link ActionPayloadBinder} */
+    private final ActionPayloadBinder payloadBinder;
     /** 协作依赖：{@link CaseCrudResources} */
     private final CaseCrudResources caseCrudResources;
     /** 协作依赖：{@link DefectKnowledgeCrudResources} */
@@ -120,11 +120,7 @@ public class CrudActionProvider implements ApiActionProvider {
         if (Objects.isNull(command.data()) || command.data().isNull()) {
             throw new BusinessException(ErrorCode.BAD_REQUEST, "动作数据不能为空");
         }
-        try {
-            return objectMapper.treeToValue(command.data(), dataType);
-        } catch (RuntimeException exception) {
-            throw new BusinessException(ErrorCode.BAD_REQUEST, "CRUD 参数格式错误", exception);
-        }
+        return payloadBinder.read(command.data(), dataType, "CRUD 参数格式错误");
     }
 
     /**

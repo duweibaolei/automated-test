@@ -9,7 +9,6 @@ import com.dwl.web.action.ApiAction;
 import com.dwl.web.action.ApiActionProvider;
 import com.dwl.web.action.ApiDomain;
 import com.dwl.web.system.action.SystemActionRequest;
-import com.dwl.web.system.resource.SystemResourceHandler;
 import com.dwl.web.system.resource.SystemResourceRegistry;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -49,9 +48,8 @@ public class SystemActionProvider implements ApiActionProvider {
     @ApiAction("query")
     @Operation(summary = "查询系统资源", description = "按 resource 与 operation 查询分页、详情、列表、树或审计日志")
     public R<?> query(@Valid SystemActionRequest request) {
-        SystemResourceHandler handler = resourceRegistry.get(request.resource());
-        checkAuthority(handler.readAuthority());
-        return R.ok(handler.query(request));
+        checkAuthority(resourceRegistry.readAuthority(request.resource()));
+        return R.ok(resourceRegistry.query(request));
     }
 
     /**
@@ -64,9 +62,8 @@ public class SystemActionProvider implements ApiActionProvider {
     @AuditLog(module = "system", action = "")
     @Operation(summary = "执行系统资源写操作", description = "按 resource 与 operation 执行创建、更新、删除及专用写操作")
     public R<?> command(@Valid @AuditTargetId @AuditActionParam SystemActionRequest request) {
-        SystemResourceHandler handler = resourceRegistry.get(request.resource());
-        checkAuthority(handler.writeAuthority());
-        return R.ok(handler.command(request));
+        checkAuthority(resourceRegistry.writeAuthority(request.resource()));
+        return R.ok(resourceRegistry.command(request));
     }
 
     /**

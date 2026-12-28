@@ -15,6 +15,7 @@ import com.dwl.service.code_analysis.application.command.analysis.CreateRegressi
 import com.dwl.service.code_analysis.application.command.scope.ScopeSelectionTargetCommand;
 import com.dwl.service.code_analysis.application.command.scope.UpdateScopeSelectionCommand;
 import com.dwl.service.code_analysis.application.service.ChangeAnalysisCommandService;
+import com.dwl.web.action.ActionPayloadBinder;
 import com.dwl.web.action.ApiAction;
 import com.dwl.web.action.ApiActionProvider;
 import com.dwl.web.action.ApiDomain;
@@ -23,19 +24,14 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.ConstraintViolation;
-import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Valid;
-import jakarta.validation.Validator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
 
 import java.util.Objects;
-import java.util.Set;
 
 /**
  * 变更分析写操作动作提供器
@@ -57,10 +53,8 @@ public class ChangeAnalysisCommandActionProvider implements ApiActionProvider {
 
     /** 协作依赖：{@link ChangeAnalysisCommandService} */
     private final ChangeAnalysisCommandService changeAnalysisCommandService;
-    /** 协作依赖：{@link ObjectMapper} */
-    private final ObjectMapper objectMapper;
-    /** 协作依赖：{@link Validator} */
-    private final Validator validator;
+    /** 协作依赖：{@link ActionPayloadBinder} */
+    private final ActionPayloadBinder payloadBinder;
 
     /**
      * 创建变更分析
@@ -195,16 +189,6 @@ public class ChangeAnalysisCommandActionProvider implements ApiActionProvider {
      * @return 校验后的命令
      */
     private <T> T convert(JsonNode payload, Class<T> type) {
-        T command;
-        try {
-            command = objectMapper.treeToValue(payload, type);
-        } catch (RuntimeException exception) {
-            throw new BusinessException(ErrorCode.BAD_REQUEST, "圈选维护参数格式错误", exception);
-        }
-        Set<ConstraintViolation<T>> violations = validator.validate(command);
-        if (!violations.isEmpty()) {
-            throw new ConstraintViolationException(violations);
-        }
-        return command;
+        return payloadBinder.bind(payload, type, "圈选维护参数格式错误");
     }
 }

@@ -16,9 +16,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.multipart.MultipartFile;
-import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
 
 import java.lang.reflect.InvocationTargetException;
@@ -45,8 +43,8 @@ public class ApiActionDispatcher {
     private static final ConversionService CONVERSION_SERVICE = DefaultConversionService.getSharedInstance();
     /** 协作依赖：{@link ApiActionRegistry} */
     private final ApiActionRegistry actionRegistry;
-    /** 协作依赖：{@link ObjectMapper} */
-    private final ObjectMapper objectMapper;
+    /** 协作依赖：{@link ActionPayloadBinder} */
+    private final ActionPayloadBinder payloadBinder;
     /** 协作依赖：{@link Validator} */
     private final Validator validator;
 
@@ -166,14 +164,7 @@ public class ApiActionDispatcher {
      * @return 转换结果
      */
     private Object readBody(JsonNode payload, Class<?> type) {
-        if (Objects.isNull(payload) || payload.isNull()) {
-            return null;
-        }
-        try {
-            return objectMapper.treeToValue(payload, type);
-        } catch (JacksonException exception) {
-            throw new BusinessException(ErrorCode.BAD_REQUEST, "动作参数格式错误", exception);
-        }
+        return payloadBinder.read(payload, type, "动作参数格式错误");
     }
 
     /**
