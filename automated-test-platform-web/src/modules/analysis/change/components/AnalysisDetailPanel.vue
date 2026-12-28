@@ -1,6 +1,6 @@
 <!--
   变更分析详情面板
-  职责：编排变更主体描述、AI 摘要、影响范围区块、关联提交与手动说明，
+  职责：编排变更主体描述、AI 摘要、变更规模与评分依据、影响范围区块、关联提交与手动说明，
   圈选调整、人工范围与风险/回归操作由子组件或页面事件承接
 
   @Author ByDWL
@@ -9,6 +9,7 @@
 import {COLOR_PRIMARY} from '@/constants/theme'
 import {ANALYSIS_DETAIL_DESCRIPTION_FIELDS, formatChangeSize} from '../config'
 import AnalysisAiSummaryCard from './detail/AnalysisAiSummaryCard.vue'
+import AnalysisChangeFilesCard from './detail/AnalysisChangeFilesCard.vue'
 import ImpactScopeSection from './scope/ImpactScopeSection.vue'
 
 const props = defineProps<{
@@ -116,6 +117,8 @@ const commitCellRenderers = {
         </DescriptionList>
 
         <AnalysisAiSummaryCard :analysis="detail.analysis"/>
+
+        <AnalysisChangeFilesCard :detail="detail"/>
 
         <ImpactScopeSection :analysis-id="analysisId" :scopes="detail.scopes" @refresh="emit('refresh')"/>
 

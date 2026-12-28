@@ -113,6 +113,20 @@ export interface ChangeAnalysisDetail {
     analysis: ChangeAnalysis
     scopes: AffectedScope[]
     commits: GitCommit[]
+    // 变更文件路径列表，由后端解析持久化 JSON 得到
+    changedFilePaths?: string[]
+    // 变更文件数
+    changedFiles?: number | null
+    // 新增行数
+    additions?: number | null
+    // 删除行数
+    deletions?: number | null
+    // 差异补丁是否因超出上限被截断
+    diffTruncated?: boolean | null
+    // 风险分数，老数据可能为空
+    riskScore?: number | null
+    // 风险评分依据，按因素列出贡献分
+    riskFactors?: RiskFactor[] | null
 }
 
 // 影响关系图节点类型：file 或 CodeAnalysisScopeType 枚举编码
