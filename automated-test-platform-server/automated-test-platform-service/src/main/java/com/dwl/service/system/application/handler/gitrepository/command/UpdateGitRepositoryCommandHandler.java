@@ -2,6 +2,7 @@ package com.dwl.service.system.application.handler.gitrepository.command;
 
 import com.dwl.common.enums.ErrorCode;
 import com.dwl.common.enums.system.CredentialType;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.common.util.StringUtils;
 import com.dwl.model.domain.system.aggregate.GitRepository;
@@ -41,10 +42,7 @@ public class UpdateGitRepositoryCommandHandler {
     @Transactional(rollbackFor = Exception.class)
     public void handle(UpdateGitRepositoryCommand command) {
         // 1. 加载聚合根
-        GitRepository gitRepository = gitRepositoryRepository.findById(command.getRepoId());
-        if (Objects.isNull(gitRepository)) {
-            throw new BusinessException(ErrorCode.GIT_REPOSITORY_NOT_FOUND);
-        }
+        GitRepository gitRepository = BusinessAssert.requireFound(gitRepositoryRepository.findById(command.getRepoId()), ErrorCode.GIT_REPOSITORY_NOT_FOUND);
 
         // 2. 调用聚合根方法更新基础信息 (部分更新：未传字段保留原值)
         gitRepository.update(

@@ -1,6 +1,7 @@
 package com.dwl.service.test_management.application.handler.link;
 
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.test_management.aggregate.BusinessLink;
 import com.dwl.model.domain.test_management.repository.BusinessLinkRepository;
@@ -36,10 +37,7 @@ public class UpdateBusinessLinkCommandHandler {
     @Transactional(rollbackFor = Exception.class)
     public void handle(Long id, BusinessLinkUpdateCommand command) {
         // 1. 加载聚合根
-        BusinessLink businessLink = businessLinkRepository.findById(id);
-        if (Objects.isNull(businessLink)) {
-            throw new BusinessException(ErrorCode.BUSINESS_LINK_NOT_FOUND);
-        }
+        BusinessLink businessLink = BusinessAssert.requireFound(businessLinkRepository.findById(id), ErrorCode.BUSINESS_LINK_NOT_FOUND);
 
         // 2. 聚合根内完成信息更新与状态变更
         businessLink.updateInfo(command.getLinkName(), command.getDescription(), command.getSource());

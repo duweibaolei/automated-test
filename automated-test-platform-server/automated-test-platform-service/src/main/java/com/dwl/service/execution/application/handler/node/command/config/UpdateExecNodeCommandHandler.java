@@ -1,6 +1,7 @@
 package com.dwl.service.execution.application.handler.node.command.config;
 
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.execution.aggregate.ExecNode;
 import com.dwl.model.domain.execution.repository.ExecNodeRepository;
@@ -34,10 +35,7 @@ public class UpdateExecNodeCommandHandler {
      */
     @Transactional(rollbackFor = Exception.class)
     public void handle(UpdateExecNodeCommand command) {
-        ExecNode node = execNodeRepository.findById(command.getNodeId());
-        if (Objects.isNull(node)) {
-            throw new BusinessException(ErrorCode.EXEC_NODE_NOT_FOUND);
-        }
+        ExecNode node = BusinessAssert.requireFound(execNodeRepository.findById(command.getNodeId()), ErrorCode.EXEC_NODE_NOT_FOUND);
         ExecNode sameName = execNodeRepository.findByNodeName(command.getNodeName());
         if (Objects.nonNull(sameName) && !Objects.equals(sameName.getId(), node.getId())) {
             throw new BusinessException(ErrorCode.BAD_REQUEST, "节点名称已存在：" + command.getNodeName());

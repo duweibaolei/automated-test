@@ -2,6 +2,7 @@ package com.dwl.service.test_management.application.handler.testcase.command.ste
 
 import com.dwl.common.enums.ErrorCode;
 import com.dwl.common.enums.execution.AssertType;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.common.util.BeanCopyUtils;
 import com.dwl.model.domain.test_management.entity.CaseStep;
@@ -44,10 +45,7 @@ public class UpdateCaseStepCommandHandler {
      */
     @Transactional(rollbackFor = Exception.class)
     public void handle(UpdateCaseStepCommand command) {
-        CaseStep existing = testCaseRepository.findStep(command.getCaseId(), command.getStepId());
-        if (Objects.isNull(existing)) {
-            throw new BusinessException(ErrorCode.CASE_STEP_NOT_FOUND);
-        }
+        CaseStep existing = BusinessAssert.requireFound(testCaseRepository.findStep(command.getCaseId(), command.getStepId()), ErrorCode.CASE_STEP_NOT_FOUND);
         validateAction(command.getActionType(), command.getAssertType());
 
         BeanCopyUtils.copyInto(command, existing);

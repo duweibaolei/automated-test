@@ -1,6 +1,7 @@
 package com.dwl.service.quality.application.handler.defect.command.lifecycle;
 
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.quality.aggregate.DefectRecord;
 import com.dwl.model.domain.quality.repository.DefectRecordRepository;
@@ -34,10 +35,7 @@ public class ReopenDefectCommandHandler {
      */
     @Transactional(rollbackFor = Exception.class)
     public void handle(DefectIdCommand command) {
-        DefectRecord defect = defectRecordRepository.findById(command.getDefectId());
-        if (Objects.isNull(defect)) {
-            throw new BusinessException(ErrorCode.DEFECT_NOT_FOUND);
-        }
+        DefectRecord defect = BusinessAssert.requireFound(defectRecordRepository.findById(command.getDefectId()), ErrorCode.DEFECT_NOT_FOUND);
         defect.reopen();
         defectRecordRepository.save(defect);
         log.info("缺陷已重新打开：defectId={}，defectNo={}", defect.getId(), defect.getDefectNo());

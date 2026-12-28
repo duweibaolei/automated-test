@@ -1,6 +1,7 @@
 package com.dwl.service.test_management.application.handler.testcase.command.step;
 
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.test_management.aggregate.TestCase;
 import com.dwl.model.domain.test_management.entity.CaseStep;
@@ -43,10 +44,7 @@ public class ReorderCaseStepsCommandHandler {
      */
     @Transactional(rollbackFor = Exception.class)
     public void handle(ReorderCaseStepsCommand command) {
-        TestCase testCase = testCaseRepository.findById(command.getCaseId());
-        if (Objects.isNull(testCase)) {
-            throw new BusinessException(ErrorCode.CASE_NOT_FOUND);
-        }
+        TestCase testCase = BusinessAssert.requireFound(testCaseRepository.findById(command.getCaseId()), ErrorCode.CASE_NOT_FOUND);
 
         Set<Long> currentIds = new HashSet<>();
         for (CaseStep step : testCaseRepository.findSteps(command.getCaseId())) {

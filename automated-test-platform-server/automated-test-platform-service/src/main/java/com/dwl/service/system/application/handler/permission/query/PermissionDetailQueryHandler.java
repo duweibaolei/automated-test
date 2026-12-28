@@ -1,6 +1,7 @@
 package com.dwl.service.system.application.handler.permission.query;
 
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.dao.system.mapper.permission.PermissionMapper;
 import com.dwl.model.domain.system.aggregate.Permission;
@@ -34,10 +35,7 @@ public class PermissionDetailQueryHandler {
      * @return 权限详情 VO
      */
     public PermissionVO handle(PermissionDetailQuery query) {
-        Permission permission = permissionMapper.selectById(query.getPermissionId());
-        if (Objects.isNull(permission)) {
-            throw new BusinessException(ErrorCode.PERMISSION_NOT_FOUND);
-        }
+        Permission permission = BusinessAssert.requireFound(permissionMapper.selectById(query.getPermissionId()), ErrorCode.PERMISSION_NOT_FOUND);
         return PermissionVO.from(permission);
     }
 }

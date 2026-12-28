@@ -1,6 +1,7 @@
 package com.dwl.service.knowledge.application.handler.command.base;
 
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.common.util.StringUtils;
 import com.dwl.model.domain.knowledge.aggregate.KnowledgeBase;
@@ -31,10 +32,7 @@ public class UpdateKnowledgeBaseCommandHandler {
      * @param command 更新命令
      */
     public void handle(UpdateKnowledgeBaseCommand command) {
-        KnowledgeBase knowledgeBase = knowledgeBaseRepository.findById(command.getBaseId());
-        if (Objects.isNull(knowledgeBase)) {
-            throw new BusinessException(ErrorCode.KNOWLEDGE_BASE_NOT_FOUND);
-        }
+        KnowledgeBase knowledgeBase = BusinessAssert.requireFound(knowledgeBaseRepository.findById(command.getBaseId()), ErrorCode.KNOWLEDGE_BASE_NOT_FOUND);
         if (StringUtils.isNotNull(command.getBaseName())) {
             knowledgeBase.update(command.getBaseName(), command.getDescription());
         }

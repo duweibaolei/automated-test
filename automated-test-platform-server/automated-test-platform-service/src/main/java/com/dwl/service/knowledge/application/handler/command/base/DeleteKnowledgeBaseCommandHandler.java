@@ -1,6 +1,7 @@
 package com.dwl.service.knowledge.application.handler.command.base;
 
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.knowledge.aggregate.KnowledgeBase;
 import com.dwl.model.domain.knowledge.repository.KnowledgeBaseRepository;
@@ -30,10 +31,7 @@ public class DeleteKnowledgeBaseCommandHandler {
      * @param command 删除命令
      */
     public void handle(DeleteKnowledgeBaseCommand command) {
-        KnowledgeBase knowledgeBase = knowledgeBaseRepository.findById(command.getBaseId());
-        if (Objects.isNull(knowledgeBase)) {
-            throw new BusinessException(ErrorCode.KNOWLEDGE_BASE_NOT_FOUND);
-        }
+        KnowledgeBase knowledgeBase = BusinessAssert.requireFound(knowledgeBaseRepository.findById(command.getBaseId()), ErrorCode.KNOWLEDGE_BASE_NOT_FOUND);
         knowledgeBase.delete();
         knowledgeBaseRepository.save(knowledgeBase);
         log.info("知识库已删除：id={}", knowledgeBase.getId());

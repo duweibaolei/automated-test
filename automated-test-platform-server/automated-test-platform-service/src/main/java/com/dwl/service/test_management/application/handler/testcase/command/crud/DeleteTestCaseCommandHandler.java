@@ -1,6 +1,7 @@
 package com.dwl.service.test_management.application.handler.testcase.command.crud;
 
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.test_management.aggregate.TestCase;
 import com.dwl.model.domain.test_management.repository.TestCaseRepository;
@@ -34,10 +35,7 @@ public class DeleteTestCaseCommandHandler {
      */
     @Transactional(rollbackFor = Exception.class)
     public void handle(DeleteTestCaseCommand command) {
-        TestCase testCase = testCaseRepository.findById(command.getCaseId());
-        if (Objects.isNull(testCase)) {
-            throw new BusinessException(ErrorCode.CASE_NOT_FOUND);
-        }
+        TestCase testCase = BusinessAssert.requireFound(testCaseRepository.findById(command.getCaseId()), ErrorCode.CASE_NOT_FOUND);
         testCaseRepository.deleteById(testCase.getId());
         log.info("测试用例已逻辑删除：id={}，caseNo={}", testCase.getId(), testCase.getCaseNo());
     }

@@ -1,6 +1,7 @@
 package com.dwl.service.system.application.handler.role.command;
 
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.system.aggregate.Role;
 import com.dwl.model.domain.system.repository.RoleRepository;
@@ -37,10 +38,7 @@ public class UpdateRoleCommandHandler {
     @Transactional(rollbackFor = Exception.class)
     public void handle(UpdateRoleCommand command) {
         // 1. 加载聚合根
-        Role role = roleRepository.findById(command.getRoleId());
-        if (Objects.isNull(role)) {
-            throw new BusinessException(ErrorCode.ROLE_NOT_FOUND);
-        }
+        Role role = BusinessAssert.requireFound(roleRepository.findById(command.getRoleId()), ErrorCode.ROLE_NOT_FOUND);
 
         // 2. 调用聚合根方法更新信息 (业务规则：仅更新非空字段)
         role.updateInfo(command.get(Role::getRoleName), command.get(Role::getDescription));

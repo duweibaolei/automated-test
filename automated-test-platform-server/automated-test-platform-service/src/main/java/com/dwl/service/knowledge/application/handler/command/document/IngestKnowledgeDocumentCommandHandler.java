@@ -8,6 +8,7 @@ import com.dwl.common.enums.EnableStatus;
 import com.dwl.common.enums.ErrorCode;
 import com.dwl.common.enums.SourceType;
 import com.dwl.common.enums.knowledge.KnowledgeDocumentStatus;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.common.util.BeanCopyUtils;
 import com.dwl.common.util.StringUtils;
@@ -54,10 +55,7 @@ public class IngestKnowledgeDocumentCommandHandler {
      * @return 文档 ID
      */
     public Long handle(IngestKnowledgeDocumentCommand command) {
-        KnowledgeBase knowledgeBase = knowledgeBaseRepository.findById(command.getBaseId());
-        if (Objects.isNull(knowledgeBase)) {
-            throw new BusinessException(ErrorCode.KNOWLEDGE_BASE_NOT_FOUND);
-        }
+        KnowledgeBase knowledgeBase = BusinessAssert.requireFound(knowledgeBaseRepository.findById(command.getBaseId()), ErrorCode.KNOWLEDGE_BASE_NOT_FOUND);
         if (!EnableStatus.isEnabled(knowledgeBase.getStatus())) {
             throw new BusinessException(ErrorCode.KNOWLEDGE_BASE_DISABLED);
         }

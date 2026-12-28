@@ -1,6 +1,7 @@
 package com.dwl.service.test_management.application.handler.link;
 
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.test_management.aggregate.BusinessLink;
 import com.dwl.model.domain.test_management.repository.BusinessLinkRepository;
@@ -33,10 +34,7 @@ public class DeleteBusinessLinkCommandHandler {
      */
     @Transactional(rollbackFor = Exception.class)
     public void handle(Long id) {
-        BusinessLink businessLink = businessLinkRepository.findById(id);
-        if (Objects.isNull(businessLink)) {
-            throw new BusinessException(ErrorCode.BUSINESS_LINK_NOT_FOUND);
-        }
+        BusinessLink businessLink = BusinessAssert.requireFound(businessLinkRepository.findById(id), ErrorCode.BUSINESS_LINK_NOT_FOUND);
         businessLinkRepository.deleteById(businessLink.getId());
         log.info("业务链路已逻辑删除：id={}，linkNo={}",
                 businessLink.getId(), businessLink.getLinkNo());

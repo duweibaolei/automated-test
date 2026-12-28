@@ -1,6 +1,7 @@
 package com.dwl.service.execution.application.handler.node.command.lifecycle;
 
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.execution.aggregate.ExecNode;
 import com.dwl.model.domain.execution.repository.ExecNodeRepository;
@@ -34,10 +35,7 @@ public class DisableExecNodeCommandHandler {
      */
     @Transactional(rollbackFor = Exception.class)
     public void handle(DisableExecNodeCommand command) {
-        ExecNode node = execNodeRepository.findById(command.getNodeId());
-        if (Objects.isNull(node)) {
-            throw new BusinessException(ErrorCode.EXEC_NODE_NOT_FOUND);
-        }
+        ExecNode node = BusinessAssert.requireFound(execNodeRepository.findById(command.getNodeId()), ErrorCode.EXEC_NODE_NOT_FOUND);
         node.disable();
         execNodeRepository.save(node);
         log.info("执行节点已停用：id={}，name={}", node.getId(), node.getNodeName());

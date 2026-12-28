@@ -5,23 +5,18 @@ import com.dwl.ai.client.dto.casegen.CaseGenerationRequest;
 import com.dwl.ai.client.dto.casegen.CaseGenerationResult;
 import com.dwl.ai.client.dto.casegen.GeneratedTestCase;
 import com.dwl.ai.client.dto.casegen.TestStep;
-import com.dwl.ai.client.dto.knowledge.KnowledgeContextItem;
-import com.dwl.ai.client.dto.memory.MemoryContextItem;
 import com.dwl.common.enums.ErrorCode;
 import com.dwl.common.enums.ai.client.AiLlmStatus;
 import com.dwl.common.enums.ai.client.AiResultSource;
 import com.dwl.common.exception.ai.client.AiServiceException;
 import com.dwl.common.util.BeanCopyUtils;
 import com.dwl.common.util.StringUtils;
-import com.dwl.model.domain.agent.port.AgentMemoryRecallPort;
-import com.dwl.model.domain.agent.port.AgentMemorySnippet;
-import com.dwl.model.domain.knowledge.port.KnowledgeSearchPort;
-import com.dwl.model.domain.knowledge.port.KnowledgeSnippet;
 import com.dwl.service.test_management.application.port.AiCaseGenerationPort;
 import com.dwl.service.test_management.application.port.dto.AiCaseGenerationRequest;
 import com.dwl.service.test_management.application.port.dto.AiCaseGenerationResult;
 import com.dwl.service.test_management.application.port.dto.AiGeneratedCaseDraft;
 import com.dwl.service.test_management.application.port.dto.AiGeneratedStep;
+import com.dwl.service.ai.AiContextAssembler;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -54,16 +49,8 @@ public class AiServiceCaseGenerationAdapter implements AiCaseGenerationPort {
     /** 协作依赖：{@link AiServiceClient} */
     private final AiServiceClient aiServiceClient;
 
-    /**
-     * 知识检索端口
-     *
-     */
-    private final KnowledgeSearchPort knowledgeSearchPort;
-
-    /**
-     * 记忆召回端口
-     */
-    private final AgentMemoryRecallPort agentMemoryRecallPort;
+    /** 协作依赖：{@link AiContextAssembler} */
+    private final AiContextAssembler aiContextAssembler;
 
     /**
      * 生成用例草稿
@@ -111,8 +98,9 @@ public class AiServiceCaseGenerationAdapter implements AiCaseGenerationPort {
     private CaseGenerationRequest toAiRequest(AiCaseGenerationRequest request) {
         return BeanCopyUtils.copy(request, CaseGenerationRequest.class, (source, target) -> {
             target.setRequirement(nullToEmpty(source.getRequirement()));
-            target.setKnowledgeContext(searchContext(buildQuery(source)));
-            target.setMemoryContext(searchMemoryContext(buildQuery(source)));
+            AiContextAssembler.AiContext context = aiContextAssembler.assemble(buildQuery(source), "用例生成");
+            target.setKnowledgeContext(context.knowledgeContext());
+            target.setMemoryContext(context.memoryContext());
         });
     }
 
@@ -128,69 +116,6 @@ public class AiServiceCaseGenerationAdapter implements AiCaseGenerationPort {
         return (description + " " + requirement).trim();
     }
 
-    /**
-     * 检索知识上下文，失败时降级为空列表
-     *
-     * @param query 查询文本
-     * @return 知识上下文
-     */
-    private List<KnowledgeContextItem> searchContext(String query) {
-        if (!StringUtils.isNotNull(query)) {
-            return List.of();
-        }
-        try {
-            return knowledgeSearchPort.search(null, query, 0).stream()
-                    .filter(Objects::nonNull)
-                    .map(this::toContextItem)
-                    .toList();
-        } catch (RuntimeException exception) {
-            log.warn("用例生成的知识检索失败，将在无上下文情况下继续：{}",
-                    exception.getMessage());
-            return List.of();
-        }
-    }
-
-    /**
-     * 命中片段转知识上下文
-     *
-     * @param snippet 命中片段
-     * @return 知识上下文项
-     */
-    private KnowledgeContextItem toContextItem(KnowledgeSnippet snippet) {
-        return BeanCopyUtils.copy(snippet, KnowledgeContextItem.class);
-    }
-
-    /**
-     * 召回记忆上下文，失败时降级为空列表
-     *
-     * @param query 查询文本
-     * @return 记忆上下文
-     */
-    private List<MemoryContextItem> searchMemoryContext(String query) {
-        if (!StringUtils.isNotNull(query)) {
-            return List.of();
-        }
-        try {
-            return agentMemoryRecallPort.recall(query, 0).stream()
-                    .filter(Objects::nonNull)
-                    .map(this::toMemoryContextItem)
-                    .toList();
-        } catch (RuntimeException exception) {
-            log.warn("用例生成的记忆召回失败，将在无记忆上下文情况下继续：{}",
-                    exception.getMessage());
-            return List.of();
-        }
-    }
-
-    /**
-     * 记忆片段转记忆上下文
-     *
-     * @param snippet 记忆片段
-     * @return 记忆上下文项
-     */
-    private MemoryContextItem toMemoryContextItem(AgentMemorySnippet snippet) {
-        return BeanCopyUtils.copy(snippet, MemoryContextItem.class);
-    }
 
     /**
      * 转换单条用例

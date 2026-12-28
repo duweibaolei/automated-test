@@ -1,6 +1,7 @@
 package com.dwl.service.system.application.handler.permission.command;
 
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.common.util.StringUtils;
 import com.dwl.model.domain.system.aggregate.Permission;
@@ -38,10 +39,7 @@ public class UpdatePermissionCommandHandler {
     @Transactional(rollbackFor = Exception.class)
     public void handle(UpdatePermissionCommand command) {
         // 1. 加载聚合根
-        Permission permission = permissionRepository.findById(command.getPermissionId());
-        if (Objects.isNull(permission)) {
-            throw new BusinessException(ErrorCode.PERMISSION_NOT_FOUND);
-        }
+        Permission permission = BusinessAssert.requireFound(permissionRepository.findById(command.getPermissionId()), ErrorCode.PERMISSION_NOT_FOUND);
 
         // 2. 权限编码变更时判重并更新
         if (StringUtils.isNotNull(command.get(Permission::getPermissionCode))

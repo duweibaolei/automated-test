@@ -1,6 +1,7 @@
 package com.dwl.service.test_management.application.handler.testcase.command.step;
 
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.test_management.entity.CaseStep;
 import com.dwl.model.domain.test_management.repository.TestCaseRepository;
@@ -39,10 +40,7 @@ public class DeleteCaseStepCommandHandler {
      */
     @Transactional(rollbackFor = Exception.class)
     public void handle(DeleteCaseStepCommand command) {
-        CaseStep existing = testCaseRepository.findStep(command.getCaseId(), command.getStepId());
-        if (Objects.isNull(existing)) {
-            throw new BusinessException(ErrorCode.CASE_STEP_NOT_FOUND);
-        }
+        CaseStep existing = BusinessAssert.requireFound(testCaseRepository.findStep(command.getCaseId(), command.getStepId()), ErrorCode.CASE_STEP_NOT_FOUND);
 
         testCaseRepository.removeStep(command.getCaseId(), command.getStepId());
         List<Long> remainingIds = testCaseRepository.findSteps(command.getCaseId()).stream()

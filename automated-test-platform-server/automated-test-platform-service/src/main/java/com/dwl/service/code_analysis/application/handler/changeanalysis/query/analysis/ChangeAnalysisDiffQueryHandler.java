@@ -1,6 +1,7 @@
 package com.dwl.service.code_analysis.application.handler.changeanalysis.query.analysis;
 
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.dao.code_analysis.mapper.ChangeAnalysisMapper;
 import com.dwl.model.domain.code_analysis.aggregate.ChangeAnalysis;
@@ -33,10 +34,7 @@ public class ChangeAnalysisDiffQueryHandler {
      * @return 差异视图
      */
     public ChangeAnalysisDiffVO handle(Long analysisId) {
-        ChangeAnalysis analysis = changeAnalysisMapper.selectById(analysisId);
-        if (Objects.isNull(analysis)) {
-            throw new BusinessException(ErrorCode.CHANGE_ANALYSIS_NOT_FOUND);
-        }
+        ChangeAnalysis analysis = BusinessAssert.requireFound(changeAnalysisMapper.selectById(analysisId), ErrorCode.CHANGE_ANALYSIS_NOT_FOUND);
         return ChangeAnalysisDiffVO.builder()
                 .diff(Objects.isNull(analysis.getDiffPatch()) ? "" : analysis.getDiffPatch())
                 .truncated(Objects.equals(analysis.getDiffPatchTruncated(), 1))

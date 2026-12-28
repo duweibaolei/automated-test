@@ -1,6 +1,7 @@
 package com.dwl.service.test_management.application.handler.link;
 
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.test_management.aggregate.BusinessLink;
 import com.dwl.model.domain.test_management.entity.LinkNode;
@@ -47,10 +48,7 @@ public class RebuildBusinessLinkCommandHandler {
         if (Objects.isNull(command) || Objects.isNull(command.getLinkId()) || Objects.isNull(command.getAnalysisId())) {
             throw new BusinessException(ErrorCode.BAD_REQUEST);
         }
-        BusinessLink businessLink = businessLinkRepository.findById(command.getLinkId());
-        if (Objects.isNull(businessLink)) {
-            throw new BusinessException(ErrorCode.BUSINESS_LINK_NOT_FOUND);
-        }
+        BusinessLink businessLink = BusinessAssert.requireFound(businessLinkRepository.findById(command.getLinkId()), ErrorCode.BUSINESS_LINK_NOT_FOUND);
 
         List<AffectedScopeSnapshot> scopes = affectedScopeQueryPort.findScopeSnapshots(command.getAnalysisId());
         List<LinkNode> nodes = BusinessLinkNodePolicy.buildNodes(businessLink.getId(), scopes);

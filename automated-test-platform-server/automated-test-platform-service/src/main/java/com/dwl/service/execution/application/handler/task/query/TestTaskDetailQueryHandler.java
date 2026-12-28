@@ -2,6 +2,7 @@ package com.dwl.service.execution.application.handler.task.query;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.dao.execution.mapper.task.TaskCaseRelationMapper;
 import com.dwl.dao.execution.mapper.task.TestTaskMapper;
@@ -48,10 +49,7 @@ public class TestTaskDetailQueryHandler {
      * @return 任务详情
      */
     public TestTaskDetailVO handle(TestTaskDetailQuery query) {
-        TestTask testTask = testTaskMapper.selectById(query.getTaskId());
-        if (Objects.isNull(testTask)) {
-            throw new BusinessException(ErrorCode.TASK_NOT_FOUND);
-        }
+        TestTask testTask = BusinessAssert.requireFound(testTaskMapper.selectById(query.getTaskId()), ErrorCode.TASK_NOT_FOUND);
 
         List<TaskCaseRelation> relations = taskCaseRelationMapper.selectList(
                 new LambdaQueryWrapper<TaskCaseRelation>()

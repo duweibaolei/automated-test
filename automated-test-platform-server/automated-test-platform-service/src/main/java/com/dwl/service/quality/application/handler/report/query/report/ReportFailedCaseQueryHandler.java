@@ -2,6 +2,7 @@ package com.dwl.service.quality.application.handler.report.query.report;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.dao.quality.mapper.AiRootCauseMapper;
 import com.dwl.dao.quality.mapper.ManualFailureMarkMapper;
@@ -61,10 +62,7 @@ public class ReportFailedCaseQueryHandler {
      * @return 失败用例列表
      */
     public List<FailedCaseVO> handle(Long reportId) {
-        TestReport report = testReportMapper.selectById(reportId);
-        if (Objects.isNull(report)) {
-            throw new BusinessException(ErrorCode.REPORT_NOT_FOUND);
-        }
+        TestReport report = BusinessAssert.requireFound(testReportMapper.selectById(reportId), ErrorCode.REPORT_NOT_FOUND);
         List<Long> executionIds = reportExecutionRelationMapper.selectList(
                         new LambdaQueryWrapper<ReportExecutionRelation>()
                                 .eq(ReportExecutionRelation::getReportId, reportId)

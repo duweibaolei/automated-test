@@ -1,6 +1,7 @@
 package com.dwl.service.execution.application.handler.task.command.run;
 
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.execution.aggregate.TaskExecution;
 import com.dwl.model.domain.execution.aggregate.TestTask;
@@ -51,10 +52,7 @@ public class RerunFailedCasesCommandHandler {
      */
     @Transactional(rollbackFor = Exception.class)
     public Long handle(RerunFailedCasesCommand command) {
-        TestTask task = testTaskRepository.findWithCaseRelationsById(command.getTaskId());
-        if (Objects.isNull(task)) {
-            throw new BusinessException(ErrorCode.TASK_NOT_FOUND);
-        }
+        TestTask task = BusinessAssert.requireFound(testTaskRepository.findWithCaseRelationsById(command.getTaskId()), ErrorCode.TASK_NOT_FOUND);
         if (!TestTask.rerunnableStatuses().contains(task.getStatus())) {
             throw new BusinessException(ErrorCode.TASK_STATUS_NOT_ALLOWED,
                     "仅已完成或执行失败的任务可重跑失败用例：" + task.getStatus());

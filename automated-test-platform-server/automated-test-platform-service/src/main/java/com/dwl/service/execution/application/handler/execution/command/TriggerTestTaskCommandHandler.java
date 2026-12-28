@@ -3,6 +3,7 @@ package com.dwl.service.execution.application.handler.execution.command;
 import com.dwl.common.enums.EnableStatus;
 import com.dwl.common.enums.ErrorCode;
 import com.dwl.common.enums.execution.ExecutionTaskStatus;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.common.util.StringUtils;
 import com.dwl.model.domain.execution.aggregate.TaskExecution;
@@ -18,6 +19,7 @@ import com.dwl.model.domain.execution.repository.TestTaskRepository;
 import com.dwl.model.domain.execution.support.ExecutionAttemptSupport;
 import com.dwl.service.execution.application.command.lifecycle.TriggerTestTaskCommand;
 import com.dwl.service.execution.application.service.dispatch.TaskExecutionDispatcher;
+import com.dwl.service.execution.application.support.ExecutionEnvironmentSupport;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -62,10 +64,7 @@ public class TriggerTestTaskCommandHandler {
      */
     @Transactional(rollbackFor = Exception.class)
     public void handle(TriggerTestTaskCommand command) {
-        TestTask testTask = testTaskRepository.findWithCaseRelationsById(command.getTaskId());
-        if (Objects.isNull(testTask)) {
-            throw new BusinessException(ErrorCode.TASK_NOT_FOUND);
-        }
+        TestTask testTask = BusinessAssert.requireFound(testTaskRepository.findWithCaseRelationsById(command.getTaskId()), ErrorCode.TASK_NOT_FOUND);
         if (!ExecutionTaskStatus.PENDING.getCode().equals(testTask.getStatus())) {
             throw new BusinessException(ErrorCode.TASK_STATUS_NOT_ALLOWED,
                     "任务当前状态不允许触发执行：" + testTask.getStatus());
@@ -130,7 +129,7 @@ public class TriggerTestTaskCommandHandler {
             Long envId = resolveEnvId(testTask, caseContext);
             EnvironmentContext environment = environmentCache.computeIfAbsent(envId,
                     id -> executionEnvironmentPort.findEnvironment(id).orElse(null));
-            validateEnvironment(caseId, environment);
+            ExecutionEnvironmentSupport.validateEnvironment(caseId, environment);
         }
     }
 
@@ -172,24 +171,4 @@ public class TriggerTestTaskCommandHandler {
         return caseEnvId;
     }
 
-    /**
-     * 校验环境可用性
-     *
-     * @param caseId      用例 ID
-     * @param environment 环境上下文
-     */
-    private void validateEnvironment(Long caseId, EnvironmentContext environment) {
-        if (Objects.isNull(environment)) {
-            throw new BusinessException(ErrorCode.TASK_ENV_NOT_CONFIGURED,
-                    CASE_ENV_MISSING_MESSAGE_PREFIX + caseId);
-        }
-        if (!EnableStatus.isEnabled(environment.status())) {
-            throw new BusinessException(ErrorCode.TASK_ENV_DISABLED,
-                    CASE_ENV_DISABLED_MESSAGE_PREFIX + caseId);
-        }
-        if (!StringUtils.isNotNull(environment.baseUrl())) {
-            throw new BusinessException(ErrorCode.TASK_ENV_NOT_CONFIGURED,
-                    CASE_ENV_BASE_URL_MISSING_MESSAGE_PREFIX + caseId);
-        }
-    }
 }

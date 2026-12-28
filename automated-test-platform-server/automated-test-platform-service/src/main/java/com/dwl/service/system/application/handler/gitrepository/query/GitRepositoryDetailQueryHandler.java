@@ -1,6 +1,7 @@
 package com.dwl.service.system.application.handler.gitrepository.query;
 
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.dao.system.mapper.gitrepository.GitRepositoryMapper;
 import com.dwl.model.domain.system.aggregate.GitRepository;
@@ -34,10 +35,7 @@ public class GitRepositoryDetailQueryHandler {
      * @return Git 仓库配置 VO
      */
     public GitRepositoryVO handle(GitRepositoryDetailQuery query) {
-        GitRepository gitRepository = gitRepositoryMapper.selectById(query.getRepoId());
-        if (Objects.isNull(gitRepository)) {
-            throw new BusinessException(ErrorCode.GIT_REPOSITORY_NOT_FOUND);
-        }
+        GitRepository gitRepository = BusinessAssert.requireFound(gitRepositoryMapper.selectById(query.getRepoId()), ErrorCode.GIT_REPOSITORY_NOT_FOUND);
 
         return GitRepositoryVO.from(gitRepository);
     }

@@ -1,6 +1,7 @@
 package com.dwl.service.execution.application.handler.node.command.heartbeat;
 
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.execution.aggregate.ExecNode;
 import com.dwl.model.domain.execution.repository.ExecNodeRepository;
@@ -35,10 +36,7 @@ public class ExecNodeHeartbeatCommandHandler {
      */
     @Transactional(rollbackFor = Exception.class)
     public void handle(ExecNodeHeartbeatCommand command) {
-        ExecNode node = execNodeRepository.findById(command.getNodeId());
-        if (Objects.isNull(node)) {
-            throw new BusinessException(ErrorCode.EXEC_NODE_NOT_FOUND);
-        }
+        ExecNode node = BusinessAssert.requireFound(execNodeRepository.findById(command.getNodeId()), ErrorCode.EXEC_NODE_NOT_FOUND);
         node.heartbeat();
         execNodeRepository.save(node);
         log.debug("执行节点心跳：id={}，name={}", node.getId(), node.getNodeName());

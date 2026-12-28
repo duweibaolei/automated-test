@@ -1,6 +1,7 @@
 package com.dwl.service.execution.application.handler.task.command.task;
 
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.execution.aggregate.TestTask;
 import com.dwl.model.domain.execution.repository.TestTaskRepository;
@@ -34,10 +35,7 @@ public class DeleteTestTaskCommandHandler {
      */
     @Transactional(rollbackFor = Exception.class)
     public void handle(DeleteTestTaskCommand command) {
-        TestTask testTask = testTaskRepository.findById(command.getTaskId());
-        if (Objects.isNull(testTask)) {
-            throw new BusinessException(ErrorCode.TASK_NOT_FOUND);
-        }
+        TestTask testTask = BusinessAssert.requireFound(testTaskRepository.findById(command.getTaskId()), ErrorCode.TASK_NOT_FOUND);
         testTaskRepository.deleteById(testTask.getId());
         log.info("测试任务已删除：id={}，taskNo={}", testTask.getId(), testTask.getTaskNo());
     }

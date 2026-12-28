@@ -1,6 +1,7 @@
 package com.dwl.service.system.application.handler.gitrepository.command;
 
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.system.aggregate.GitRepository;
 import com.dwl.model.domain.system.repository.GitRepositoryRepository;
@@ -37,10 +38,7 @@ public class DeleteGitRepositoryCommandHandler {
     @Transactional(rollbackFor = Exception.class)
     public void handle(DeleteGitRepositoryCommand command) {
         // 1. 加载聚合根
-        GitRepository gitRepository = gitRepositoryRepository.findById(command.getRepoId());
-        if (Objects.isNull(gitRepository)) {
-            throw new BusinessException(ErrorCode.GIT_REPOSITORY_NOT_FOUND);
-        }
+        GitRepository gitRepository = BusinessAssert.requireFound(gitRepositoryRepository.findById(command.getRepoId()), ErrorCode.GIT_REPOSITORY_NOT_FOUND);
 
         /* 2. 委托仓储执行逻辑删除
          * 说明：全局 logic-delete-field 会把 is_delete 排除出 updateById，聚合根 delete() 后

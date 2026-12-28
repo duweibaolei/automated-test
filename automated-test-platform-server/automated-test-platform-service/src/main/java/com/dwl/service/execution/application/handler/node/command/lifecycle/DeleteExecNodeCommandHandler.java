@@ -2,6 +2,7 @@ package com.dwl.service.execution.application.handler.node.command.lifecycle;
 
 import com.dwl.common.enums.ErrorCode;
 import com.dwl.common.enums.execution.ExecNodeStatus;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.execution.aggregate.ExecNode;
 import com.dwl.model.domain.execution.repository.ExecNodeRepository;
@@ -35,10 +36,7 @@ public class DeleteExecNodeCommandHandler {
      */
     @Transactional(rollbackFor = Exception.class)
     public void handle(DeleteExecNodeCommand command) {
-        ExecNode node = execNodeRepository.findById(command.getNodeId());
-        if (Objects.isNull(node)) {
-            throw new BusinessException(ErrorCode.EXEC_NODE_NOT_FOUND);
-        }
+        ExecNode node = BusinessAssert.requireFound(execNodeRepository.findById(command.getNodeId()), ErrorCode.EXEC_NODE_NOT_FOUND);
         if (ExecNodeStatus.BUSY.getCode().equals(node.getStatus())) {
             throw new BusinessException(ErrorCode.BAD_REQUEST, "节点有执行中的任务，请先停用并等待任务结束");
         }

@@ -2,6 +2,7 @@ package com.dwl.service.system.application.handler.dict.query;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.dao.system.mapper.dict.DictDataMapper;
 import com.dwl.dao.system.mapper.dict.DictTypeMapper;
@@ -45,10 +46,7 @@ public class DictDataListQueryHandler {
         // 1. 校验字典类型存在
         LambdaQueryWrapper<DictType> typeWrapper = new LambdaQueryWrapper<DictType>()
                 .eq(DictType::getDictType, query.getDictType());
-        DictType dictType = dictTypeMapper.selectOne(typeWrapper);
-        if (Objects.isNull(dictType)) {
-            throw new BusinessException(ErrorCode.DICT_TYPE_NOT_FOUND);
-        }
+        DictType dictType = BusinessAssert.requireFound(dictTypeMapper.selectOne(typeWrapper), ErrorCode.DICT_TYPE_NOT_FOUND);
 
         // 2. 查询该类型下的全部数据项 (按排序升序)
         LambdaQueryWrapper<DictData> wrapper = new LambdaQueryWrapper<DictData>()

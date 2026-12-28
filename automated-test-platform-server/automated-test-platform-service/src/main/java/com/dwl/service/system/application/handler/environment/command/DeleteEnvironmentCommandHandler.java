@@ -1,6 +1,7 @@
 package com.dwl.service.system.application.handler.environment.command;
 
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.system.aggregate.Environment;
 import com.dwl.model.domain.system.repository.EnvironmentRepository;
@@ -37,10 +38,7 @@ public class DeleteEnvironmentCommandHandler {
     @Transactional(rollbackFor = Exception.class)
     public void handle(DeleteEnvironmentCommand command) {
         // 1. 加载聚合根
-        Environment environment = environmentRepository.findById(command.getEnvId());
-        if (Objects.isNull(environment)) {
-            throw new BusinessException(ErrorCode.ENV_NOT_FOUND);
-        }
+        Environment environment = BusinessAssert.requireFound(environmentRepository.findById(command.getEnvId()), ErrorCode.ENV_NOT_FOUND);
 
         // 2. 调用聚合根方法逻辑删除
         environment.delete();

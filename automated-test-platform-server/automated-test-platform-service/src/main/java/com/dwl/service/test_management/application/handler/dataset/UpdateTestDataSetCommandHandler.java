@@ -1,6 +1,7 @@
 package com.dwl.service.test_management.application.handler.dataset;
 
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.common.util.json.JsonUtils;
 import com.dwl.model.domain.test_management.aggregate.TestDataSet;
@@ -40,10 +41,7 @@ public class UpdateTestDataSetCommandHandler {
     @Transactional(rollbackFor = Exception.class)
     public void handle(Long id, TestDataSetUpdateCommand command) {
         // 1. 加载聚合根
-        TestDataSet testDataSet = testDataSetRepository.findById(id);
-        if (Objects.isNull(testDataSet)) {
-            throw new BusinessException(ErrorCode.DATA_SET_NOT_FOUND);
-        }
+        TestDataSet testDataSet = BusinessAssert.requireFound(testDataSetRepository.findById(id), ErrorCode.DATA_SET_NOT_FOUND);
 
         // 2. 校验数据内容必须是合法的 JSON 对象
         requireJsonObject(command.getDataJson());

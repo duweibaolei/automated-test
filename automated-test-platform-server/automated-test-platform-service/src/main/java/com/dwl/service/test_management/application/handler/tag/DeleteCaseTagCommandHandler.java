@@ -1,6 +1,7 @@
 package com.dwl.service.test_management.application.handler.tag;
 
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.test_management.aggregate.CaseTag;
 import com.dwl.model.domain.test_management.repository.CaseTagRepository;
@@ -33,10 +34,7 @@ public class DeleteCaseTagCommandHandler {
      */
     @Transactional(rollbackFor = Exception.class)
     public void handle(Long id) {
-        CaseTag caseTag = caseTagRepository.findById(id);
-        if (Objects.isNull(caseTag)) {
-            throw new BusinessException(ErrorCode.TAG_NOT_FOUND);
-        }
+        CaseTag caseTag = BusinessAssert.requireFound(caseTagRepository.findById(id), ErrorCode.TAG_NOT_FOUND);
         caseTagRepository.deleteById(caseTag.getId());
         log.info("用例标签已逻辑删除：id={}，tagName={}", caseTag.getId(), caseTag.getTagName());
     }

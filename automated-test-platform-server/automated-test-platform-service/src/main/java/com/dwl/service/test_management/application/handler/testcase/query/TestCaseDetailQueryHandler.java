@@ -2,6 +2,7 @@ package com.dwl.service.test_management.application.handler.testcase.query;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.dao.test_management.mapper.testcase.TestCaseMapper;
 import com.dwl.dao.test_management.mapper.testcase.scope.CaseScopeRelationMapper;
@@ -51,10 +52,7 @@ public class TestCaseDetailQueryHandler {
      * @return 用例详情
      */
     public TestCaseDetailVO handle(TestCaseDetailQuery query) {
-        TestCase testCase = testCaseMapper.selectById(query.getCaseId());
-        if (Objects.isNull(testCase)) {
-            throw new BusinessException(ErrorCode.CASE_NOT_FOUND);
-        }
+        TestCase testCase = BusinessAssert.requireFound(testCaseMapper.selectById(query.getCaseId()), ErrorCode.CASE_NOT_FOUND);
         List<CaseScopeRelation> relations = caseScopeRelationMapper.selectList(
                 new LambdaQueryWrapper<CaseScopeRelation>()
                         .eq(CaseScopeRelation::getCaseId, testCase.getId())

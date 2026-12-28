@@ -2,6 +2,7 @@ package com.dwl.service.quality.application.handler.defect.command.mutation;
 
 import com.dwl.common.enums.ErrorCode;
 import com.dwl.common.enums.quality.DefectSeverity;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.quality.aggregate.DefectRecord;
 import com.dwl.model.domain.quality.repository.DefectRecordRepository;
@@ -37,10 +38,7 @@ public class UpdateDefectCommandHandler {
      */
     @Transactional(rollbackFor = Exception.class)
     public void handle(UpdateDefectCommand command) {
-        DefectRecord defect = defectRecordRepository.findById(command.getDefectId());
-        if (Objects.isNull(defect)) {
-            throw new BusinessException(ErrorCode.DEFECT_NOT_FOUND);
-        }
+        DefectRecord defect = BusinessAssert.requireFound(defectRecordRepository.findById(command.getDefectId()), ErrorCode.DEFECT_NOT_FOUND);
         if (Objects.isNull(DefectSeverity.fromCode(command.getSeverity()))) {
             throw new BusinessException(ErrorCode.BAD_REQUEST, INVALID_SEVERITY_MESSAGE);
         }

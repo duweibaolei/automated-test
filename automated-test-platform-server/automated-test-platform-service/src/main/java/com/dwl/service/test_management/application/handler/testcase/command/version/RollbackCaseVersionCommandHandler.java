@@ -1,6 +1,7 @@
 package com.dwl.service.test_management.application.handler.testcase.command.version;
 
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.common.util.json.JsonUtils;
 import com.dwl.model.domain.test_management.aggregate.TestCase;
@@ -48,18 +49,12 @@ public class RollbackCaseVersionCommandHandler {
     @Transactional(rollbackFor = Exception.class)
     public void handle(RollbackCaseVersionCommand command) {
         Long caseId = command.getCaseId();
-        TestCase testCase = testCaseRepository.findById(caseId);
-        if (Objects.isNull(testCase)) {
-            throw new BusinessException(ErrorCode.CASE_NOT_FOUND);
-        }
+        TestCase testCase = BusinessAssert.requireFound(testCaseRepository.findById(caseId), ErrorCode.CASE_NOT_FOUND);
         if (Objects.nonNull(command.getExpectedVersion())
                 && !command.getExpectedVersion().equals(testCase.getVersion())) {
             throw new BusinessException(ErrorCode.CASE_VERSION_CONFLICT);
         }
-        CaseVersion target = testCaseRepository.findVersion(caseId, command.getVersion());
-        if (Objects.isNull(target)) {
-            throw new BusinessException(ErrorCode.CASE_VERSION_NOT_FOUND);
-        }
+        CaseVersion target = BusinessAssert.requireFound(testCaseRepository.findVersion(caseId, command.getVersion()), ErrorCode.CASE_VERSION_NOT_FOUND);
 
         JsonNode snapshot = parseSnapshot(target);
         Long operatorId = SecurityUtil.getCurrentUserId();

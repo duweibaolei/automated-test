@@ -1,6 +1,7 @@
 package com.dwl.service.test_management.application.handler.tag;
 
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.test_management.aggregate.CaseTag;
 import com.dwl.model.domain.test_management.repository.CaseTagRepository;
@@ -35,10 +36,7 @@ public class UpdateCaseTagCommandHandler {
      */
     @Transactional(rollbackFor = Exception.class)
     public void handle(Long id, CaseTagUpdateCommand command) {
-        CaseTag caseTag = caseTagRepository.findById(id);
-        if (Objects.isNull(caseTag)) {
-            throw new BusinessException(ErrorCode.TAG_NOT_FOUND);
-        }
+        CaseTag caseTag = BusinessAssert.requireFound(caseTagRepository.findById(id), ErrorCode.TAG_NOT_FOUND);
         caseTag.rename(command.getTagName(), command.getTagColor());
         caseTagRepository.save(caseTag);
         log.info("用例标签已更新：id={}，tagName={}", caseTag.getId(), caseTag.getTagName());

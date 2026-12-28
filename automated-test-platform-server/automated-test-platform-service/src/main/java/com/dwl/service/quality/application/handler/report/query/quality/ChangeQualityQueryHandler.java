@@ -2,6 +2,7 @@ package com.dwl.service.quality.application.handler.report.query.quality;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.common.util.BeanCopyUtils;
 import com.dwl.dao.quality.mapper.ChangeCaseQualityStatMapper;
@@ -46,10 +47,7 @@ public class ChangeQualityQueryHandler {
      * @return 变更质量结果
      */
     public ChangeQualityResultVO handle(Long reportId) {
-        TestReport report = testReportMapper.selectById(reportId);
-        if (Objects.isNull(report)) {
-            throw new BusinessException(ErrorCode.REPORT_NOT_FOUND);
-        }
+        TestReport report = BusinessAssert.requireFound(testReportMapper.selectById(reportId), ErrorCode.REPORT_NOT_FOUND);
         ChangeQualityResultVO.ChangeOverview emptyOverview = ChangeQualityResultVO.ChangeOverview.builder()
                 .analysisTotal(0).changedLines(0).avgPassRate(BigDecimal.ZERO).newDefects(0).build();
         Long analysisId = reportSourcePort.findTaskAnalysisId(report.getTaskId());

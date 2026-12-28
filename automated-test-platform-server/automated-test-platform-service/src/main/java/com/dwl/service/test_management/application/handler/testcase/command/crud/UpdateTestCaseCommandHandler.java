@@ -2,6 +2,7 @@ package com.dwl.service.test_management.application.handler.testcase.command.cru
 
 import com.dwl.common.enums.ErrorCode;
 import com.dwl.common.enums.SourceType;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.test_management.aggregate.TestCase;
 import com.dwl.model.domain.test_management.repository.TestCaseRepository;
@@ -39,10 +40,7 @@ public class UpdateTestCaseCommandHandler {
     @Transactional(rollbackFor = Exception.class)
     public void handle(UpdateTestCaseCommand command) {
         // 1. 加载聚合根
-        TestCase testCase = testCaseRepository.findById(command.getCaseId());
-        if (Objects.isNull(testCase)) {
-            throw new BusinessException(ErrorCode.CASE_NOT_FOUND);
-        }
+        TestCase testCase = BusinessAssert.requireFound(testCaseRepository.findById(command.getCaseId()), ErrorCode.CASE_NOT_FOUND);
 
         // 2. 聚合根内完成部分更新与状态校验
         testCase.updateBasicInfo(command.getCaseName(), command.getModuleName(),

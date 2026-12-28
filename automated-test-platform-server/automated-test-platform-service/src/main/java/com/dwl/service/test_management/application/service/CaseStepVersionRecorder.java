@@ -1,6 +1,7 @@
 package com.dwl.service.test_management.application.service;
 
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.common.util.json.JsonUtils;
 import com.dwl.model.domain.test_management.aggregate.TestCase;
@@ -55,10 +56,7 @@ public class CaseStepVersionRecorder {
      */
     @Transactional(rollbackFor = Exception.class)
     public void record(Long caseId, String changeSummary, Long modifiedBy) {
-        TestCase testCase = testCaseRepository.findById(caseId);
-        if (Objects.isNull(testCase)) {
-            throw new BusinessException(ErrorCode.CASE_NOT_FOUND);
-        }
+        TestCase testCase = BusinessAssert.requireFound(testCaseRepository.findById(caseId), ErrorCode.CASE_NOT_FOUND);
 
         // 刷新最后修改人并保存，版本号由乐观锁插件自增
         testCase.updateBasicInfo(null, null, null, null, null, null, null, modifiedBy);
@@ -79,10 +77,7 @@ public class CaseStepVersionRecorder {
      */
     @Transactional(rollbackFor = Exception.class)
     public void recordSnapshot(Long caseId, String changeSummary, Long modifiedBy) {
-        TestCase saved = testCaseRepository.findById(caseId);
-        if (Objects.isNull(saved)) {
-            throw new BusinessException(ErrorCode.CASE_NOT_FOUND);
-        }
+        TestCase saved = BusinessAssert.requireFound(testCaseRepository.findById(caseId), ErrorCode.CASE_NOT_FOUND);
         List<CaseStep> steps = testCaseRepository.findSteps(caseId);
         String snapshotJson = buildSnapshot(saved, steps, saved.getVersion());
         testCaseRepository.saveVersion(

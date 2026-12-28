@@ -1,8 +1,6 @@
 package com.dwl.service.code_analysis.infrastructure.ai;
 
 import com.dwl.ai.client.AiServiceClient;
-import com.dwl.ai.client.dto.knowledge.KnowledgeContextItem;
-import com.dwl.ai.client.dto.memory.MemoryContextItem;
 import com.dwl.ai.client.dto.risk.RiskAssessmentRequest;
 import com.dwl.ai.client.dto.risk.RiskAssessmentResult;
 import com.dwl.ai.client.dto.risk.RiskFactor;
@@ -10,13 +8,10 @@ import com.dwl.common.enums.ai.client.AiResultSource;
 import com.dwl.common.exception.ai.client.AiServiceException;
 import com.dwl.common.util.BeanCopyUtils;
 import com.dwl.common.util.StringUtils;
-import com.dwl.model.domain.agent.port.AgentMemoryRecallPort;
-import com.dwl.model.domain.agent.port.AgentMemorySnippet;
-import com.dwl.model.domain.knowledge.port.KnowledgeSearchPort;
-import com.dwl.model.domain.knowledge.port.KnowledgeSnippet;
 import com.dwl.service.code_analysis.application.port.AiRiskAssessmentPort;
 import com.dwl.service.code_analysis.application.port.dto.AiRiskAssessmentRequest;
 import com.dwl.service.code_analysis.application.port.dto.AiRiskAssessmentResult;
+import com.dwl.service.ai.AiContextAssembler;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -54,16 +49,8 @@ public class AiServiceRiskAssessmentAdapter implements AiRiskAssessmentPort {
      */
     private final AiServiceClient aiServiceClient;
 
-    /**
-     * 知识检索端口
-     *
-     */
-    private final KnowledgeSearchPort knowledgeSearchPort;
-
-    /**
-     * 记忆召回端口
-     */
-    private final AgentMemoryRecallPort agentMemoryRecallPort;
+    /** 协作依赖：{@link AiContextAssembler} */
+    private final AiContextAssembler aiContextAssembler;
 
     /**
      * 执行 AI 风险评估
@@ -108,8 +95,9 @@ public class AiServiceRiskAssessmentAdapter implements AiRiskAssessmentPort {
     private RiskAssessmentRequest toAiRequest(AiRiskAssessmentRequest request) {
         return BeanCopyUtils.copy(request, RiskAssessmentRequest.class, (source, target) -> {
             target.setChangeDescription(nullToEmpty(source.getChangeDescription()));
-            target.setKnowledgeContext(searchContext(buildQuery(source)));
-            target.setMemoryContext(searchMemoryContext(buildQuery(source)));
+            AiContextAssembler.AiContext context = aiContextAssembler.assemble(buildQuery(source), "风险评估");
+            target.setKnowledgeContext(context.knowledgeContext());
+            target.setMemoryContext(context.memoryContext());
         });
     }
 
@@ -127,69 +115,6 @@ public class AiServiceRiskAssessmentAdapter implements AiRiskAssessmentPort {
         return Objects.isNull(request.getChangedFiles()) ? "" : String.join(" ", request.getChangedFiles());
     }
 
-    /**
-     * 检索知识上下文，失败时降级为空列表
-     *
-     * @param query 查询文本
-     * @return 知识上下文
-     */
-    private List<KnowledgeContextItem> searchContext(String query) {
-        if (!StringUtils.isNotNull(query)) {
-            return List.of();
-        }
-        try {
-            return knowledgeSearchPort.search(null, query, 0).stream()
-                    .filter(Objects::nonNull)
-                    .map(this::toContextItem)
-                    .toList();
-        } catch (RuntimeException exception) {
-            log.warn("风险评估的知识检索失败，将在无上下文情况下继续：{}",
-                    exception.getMessage());
-            return List.of();
-        }
-    }
-
-    /**
-     * 命中片段转知识上下文
-     *
-     * @param snippet 命中片段
-     * @return 知识上下文项
-     */
-    private KnowledgeContextItem toContextItem(KnowledgeSnippet snippet) {
-        return BeanCopyUtils.copy(snippet, KnowledgeContextItem.class);
-    }
-
-    /**
-     * 召回记忆上下文，失败时降级为空列表
-     *
-     * @param query 查询文本
-     * @return 记忆上下文
-     */
-    private List<MemoryContextItem> searchMemoryContext(String query) {
-        if (!StringUtils.isNotNull(query)) {
-            return List.of();
-        }
-        try {
-            return agentMemoryRecallPort.recall(query, 0).stream()
-                    .filter(Objects::nonNull)
-                    .map(this::toMemoryContextItem)
-                    .toList();
-        } catch (RuntimeException exception) {
-            log.warn("风险评估的记忆召回失败，将在无记忆上下文情况下继续：{}",
-                    exception.getMessage());
-            return List.of();
-        }
-    }
-
-    /**
-     * 记忆片段转记忆上下文
-     *
-     * @param snippet 记忆片段
-     * @return 记忆上下文项
-     */
-    private MemoryContextItem toMemoryContextItem(AgentMemorySnippet snippet) {
-        return BeanCopyUtils.copy(snippet, MemoryContextItem.class);
-    }
 
     /**
      * 映射结果来源，缺失时按启发式处理

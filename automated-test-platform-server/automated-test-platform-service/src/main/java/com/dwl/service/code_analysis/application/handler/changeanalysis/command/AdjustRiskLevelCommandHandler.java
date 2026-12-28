@@ -1,6 +1,7 @@
 package com.dwl.service.code_analysis.application.handler.changeanalysis.command;
 
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.code_analysis.aggregate.ChangeAnalysis;
 import com.dwl.model.domain.code_analysis.port.AffectedCaseQueryPort;
@@ -52,10 +53,7 @@ public class AdjustRiskLevelCommandHandler {
         }
 
         // 1. 加载聚合根
-        ChangeAnalysis changeAnalysis = changeAnalysisRepository.findById(command.getAnalysisId());
-        if (Objects.isNull(changeAnalysis)) {
-            throw new BusinessException(ErrorCode.CHANGE_ANALYSIS_NOT_FOUND);
-        }
+        ChangeAnalysis changeAnalysis = BusinessAssert.requireFound(changeAnalysisRepository.findById(command.getAnalysisId()), ErrorCode.CHANGE_ANALYSIS_NOT_FOUND);
 
         // 2. 聚合根内调整风险等级
         changeAnalysis.adjustRiskLevel(command.getRiskLevelManual(), command.getRiskAdjustReason());

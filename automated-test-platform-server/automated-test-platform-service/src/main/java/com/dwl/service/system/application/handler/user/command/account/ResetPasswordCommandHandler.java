@@ -2,6 +2,7 @@ package com.dwl.service.system.application.handler.user.command.account;
 
 import com.dwl.common.ddd.DomainEventPublisher;
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.system.aggregate.User;
 import com.dwl.model.domain.system.event.UserPasswordResetEvent;
@@ -44,10 +45,7 @@ public class ResetPasswordCommandHandler {
     @Transactional(rollbackFor = Exception.class)
     public void handle(ResetPasswordCommand command) {
         // 1. 加载聚合根
-        User user = userRepository.findById(command.getUserId());
-        if (Objects.isNull(user)) {
-            throw new BusinessException(ErrorCode.USER_NOT_FOUND);
-        }
+        User user = BusinessAssert.requireFound(userRepository.findById(command.getUserId()), ErrorCode.USER_NOT_FOUND);
 
         // 2. 新密码 BCrypt 加密后覆盖（明文不落库）
         user.resetPassword(passwordEncoder.encode(command.getNewPassword()));

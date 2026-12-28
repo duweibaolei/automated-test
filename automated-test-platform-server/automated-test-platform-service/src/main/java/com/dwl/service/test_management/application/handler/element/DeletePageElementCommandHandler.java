@@ -1,6 +1,7 @@
 package com.dwl.service.test_management.application.handler.element;
 
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.test_management.aggregate.PageElement;
 import com.dwl.model.domain.test_management.repository.PageElementRepository;
@@ -33,10 +34,7 @@ public class DeletePageElementCommandHandler {
      */
     @Transactional(rollbackFor = Exception.class)
     public void handle(Long id) {
-        PageElement pageElement = pageElementRepository.findById(id);
-        if (Objects.isNull(pageElement)) {
-            throw new BusinessException(ErrorCode.ELEMENT_NOT_FOUND);
-        }
+        PageElement pageElement = BusinessAssert.requireFound(pageElementRepository.findById(id), ErrorCode.ELEMENT_NOT_FOUND);
         pageElementRepository.deleteById(pageElement.getId());
         log.info("页面元素已逻辑删除：id={}，elementCode={}",
                 pageElement.getId(), pageElement.getElementCode());

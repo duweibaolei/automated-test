@@ -2,6 +2,7 @@ package com.dwl.service.code_analysis.application.handler.changeanalysis.command
 
 import com.dwl.common.ddd.DomainEventPublisher;
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.code_analysis.aggregate.ChangeAnalysis;
 import com.dwl.model.domain.code_analysis.entity.AffectedScope;
@@ -112,10 +113,7 @@ public class AffectedScopeSelectionCommandHandler {
      * @return 变更分析聚合根
      */
     private ChangeAnalysis load(Long analysisId) {
-        ChangeAnalysis changeAnalysis = changeAnalysisRepository.findByIdWithScopes(analysisId);
-        if (Objects.isNull(changeAnalysis)) {
-            throw new BusinessException(ErrorCode.CHANGE_ANALYSIS_NOT_FOUND);
-        }
+        ChangeAnalysis changeAnalysis = BusinessAssert.requireFound(changeAnalysisRepository.findByIdWithScopes(analysisId), ErrorCode.CHANGE_ANALYSIS_NOT_FOUND);
         return changeAnalysis;
     }
 

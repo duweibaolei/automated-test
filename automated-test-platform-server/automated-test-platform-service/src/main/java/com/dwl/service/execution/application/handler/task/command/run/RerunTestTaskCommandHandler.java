@@ -1,6 +1,7 @@
 package com.dwl.service.execution.application.handler.task.command.run;
 
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.execution.aggregate.TestTask;
 import com.dwl.model.domain.execution.entity.TaskCaseRelation;
@@ -45,10 +46,7 @@ public class RerunTestTaskCommandHandler {
      */
     @Transactional(rollbackFor = Exception.class)
     public Long handle(RerunTestTaskCommand command) {
-        TestTask task = testTaskRepository.findWithCaseRelationsById(command.getTaskId());
-        if (Objects.isNull(task)) {
-            throw new BusinessException(ErrorCode.TASK_NOT_FOUND);
-        }
+        TestTask task = BusinessAssert.requireFound(testTaskRepository.findWithCaseRelationsById(command.getTaskId()), ErrorCode.TASK_NOT_FOUND);
         List<Long> caseIds = task.getCaseRelations().stream()
                 .map(TaskCaseRelation::getCaseId)
                 .distinct()

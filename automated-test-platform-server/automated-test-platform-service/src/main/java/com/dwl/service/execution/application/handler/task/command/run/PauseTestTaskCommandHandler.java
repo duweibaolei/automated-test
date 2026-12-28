@@ -2,6 +2,7 @@ package com.dwl.service.execution.application.handler.task.command.run;
 
 import com.dwl.common.enums.ErrorCode;
 import com.dwl.common.enums.execution.ExecutionTaskStatus;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.execution.aggregate.TestTask;
 import com.dwl.model.domain.execution.repository.TestTaskRepository;
@@ -38,10 +39,7 @@ public class PauseTestTaskCommandHandler {
      */
     @Transactional(rollbackFor = Exception.class)
     public void handle(PauseTestTaskCommand command) {
-        TestTask testTask = testTaskRepository.findById(command.getTaskId());
-        if (Objects.isNull(testTask)) {
-            throw new BusinessException(ErrorCode.TASK_NOT_FOUND);
-        }
+        TestTask testTask = BusinessAssert.requireFound(testTaskRepository.findById(command.getTaskId()), ErrorCode.TASK_NOT_FOUND);
         testTask.pause();
         boolean updated = testTaskRepository.updateStatusIfCurrent(testTask,
                 Set.of(ExecutionTaskStatus.RUNNING.getCode()));

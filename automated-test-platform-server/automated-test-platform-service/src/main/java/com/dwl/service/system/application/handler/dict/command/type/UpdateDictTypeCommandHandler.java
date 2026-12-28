@@ -1,6 +1,7 @@
 package com.dwl.service.system.application.handler.dict.command.type;
 
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.common.util.StringUtils;
 import com.dwl.model.domain.system.aggregate.DictType;
@@ -38,10 +39,7 @@ public class UpdateDictTypeCommandHandler {
     @Transactional(rollbackFor = Exception.class)
     public void handle(UpdateDictTypeCommand command) {
         // 1. 加载聚合根
-        DictType dictType = dictTypeRepository.findById(command.getDictTypeId());
-        if (Objects.isNull(dictType)) {
-            throw new BusinessException(ErrorCode.DICT_TYPE_NOT_FOUND);
-        }
+        DictType dictType = BusinessAssert.requireFound(dictTypeRepository.findById(command.getDictTypeId()), ErrorCode.DICT_TYPE_NOT_FOUND);
 
         // 2. 字典类型编码变更时判重并更新
         if (StringUtils.isNotNull(command.get(DictType::getDictType))

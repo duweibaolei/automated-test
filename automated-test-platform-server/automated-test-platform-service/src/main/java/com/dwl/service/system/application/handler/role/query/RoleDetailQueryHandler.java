@@ -2,6 +2,7 @@ package com.dwl.service.system.application.handler.role.query;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.dao.system.mapper.permission.PermissionMapper;
 import com.dwl.dao.system.mapper.role.RoleMapper;
@@ -50,10 +51,7 @@ public class RoleDetailQueryHandler {
      */
     public RoleVO handle(RoleDetailQuery query) {
         // 1. 查角色基本信息
-        Role role = roleMapper.selectById(query.getRoleId());
-        if (Objects.isNull(role)) {
-            throw new BusinessException(ErrorCode.ROLE_NOT_FOUND);
-        }
+        Role role = BusinessAssert.requireFound(roleMapper.selectById(query.getRoleId()), ErrorCode.ROLE_NOT_FOUND);
 
         // 2. 查角色权限关联
         LambdaQueryWrapper<RolePermission> relationWrapper = new LambdaQueryWrapper<RolePermission>()

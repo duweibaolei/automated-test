@@ -13,6 +13,7 @@ import com.dwl.model.domain.execution.port.environment.ExecutionEnvironmentPort;
 import com.dwl.model.domain.execution.port.testcase.ExecutableCasePort;
 import com.dwl.model.domain.execution.repository.TaskExecutionRepository;
 import com.dwl.service.execution.application.service.node.ExecNodeSelector;
+import com.dwl.service.execution.application.support.ExecutionEnvironmentSupport;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -110,7 +111,7 @@ public class ExecutionDispatchPlanner {
                 throw new BusinessException(ErrorCode.TASK_ENV_NOT_CONFIGURED,
                         TASK_ENV_NOT_CONFIGURED_MESSAGE);
             }
-            validateEnvironment(item.execution().getCaseId(), item.environment());
+            ExecutionEnvironmentSupport.validateEnvironment(item.execution().getCaseId(), item.environment());
         }
     }
 
@@ -136,7 +137,7 @@ public class ExecutionDispatchPlanner {
                                                  CaseExecutionContext caseContext) {
         Long envId = resolveEnvId(testTask, caseContext);
         EnvironmentContext environment = executionEnvironmentPort.findEnvironment(envId).orElse(null);
-        validateEnvironment(caseId, environment);
+        ExecutionEnvironmentSupport.validateEnvironment(caseId, environment);
         return environment;
     }
 
@@ -253,26 +254,6 @@ public class ExecutionDispatchPlanner {
         return envId;
     }
 
-    /**
-     * 校验环境可用性
-     *
-     * @param caseId      用例 ID
-     * @param environment 环境上下文
-     */
-    private void validateEnvironment(Long caseId, EnvironmentContext environment) {
-        if (Objects.isNull(environment)) {
-            throw new BusinessException(ErrorCode.TASK_ENV_NOT_CONFIGURED,
-                    CASE_ENV_MISSING_MESSAGE_PREFIX + caseId);
-        }
-        if (!EnableStatus.isEnabled(environment.status())) {
-            throw new BusinessException(ErrorCode.TASK_ENV_DISABLED,
-                    CASE_ENV_DISABLED_MESSAGE_PREFIX + caseId);
-        }
-        if (!StringUtils.isNotNull(environment.baseUrl())) {
-            throw new BusinessException(ErrorCode.TASK_ENV_NOT_CONFIGURED,
-                    CASE_ENV_BASE_URL_MISSING_MESSAGE_PREFIX + caseId);
-        }
-    }
 
     /**
      * 直接解析到节点的分配结果

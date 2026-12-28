@@ -2,6 +2,7 @@ package com.dwl.service.execution.application.handler.task.command.task;
 
 import com.dwl.common.enums.ErrorCode;
 import com.dwl.common.enums.execution.ExecutionTaskStatus;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.execution.aggregate.ExecNode;
 import com.dwl.model.domain.execution.aggregate.TaskExecution;
@@ -52,10 +53,7 @@ public class CancelTestTaskCommandHandler {
      */
     @Transactional(rollbackFor = Exception.class)
     public void handle(CancelTestTaskCommand command) {
-        TestTask testTask = testTaskRepository.findById(command.getTaskId());
-        if (Objects.isNull(testTask)) {
-            throw new BusinessException(ErrorCode.TASK_NOT_FOUND);
-        }
+        TestTask testTask = BusinessAssert.requireFound(testTaskRepository.findById(command.getTaskId()), ErrorCode.TASK_NOT_FOUND);
         testTask.cancel();
         boolean updated = testTaskRepository.updateStatusIfCurrent(testTask, TestTask.cancellableStatuses());
         if (!updated) {

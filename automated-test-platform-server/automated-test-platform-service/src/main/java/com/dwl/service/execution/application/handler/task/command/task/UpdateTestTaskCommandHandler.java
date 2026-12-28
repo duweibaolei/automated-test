@@ -1,6 +1,7 @@
 package com.dwl.service.execution.application.handler.task.command.task;
 
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.execution.aggregate.TestTask;
 import com.dwl.model.domain.execution.port.testcase.TestCaseInfo;
@@ -45,10 +46,7 @@ public class UpdateTestTaskCommandHandler {
     @Transactional(rollbackFor = Exception.class)
     public void handle(UpdateTestTaskCommand command) {
         // 1. 加载聚合根
-        TestTask testTask = testTaskRepository.findById(command.getTaskId());
-        if (Objects.isNull(testTask)) {
-            throw new BusinessException(ErrorCode.TASK_NOT_FOUND);
-        }
+        TestTask testTask = BusinessAssert.requireFound(testTaskRepository.findById(command.getTaskId()), ErrorCode.TASK_NOT_FOUND);
 
         // 2. 部分更新基本信息
         testTask.updateBasicInfo(command.getTaskName(), command.getEnvId(),

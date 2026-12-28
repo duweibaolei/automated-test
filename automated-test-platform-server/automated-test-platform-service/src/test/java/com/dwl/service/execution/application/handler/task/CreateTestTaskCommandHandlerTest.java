@@ -21,6 +21,7 @@ import java.util.function.Supplier;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static com.dwl.common.constant.testmanagement.TestManagementConstant.NUMBER_CONFLICT_MAX_ATTEMPTS;
 import static org.mockito.Mockito.*;
 import com.dwl.service.execution.application.handler.task.command.task.CreateTestTaskCommandHandler;
 
@@ -72,7 +73,7 @@ class CreateTestTaskCommandHandlerTest {
     }
 
     @Test
-    @DisplayName("连续冲突三次后返回冲突错误码与原提示文案")
+    @DisplayName("连续冲突达到最大尝试次数后返回冲突错误码与原提示文案")
     void shouldFailWithConflictCodeAfterMaxAttempts() {
         doThrow(new DuplicateKeyException("uk_task_no"))
                 .when(testTaskRepository).save(any(TestTask.class));
@@ -84,7 +85,7 @@ class CreateTestTaskCommandHandlerTest {
                     assertThat(businessException.getCode()).isEqualTo(ErrorCode.CONFLICT.getCode());
                     assertThat(businessException.getMessage()).isEqualTo("任务编号生成冲突，请重试");
                 });
-        verify(testTaskRepository, times(3)).save(any(TestTask.class));
+        verify(testTaskRepository, times(NUMBER_CONFLICT_MAX_ATTEMPTS)).save(any(TestTask.class));
     }
 
     @Test

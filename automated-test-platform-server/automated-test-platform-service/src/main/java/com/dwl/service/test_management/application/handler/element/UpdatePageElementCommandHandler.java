@@ -2,6 +2,7 @@ package com.dwl.service.test_management.application.handler.element;
 
 import com.dwl.common.enums.EnableStatus;
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.common.transaction.IndependentTransactionExecutor;
 import com.dwl.model.domain.test_management.aggregate.PageElement;
@@ -55,10 +56,7 @@ public class UpdatePageElementCommandHandler {
      */
     private void update(Long id, PageElementUpdateCommand command) {
         // 1. 加载聚合根
-        PageElement pageElement = pageElementRepository.findById(id);
-        if (Objects.isNull(pageElement)) {
-            throw new BusinessException(ErrorCode.ELEMENT_NOT_FOUND);
-        }
+        PageElement pageElement = BusinessAssert.requireFound(pageElementRepository.findById(id), ErrorCode.ELEMENT_NOT_FOUND);
 
         // 2. 聚合根内完成定位与信息更新
         pageElement.updateLocator(command.getLocatorType(), command.getLocatorValue());

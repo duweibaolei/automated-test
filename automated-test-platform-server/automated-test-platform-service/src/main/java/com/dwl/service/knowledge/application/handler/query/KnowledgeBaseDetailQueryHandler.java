@@ -1,6 +1,7 @@
 package com.dwl.service.knowledge.application.handler.query;
 
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.common.util.BeanCopyUtils;
 import com.dwl.model.domain.knowledge.aggregate.KnowledgeBase;
@@ -33,10 +34,7 @@ public class KnowledgeBaseDetailQueryHandler {
      * @return 知识库 VO
      */
     public KnowledgeBaseVO handle(KnowledgeBaseDetailQuery query) {
-        KnowledgeBase knowledgeBase = knowledgeBaseRepository.findById(query.getBaseId());
-        if (Objects.isNull(knowledgeBase)) {
-            throw new BusinessException(ErrorCode.KNOWLEDGE_BASE_NOT_FOUND);
-        }
+        KnowledgeBase knowledgeBase = BusinessAssert.requireFound(knowledgeBaseRepository.findById(query.getBaseId()), ErrorCode.KNOWLEDGE_BASE_NOT_FOUND);
         return BeanCopyUtils.copy(knowledgeBase, KnowledgeBaseVO.class);
     }
 }

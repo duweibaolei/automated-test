@@ -1,6 +1,7 @@
 package com.dwl.service.system.application.handler.environment.query;
 
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.dao.system.mapper.environment.EnvironmentMapper;
 import com.dwl.model.domain.system.aggregate.Environment;
@@ -36,10 +37,7 @@ public class EnvironmentDetailQueryHandler {
      */
     public EnvironmentVO handle(EnvironmentDetailQuery query) {
         // 1. 查询环境配置
-        Environment environment = environmentMapper.selectById(query.getEnvId());
-        if (Objects.isNull(environment)) {
-            throw new BusinessException(ErrorCode.ENV_NOT_FOUND);
-        }
+        Environment environment = BusinessAssert.requireFound(environmentMapper.selectById(query.getEnvId()), ErrorCode.ENV_NOT_FOUND);
 
         // 2. 组装 VO
         return EnvironmentVO.from(environment);

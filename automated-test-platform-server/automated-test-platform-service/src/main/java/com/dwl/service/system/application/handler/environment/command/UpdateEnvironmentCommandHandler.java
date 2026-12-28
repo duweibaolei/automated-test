@@ -1,6 +1,7 @@
 package com.dwl.service.system.application.handler.environment.command;
 
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.common.util.StringUtils;
 import com.dwl.model.domain.system.aggregate.Environment;
@@ -39,10 +40,7 @@ public class UpdateEnvironmentCommandHandler {
     @Transactional(rollbackFor = Exception.class)
     public void handle(UpdateEnvironmentCommand command) {
         // 1. 加载聚合根
-        Environment environment = environmentRepository.findById(command.getEnvId());
-        if (Objects.isNull(environment)) {
-            throw new BusinessException(ErrorCode.ENV_NOT_FOUND);
-        }
+        Environment environment = BusinessAssert.requireFound(environmentRepository.findById(command.getEnvId()), ErrorCode.ENV_NOT_FOUND);
 
         // 2. 环境编码变更时校验唯一并更新
         if (StringUtils.isNotNull(command.get(Environment::getEnvCode))

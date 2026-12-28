@@ -2,6 +2,7 @@ package com.dwl.service.test_management.application.handler.testcase.query;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.dao.test_management.mapper.testcase.TestCaseMapper;
 import com.dwl.dao.test_management.mapper.testcase.version.CaseVersionMapper;
@@ -41,10 +42,7 @@ public class CaseVersionListQueryHandler {
      * @return 版本视图对象列表
      */
     public List<CaseVersionVO> handle(CaseVersionListQuery query) {
-        TestCase testCase = testCaseMapper.selectById(query.getCaseId());
-        if (Objects.isNull(testCase)) {
-            throw new BusinessException(ErrorCode.CASE_NOT_FOUND);
-        }
+        TestCase testCase = BusinessAssert.requireFound(testCaseMapper.selectById(query.getCaseId()), ErrorCode.CASE_NOT_FOUND);
         List<CaseVersion> versions = caseVersionMapper.selectList(
                 new LambdaQueryWrapper<CaseVersion>()
                         .eq(CaseVersion::getCaseId, query.getCaseId())

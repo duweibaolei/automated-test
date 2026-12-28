@@ -2,6 +2,7 @@ package com.dwl.service.code_analysis.application.handler.changeanalysis.query.a
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.dao.code_analysis.mapper.AffectedScopeMapper;
 import com.dwl.dao.code_analysis.mapper.ChangeAnalysisCommitMapper;
@@ -55,10 +56,7 @@ public class ChangeAnalysisDetailQueryHandler {
      * @return 变更分析详情 VO
      */
     public ChangeAnalysisDetailVO handle(ChangeAnalysisDetailQuery query) {
-        ChangeAnalysis changeAnalysis = changeAnalysisMapper.selectById(query.getAnalysisId());
-        if (Objects.isNull(changeAnalysis)) {
-            throw new BusinessException(ErrorCode.CHANGE_ANALYSIS_NOT_FOUND);
-        }
+        ChangeAnalysis changeAnalysis = BusinessAssert.requireFound(changeAnalysisMapper.selectById(query.getAnalysisId()), ErrorCode.CHANGE_ANALYSIS_NOT_FOUND);
 
         List<AffectedScopeVO> scopes = affectedScopeMapper.selectList(
                         new LambdaQueryWrapper<AffectedScope>()

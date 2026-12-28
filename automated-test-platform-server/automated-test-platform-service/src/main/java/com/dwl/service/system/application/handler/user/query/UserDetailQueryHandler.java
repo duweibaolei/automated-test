@@ -2,6 +2,7 @@ package com.dwl.service.system.application.handler.user.query;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.dao.system.mapper.role.RoleMapper;
 import com.dwl.dao.system.mapper.user.UserMapper;
@@ -46,10 +47,7 @@ public class UserDetailQueryHandler {
      */
     public UserVO handle(UserDetailQuery query) {
         // 1. 查用户基本信息
-        User user = userMapper.selectById(query.getUserId());
-        if (Objects.isNull(user)) {
-            throw new BusinessException(ErrorCode.USER_NOT_FOUND);
-        }
+        User user = BusinessAssert.requireFound(userMapper.selectById(query.getUserId()), ErrorCode.USER_NOT_FOUND);
 
         // 2. 查用户角色关联
         LambdaQueryWrapper<UserRole> relationWrapper = new LambdaQueryWrapper<UserRole>()

@@ -1,6 +1,7 @@
 package com.dwl.service.system.application.handler.gitrepository.command;
 
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.grpc.client.exception.EngineCallFailedException;
 import com.dwl.grpc.client.exception.EngineNotImplementedException;
@@ -58,9 +59,7 @@ public class SyncRepositoryBranchesCommandHandler {
 
         // 1. 仓库存在性校验
         GitRepository repository = gitRepositoryRepository.findById(repoId);
-        if (Objects.isNull(repository)) {
-            throw new BusinessException(ErrorCode.GIT_REPOSITORY_NOT_FOUND);
-        }
+        BusinessAssert.requireFound(repository, ErrorCode.GIT_REPOSITORY_NOT_FOUND);
 
         // 2. 调用引擎枚举远端分支；引擎失败转业务异常并保留已有缓存，不让失败结果覆盖上次成功数据
         List<RepositoryBranchRemotePort.RemoteBranch> remoteBranches;

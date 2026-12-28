@@ -1,6 +1,7 @@
 package com.dwl.service.system.application.handler.dict.command.type;
 
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.system.aggregate.DictType;
 import com.dwl.model.domain.system.repository.DictTypeRepository;
@@ -37,10 +38,7 @@ public class DeleteDictTypeCommandHandler {
     @Transactional(rollbackFor = Exception.class)
     public void handle(DeleteDictTypeCommand command) {
         // 1. 加载聚合根
-        DictType dictType = dictTypeRepository.findById(command.getDictTypeId());
-        if (Objects.isNull(dictType)) {
-            throw new BusinessException(ErrorCode.DICT_TYPE_NOT_FOUND);
-        }
+        DictType dictType = BusinessAssert.requireFound(dictTypeRepository.findById(command.getDictTypeId()), ErrorCode.DICT_TYPE_NOT_FOUND);
 
         // 2. 调用聚合根方法逻辑删除
         dictType.delete();

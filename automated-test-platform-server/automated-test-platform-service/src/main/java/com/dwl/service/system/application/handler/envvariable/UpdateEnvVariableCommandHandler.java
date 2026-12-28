@@ -2,6 +2,7 @@ package com.dwl.service.system.application.handler.envvariable;
 
 import com.dwl.common.constant.system.MaskConstant;
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.common.util.StringUtils;
 import com.dwl.model.domain.system.aggregate.EnvVariable;
@@ -37,10 +38,7 @@ public class UpdateEnvVariableCommandHandler {
      */
     @Transactional(rollbackFor = Exception.class)
     public void handle(EnvVariableUpdateCommand command) {
-        EnvVariable envVariable = envVariableRepository.findById(command.getId());
-        if (Objects.isNull(envVariable)) {
-            throw new BusinessException(ErrorCode.ENV_VARIABLE_NOT_FOUND);
-        }
+        EnvVariable envVariable = BusinessAssert.requireFound(envVariableRepository.findById(command.getId()), ErrorCode.ENV_VARIABLE_NOT_FOUND);
 
         // 1. 留空或回传掩码表示不修改变量值
         if (StringUtils.isNotNull(command.get(EnvVariable::getVarValue))

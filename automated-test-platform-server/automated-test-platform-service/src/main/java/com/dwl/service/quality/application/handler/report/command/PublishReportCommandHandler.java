@@ -1,6 +1,7 @@
 package com.dwl.service.quality.application.handler.report.command;
 
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.quality.aggregate.TestReport;
 import com.dwl.model.domain.quality.repository.TestReportRepository;
@@ -34,10 +35,7 @@ public class PublishReportCommandHandler {
      */
     @Transactional(rollbackFor = Exception.class)
     public void handle(PublishReportCommand command) {
-        TestReport report = testReportRepository.findById(command.getReportId());
-        if (Objects.isNull(report)) {
-            throw new BusinessException(ErrorCode.REPORT_NOT_FOUND);
-        }
+        TestReport report = BusinessAssert.requireFound(testReportRepository.findById(command.getReportId()), ErrorCode.REPORT_NOT_FOUND);
         report.publish();
         testReportRepository.save(report);
         log.info("报告已发布：reportId={}，reportNo={}",

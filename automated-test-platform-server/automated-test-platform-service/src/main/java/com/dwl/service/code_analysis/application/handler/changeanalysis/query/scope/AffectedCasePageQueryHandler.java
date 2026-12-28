@@ -3,6 +3,7 @@ package com.dwl.service.code_analysis.application.handler.changeanalysis.query.s
 import com.dwl.common.enums.ErrorCode;
 import com.dwl.common.enums.testmanagement.AffectedType;
 import com.dwl.common.enums.testmanagement.HandlingStatus;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.common.page.PageQueryExecutor;
 import com.dwl.common.result.PageResult;
@@ -53,10 +54,7 @@ public class AffectedCasePageQueryHandler {
     public PageResult<AffectedCaseVO> handle(AffectedCasePageQuery query) {
         validateQuery(query);
 
-        ChangeAnalysis changeAnalysis = changeAnalysisMapper.selectById(query.getAnalysisId());
-        if (Objects.isNull(changeAnalysis)) {
-            throw new BusinessException(ErrorCode.CHANGE_ANALYSIS_NOT_FOUND);
-        }
+        ChangeAnalysis changeAnalysis = BusinessAssert.requireFound(changeAnalysisMapper.selectById(query.getAnalysisId()), ErrorCode.CHANGE_ANALYSIS_NOT_FOUND);
 
         List<AffectedCaseRecord> records = affectedCaseQueryPort.findAffectedCases(
                 query.getAnalysisId(), query.getAffectedType(), query.getHandlingStatus());

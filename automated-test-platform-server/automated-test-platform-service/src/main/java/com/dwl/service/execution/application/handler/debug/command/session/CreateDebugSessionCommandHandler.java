@@ -18,6 +18,7 @@ import com.dwl.security.util.SecurityUtil;
 import com.dwl.service.execution.application.command.debug.CreateDebugSessionCommand;
 import com.dwl.service.execution.application.handler.debug.support.DebugSessionResolver;
 import com.dwl.service.execution.application.service.node.ExecNodeSelector;
+import com.dwl.service.execution.application.support.ExecutionEnvironmentSupport;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -123,29 +124,11 @@ public class CreateDebugSessionCommandHandler {
                 executableCase.caseNo(), executableCase.caseName(), environment.envId(),
                 browserType, DEBUG_RETRY_INDEX, steps, CURRENT_SCHEMA_VERSION,
                 environment.envCode(), environment.envName(), environment.baseUrl(),
-                toVariables(environment), Objects.isNull(caseContext) ? null : caseContext.preCondition(),
+                ExecutionEnvironmentSupport.toVariables(environment), Objects.isNull(caseContext) ? null : caseContext.preCondition(),
                 Objects.isNull(caseContext) ? null : caseContext.dataSetId(),
                 Objects.isNull(caseContext) ? null : caseContext.dataSetName(),
                 Objects.isNull(caseContext) ? Map.of() : caseContext.caseData(), List.of(),
                 executableCase.hasLoginStep() ? testLoginConfigPort.load().orElse(null) : null);
     }
 
-    /**
-     * 环境变量转执行变量
-     *
-     * @param environment 环境上下文
-     * @return 按变量键排序的执行变量
-     */
-    private List<ExecutionVariable> toVariables(EnvironmentContext environment) {
-        if (Objects.isNull(environment.variables()) || environment.variables().isEmpty()) {
-            return List.of();
-        }
-        Set<String> secretKeys = Objects.isNull(environment.secretKeys())
-                ? Set.of() : Set.copyOf(environment.secretKeys());
-        return environment.variables().entrySet().stream()
-                .sorted(Map.Entry.comparingByKey(Comparator.nullsLast(String::compareTo)))
-                .map(entry -> new ExecutionVariable(entry.getKey(), entry.getValue(),
-                        secretKeys.contains(entry.getKey())))
-                .toList();
-    }
 }

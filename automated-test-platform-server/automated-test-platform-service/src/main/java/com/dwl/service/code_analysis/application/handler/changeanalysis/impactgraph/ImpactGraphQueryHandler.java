@@ -2,6 +2,7 @@ package com.dwl.service.code_analysis.application.handler.changeanalysis.impactg
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.dao.code_analysis.mapper.AffectedScopeMapper;
 import com.dwl.dao.code_analysis.mapper.ChangeAnalysisMapper;
@@ -41,10 +42,7 @@ public class ImpactGraphQueryHandler {
      * @return 影响关系图
      */
     public ImpactGraphVO handle(ImpactGraphQuery query) {
-        ChangeAnalysis analysis = changeAnalysisMapper.selectById(query.getAnalysisId());
-        if (Objects.isNull(analysis)) {
-            throw new BusinessException(ErrorCode.CHANGE_ANALYSIS_NOT_FOUND);
-        }
+        ChangeAnalysis analysis = BusinessAssert.requireFound(changeAnalysisMapper.selectById(query.getAnalysisId()), ErrorCode.CHANGE_ANALYSIS_NOT_FOUND);
         List<AffectedScope> scopes = affectedScopeMapper.selectList(
                 new LambdaQueryWrapper<AffectedScope>()
                         .eq(AffectedScope::getAnalysisId, analysis.getId())

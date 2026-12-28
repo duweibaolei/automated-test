@@ -1,6 +1,7 @@
 package com.dwl.service.system.application.handler.permission.command;
 
 import com.dwl.common.enums.ErrorCode;
+import com.dwl.common.exception.BusinessAssert;
 import com.dwl.common.exception.BusinessException;
 import com.dwl.model.domain.system.aggregate.Permission;
 import com.dwl.model.domain.system.repository.PermissionRepository;
@@ -37,10 +38,7 @@ public class DeletePermissionCommandHandler {
     @Transactional(rollbackFor = Exception.class)
     public void handle(DeletePermissionCommand command) {
         // 1. 加载聚合根
-        Permission permission = permissionRepository.findById(command.getPermissionId());
-        if (Objects.isNull(permission)) {
-            throw new BusinessException(ErrorCode.PERMISSION_NOT_FOUND);
-        }
+        Permission permission = BusinessAssert.requireFound(permissionRepository.findById(command.getPermissionId()), ErrorCode.PERMISSION_NOT_FOUND);
 
         // 2. 校验是否存在子权限
         if (permissionRepository.existsByParentId(permission.getId())) {
